@@ -116,6 +116,32 @@
     return a;
   }
 
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 1800);
+  }
+
+  function tabFromHash() {
+    var h = String(location.hash || '').replace(/^#/, '');
+    for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === h) return h;
+    return 'home';
+  }
+  function tabLabel(id) {
+    for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === id) return TABS[i][1];
+    return '';
+  }
+  function syncHash() {
+    try {
+      var base = location.href.split('#')[0];
+      if (location.hash !== '#' + ui.tab) history.replaceState(null, '', base + '#' + ui.tab);
+    } catch (e) { /* file:// 或旧浏览器忽略 */ }
+  }
+
   function daysLeft() {
     var t = Date.parse(state.examDate + 'T00:00:00');
     if (isNaN(t)) return null;
@@ -173,10 +199,18 @@
   }
 
   /* ---------------- tabs ---------------- */
+  function scrollTabIntoView() {
+    var on = tabsEl.querySelector('button.on');
+    if (!on) return;
+    var a = on.getBoundingClientRect(), b = tabsEl.getBoundingClientRect();
+    if (a.left < b.left) tabsEl.scrollLeft -= (b.left - a.left) + 8;
+    else if (a.right > b.right) tabsEl.scrollLeft += (a.right - b.right) + 8;
+  }
   function renderTabs() {
     tabsEl.innerHTML = TABS.map(function (t) {
       return '<button data-act="tab" data-v="' + t[0] + '" class="' + (ui.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
     }).join('');
+    scrollTabIntoView();
   }
 
   /* ---------------- views ---------------- */
@@ -266,7 +300,7 @@
   };
 
   function statCard(label, val, p, tab, sub) {
-    return '<div class="card stat" data-act="tab" data-v="' + tab + '" style="cursor:pointer">' +
+    return '<div class="card stat" data-act="tab" data-v="' + tab + '" role="button" tabindex="0">' +
       '<div class="lbl">' + esc(label) + '</div>' +
       '<div class="num">' + esc(val) + '</div>' +
       '<div class="bar"><i style="width:' + p + '%"></i></div>' +
@@ -409,7 +443,7 @@
     return '' +
       '<div class="card">' +
         '<h2 class="sec">词库 · ' + D.vocab.length + ' 条</h2>' +
-        '<p class="lead">本地 8 份词表 ' + localCount + ' 条（核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、真题常用短语 ' + D.groups.exam.count + '）＋ 剑桥官方 Business Preliminary 词表 ' + D.groups.official.count + ' 条 ＋ 真题集第五辑高频词 ' + D.groups.zhenti.count + ' 条。已掌握 ' + s.mastered + ' · 复习中 ' + s.reviewing + ' · 未学 ' + s.unseen + '。</p>' +
+        '<p class="lead">本地 8 份词表 ' + localCount + ' 条（核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、真题常用短语 ' + D.groups.exam.count + '）＋ 剑桥官方 Business Preliminary 词表 ' + D.groups.official.count + ' 条 ＋ 真题集第五辑高频词 ' + D.groups.zhenti.count + ' 条。已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b>。</p>' +
         '<div class="vocab-bar">' + cats.map(function (c) {
           return '<button class="chip ' + (ui.vcat === c[0] ? 'on' : '') + '" data-act="vcat" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
         }).join('') +
@@ -442,11 +476,25 @@
     return '<span class="pos-tag">' + esc(p) + '</span>';
   }
 
-  function renderVocabBody() {
-    var host = $('vocabBody');
-    if (!host) return;
-    if (ui.vmode === 'card') { host.innerHTML = flashHTML(); return; }
-    var list = filteredVocab();
+  function srcLabel(it) {
+    var s = it.src || '';
+    if (it.cat === 'official') return '官方词表';
+    if (it.cat === 'zhenti') return '真题第五辑';
+    return s.replace('阅读词汇—', '阅读·');
+  }
+
+  function listShellHTML() {
+    return '<div class="card vcard" style="padding:10px 14px">' +
+      '<div class="vocab-bar" style="margin-bottom:6px">' +
+        '<input type="text" id="vsearch" placeholder="搜英文或中文（如 refund / 退款）" value="' + esc(ui.vq) + '" autocomplete="off" spellcheck="false">' +
+        '<label class="chk"><input type="checkbox" id="vonly" ' + (ui.vonly ? 'checked' : '') + '> 只看未掌握</label>' +
+        '<span class="small muted" id="vcount"></span>' +
+      '</div>' +
+      '<div id="vlistWrap"></div>' +
+    '</div>';
+  }
+
+  function listRowsHTML(list) {
     var shown = list.slice(0, ui.vlimit);
     var rows = shown.map(function (it) {
       var known = isMastered(it);
@@ -454,20 +502,42 @@
       var stage = '';
       if (r && !known) stage = r.lvl > 0 ? ' <span class="pill gray">复习 ' + r.lvl + '/3</span>' : ' <span class="pill warn">待重学</span>';
       return '<tr class="' + (known ? 'known' : '') + '">' +
-        '<td style="width:34px"><button class="star ' + (known ? 'on' : '') + '" data-act="star" data-v="' + it.id + '" title="直接标为已掌握（跳过复习）">' + (known ? '★' : '☆') + '</button></td>' +
+        '<td><button class="star ' + (known ? 'on' : '') + '" data-act="star" data-v="' + it.id + '" title="直接标为已掌握（跳过复习）" aria-label="标为已掌握">' + (known ? '★' : '☆') + '</button></td>' +
         '<td class="en">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + '</td>' +
         '<td class="zh">' + esc(it.zh) + stage + '</td>' +
-        '<td class="src">' + esc(it.src || '') + '</td></tr>';
+        '<td class="src">' + esc(srcLabel(it)) + '</td></tr>';
     }).join('');
-    host.innerHTML = '<div class="card" style="padding:10px 14px">' +
-      '<div class="vocab-bar" style="margin-bottom:6px">' +
-        '<input type="text" id="vsearch" placeholder="搜英文或中文（如 refund / 退款）" value="' + esc(ui.vq) + '">' +
-        '<label class="chk"><input type="checkbox" id="vonly" ' + (ui.vonly ? 'checked' : '') + '> 只看未掌握</label>' +
-        '<span class="small muted">共 ' + list.length + ' 条' + (list.length > shown.length ? '，已显示 ' + shown.length : '') + '</span>' +
-      '</div>' +
-      (list.length ? '<table class="vlist"><tbody>' + rows + '</tbody></table>' : '<p class="muted" style="padding:12px">没有匹配的词条。</p>') +
-      (list.length > shown.length ? '<div class="center" style="padding:10px"><button class="btn ghost sm" data-act="vmore">再显示 200 条</button></div>' : '') +
-      '</div>';
+    var html = '<table class="vlist"><tbody>' + rows + '</tbody></table>';
+    if (list.length > shown.length) {
+      html += '<div class="center" style="padding:10px"><button class="btn ghost sm" data-act="vmore">再显示 200 条（还剩 ' + (list.length - shown.length) + ' 条）</button></div>';
+    }
+    return html;
+  }
+
+  function renderVocabBody() {
+    var host = $('vocabBody');
+    if (!host) return;
+    if (ui.vmode === 'card') { host.innerHTML = flashHTML(); return; }
+    if (!host.querySelector('#vlistWrap')) host.innerHTML = listShellHTML();
+    var list = filteredVocab();
+    var shown = Math.min(list.length, ui.vlimit);
+    var cnt = $('vcount');
+    if (cnt) cnt.textContent = '共 ' + list.length + ' 条' + (list.length > shown ? '，已显示 ' + shown : '');
+    var wrap = $('vlistWrap');
+    if (wrap) {
+      wrap.innerHTML = list.length
+        ? listRowsHTML(list)
+        : '<div class="empty"><b>没有匹配的词条</b>换个关键词，或清除当前筛选重来' +
+          '<div style="margin-top:10px"><button class="btn ghost sm" data-act="vclear">清除筛选</button></div></div>';
+    }
+  }
+
+  function updateVocabStats() {
+    var vc = vocabCounts();
+    var m = $('vStatM'), r = $('vStatR'), u = $('vStatU');
+    if (m) m.textContent = vc.mastered;
+    if (r) r.textContent = vc.reviewing;
+    if (u) u.textContent = vc.unseen;
   }
 
   function flashStartHTML() {
@@ -503,19 +573,22 @@
         '<button class="btn ghost" data-act="flash-back">返回词库</button></div></div>';
     }
     var it = f.item;
+    var prog = f.queue.length ? Math.min(100, Math.round(f.pos / f.queue.length * 100)) : 0;
     return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
       '<div class="vocab-bar" style="margin:0">' +
         '<span class="small muted">' + (f.mode === 'review' ? '今日复习' : '背新词') + ' · 第 ' + (f.pos + 1) + ' / ' + f.queue.length + ' 张 · 认识 ' + f.ok + ' · 不认识 ' + f.no + '</span>' +
         '<span style="flex:1"></span><button class="btn ghost sm" data-act="flash-again">换一组</button>' +
         '<button class="btn ghost sm" data-act="flash-back">返回</button></div></div>' +
       '<div class="flash">' +
+        '<div class="flash-prog"><i style="width:' + prog + '%"></i></div>' +
         '<div class="f-en">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + '</div>' +
         (f.revealed ? '<div class="f-zh">' + esc(it.zh) + '</div><div class="f-src">' + esc(it.src || '') + '</div>' : '') +
         '<div class="flash-act">' +
           (f.revealed
-            ? '<button class="btn ghost" data-act="flash-no">不认识</button><button class="btn" data-act="flash-ok">认识</button>'
+            ? '<button class="btn danger" data-act="flash-no">不认识</button><button class="btn" data-act="flash-ok">认识</button>'
             : '<button class="btn" data-act="flash-show">看释义</button>') +
         '</div>' +
+        '<div class="flash-hint">快捷键：空格 / Enter 看释义，揭示后 1 不认识 · 2 认识</div>' +
       '</div>';
   }
 
@@ -659,7 +732,7 @@
         '<div>' +
           '<div class="vocab-bar" style="margin-bottom:8px">' +
             '<span class="timer ' + (t <= timerLowLine() ? 'low' : '') + '" id="wTimer">' + pad(mm) + ':' + pad(ss) + '</span>' +
-            '<button class="btn sm" data-act="t-start">' + timerStartLabel() + '</button>' +
+            '<button class="btn sm" data-act="t-start"' + (timer.id ? ' disabled' : '') + '>' + timerStartLabel() + '</button>' +
             '<button class="btn ghost sm" data-act="t-pause">暂停</button>' +
             '<button class="btn ghost sm" data-act="t-reset">重置</button>' +
           '</div>' +
@@ -868,6 +941,7 @@
       ui.ioMsg = '已导出 ' + a.download;
       var m = $('ioMsg');
       if (m) m.textContent = ui.ioMsg;
+      toast('已导出进度文件');
     } catch (e) { ui.ioMsg = '导出失败：' + e.message; }
   }
   function importProgress(file) {
@@ -882,10 +956,12 @@
         ui.flash = null;
         ui.ioMsg = '已导入进度：已掌握 ' + stats().mastered + ' 个词，写作完成 ' + stats().writingDone + ' 篇';
         render();
+        toast('已导入进度');
       } catch (e) {
         ui.ioMsg = '导入失败：' + e.message;
         var m = $('ioMsg');
         if (m) m.textContent = ui.ioMsg;
+        toast('导入失败：' + e.message);
       }
     };
     fr.readAsText(file);
@@ -895,8 +971,11 @@
   function render() {
     ensureDaily();
     renderTabs();
+    document.title = (ui.tab === 'home' ? '' : tabLabel(ui.tab) + ' · ') + 'BEC 中级备考工作台';
     app.innerHTML = views[ui.tab]();
     if (ui.tab === 'vocab') renderVocabBody();
+    syncHash();
+    onScroll();
   }
 
   /* ---------------- events ---------------- */
@@ -941,8 +1020,11 @@
         el.classList.toggle('on', on);
         el.textContent = on ? '★' : '☆';
         if (row) row.classList.toggle('known', on);
+        updateVocabStats();
+        toast(on ? '已标为掌握' : '已取消掌握');
         return;
       }
+      if (act === 'vclear') { ui.vcat = 'all'; ui.vtopic = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; render(); return; }
       if (act === 'flash-start') { startFlash(v); return; }
       if (act === 'flash-back') { ui.flash = null; renderVocabBody(); return; }
       if (act === 'flash-again') { if (ui.flash && ui.flash.mode) startFlash(ui.flash.mode); else { ui.flash = null; renderVocabBody(); } return; }
@@ -958,24 +1040,33 @@
       if (act === 'tmode') { ui.wfull = (v === 'full'); resetTimer(); render(); return; }
       if (act === 'copy') {
         var txt = v;
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { flashBtn(el, '已复制'); }, function () { flashBtn(el, '复制失败'); });
-        else flashBtn(el, '已复制');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { flashBtn(el, '已复制'); toast('已复制到剪贴板'); }, function () { flashBtn(el, '复制失败'); toast('复制失败，请手动选中复制'); });
+        else { flashBtn(el, '已复制'); toast('已复制到剪贴板'); }
         return;
       }
       if (act === 'w-clear') {
+        if (el.getAttribute('data-armed') !== '1') {
+          el.setAttribute('data-armed', '1');
+          el.textContent = '再点一次清空';
+          el.classList.add('danger');
+          setTimeout(function () { el.removeAttribute('data-armed'); el.textContent = '清空'; el.classList.remove('danger'); }, 2500);
+          return;
+        }
         var rec0 = state.writing[ui.wpick] || {};
         rec0.text = ''; rec0.checks = {}; state.writing[ui.wpick] = rec0; save();
-        ui.wsub = 'drill'; render(); return;
+        ui.wsub = 'drill'; render(); toast('草稿已清空');
+        return;
       }
       if (act === 'w-done') {
         persistDraft();
         var rec1 = state.writing[ui.wpick] || { text: '', checks: {} };
         rec1.done = true; state.writing[ui.wpick] = rec1; save();
+        toast('已标记完成');
         render(); return;
       }
       if (act === 't-start') { startTimer(); return; }
-      if (act === 't-pause') { stopTimer(); updateTimerDom(); var b = app.querySelector('[data-act="t-start"]'); if (b) b.textContent = timerStartLabel(); return; }
-      if (act === 't-reset') { resetTimer(); updateTimerDom(); var b2 = app.querySelector('[data-act="t-start"]'); if (b2) b2.textContent = timerStartLabel(); return; }
+      if (act === 't-pause') { stopTimer(); updateTimerDom(); var b = app.querySelector('[data-act="t-start"]'); if (b) { b.textContent = timerStartLabel(); b.disabled = false; } return; }
+      if (act === 't-reset') { resetTimer(); updateTimerDom(); var b2 = app.querySelector('[data-act="t-start"]'); if (b2) { b2.textContent = timerStartLabel(); b2.disabled = false; } return; }
       return;
     }
 
@@ -1053,19 +1144,18 @@
       return;
     }
     if (el.id === 'vonly') {
-      ui.vonly = el.checked; ui.flash = null; ui.vlimit = 200; render(); return;
+      ui.vonly = el.checked; ui.vlimit = 200; renderVocabBody(); return;
     }
   }
 
+  var vsearchTimer = null;
   function onInput(e) {
     var el = e.target;
     if (!el || !el.getAttribute) return;
     if (el.id === 'vsearch') {
-      ui.vq = el.value; ui.flash = null; ui.vlimit = 200;
-      var pos = el.selectionStart;
-      renderVocabBody();
-      var ni = $('vsearch');
-      if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch (err) {} }
+      ui.vq = el.value; ui.vlimit = 200;
+      clearTimeout(vsearchTimer);
+      vsearchTimer = setTimeout(function () { renderVocabBody(); }, 90);
       return;
     }
     if (el.id === 'wdraft') {
@@ -1115,11 +1205,12 @@
       if (timer.left <= 0) {
         stopTimer();
         var b = app.querySelector('[data-act="t-start"]');
-        if (b) b.textContent = timerStartLabel();
+        if (b) { b.textContent = timerStartLabel(); b.disabled = false; }
+        toast('时间到！Part 1 约 12 分钟、Part 2 约 30 分钟，写完留 3 分钟检查');
       }
     }, 250);
     var b0 = app.querySelector('[data-act="t-start"]');
-    if (b0) b0.textContent = '运行中';
+    if (b0) { b0.textContent = '运行中'; b0.disabled = true; }
   }
   function stopTimer() {
     if (timer.id) {
@@ -1140,7 +1231,7 @@
     spTimer.id = setInterval(function () {
       spTimer.left = Math.max(0, Math.round((spTimer.deadline - Date.now()) / 1000));
       updateSpDom();
-      if (spTimer.left <= 0) stopSpTimer();
+      if (spTimer.left <= 0) { stopSpTimer(); toast('1 分钟到，停下来听搭档提问'); }
     }, 250);
   }
   function stopSpTimer() {
@@ -1152,13 +1243,65 @@
     }
   }
 
+  /* ---------------- keyboard / scroll / hash ---------------- */
+  function onKeydown(e) {
+    var t = e.target || {};
+    var tag = t.tagName || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // 可点击卡片（role="button"）回车 / 空格触发
+    if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute && t.getAttribute('role') === 'button') {
+      e.preventDefault();
+      t.click();
+      return;
+    }
+
+    // 词库卡片自测快捷键
+    if (ui.tab === 'vocab' && ui.vmode === 'card' && ui.flash && ui.flash.item) {
+      if (tag === 'BUTTON' || tag === 'A') return;
+      var f = ui.flash;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (!f.revealed) { f.revealed = true; renderVocabBody(); } else flashOk();
+      } else if (f.revealed && (e.key === '1' || e.key === 'ArrowLeft')) {
+        e.preventDefault(); flashNo();
+      } else if (f.revealed && (e.key === '2' || e.key === 'ArrowRight')) {
+        e.preventDefault(); flashOk();
+      }
+    }
+  }
+
+  var toTopBtn = $('toTop');
+  function onScroll() {
+    if (!toTopBtn) return;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    toTopBtn.classList.toggle('on', y > 480);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  if (toTopBtn) toTopBtn.addEventListener('click', function () { window.scrollTo(0, 0); });
+
+  window.addEventListener('hashchange', function () {
+    var t = tabFromHash();
+    if (t !== ui.tab) { ui.tab = t; render(); window.scrollTo(0, 0); }
+  });
+
   /* ---------------- boot ---------------- */
   app.addEventListener('click', onClick);
   tabsEl.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
-  app.addEventListener('input', onInput);
   app.addEventListener('change', onDraftChange);
+  app.addEventListener('input', onInput);
+  app.addEventListener('compositionend', function (e) {
+    if (e.target && e.target.id === 'vsearch') {
+      ui.vq = e.target.value;
+      clearTimeout(vsearchTimer);
+      renderVocabBody();
+    }
+  });
+  document.addEventListener('keydown', onKeydown);
 
+  ui.tab = tabFromHash();
   resetTimer();
   document.getElementById('foot').innerHTML =
     '内容整理自本地 BEC 学习资料与 Cambridge / 教育部教育考试院公开信息，仅作个人学习使用 · ' +
