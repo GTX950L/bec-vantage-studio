@@ -85,7 +85,8 @@
       days: normDays(s.days),
       settings: {
         speak: !(s.settings && s.settings.speak === false),
-        voice: (s.settings && typeof s.settings.voice === 'string') ? s.settings.voice : ''
+        voice: (s.settings && typeof s.settings.voice === 'string') ? s.settings.voice : '',
+        sound: !(s.settings && s.settings.sound === false)
       }
     };
   }
@@ -142,6 +143,100 @@
     el.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('on'); }, 1800);
+  }
+
+  /* 多标签页：另一个标签写了 localStorage，这个标签会收到 storage 事件。
+     没有这一步的话，两个标签各存各的，后保存的会把另一个页面的新进度冲掉。 */
+  function adoptExternal(raw) {
+    var obj;
+    try { obj = JSON.parse(raw); } catch (e) { return; }
+    if (!obj || typeof obj !== 'object') return;
+    var ta = $('wdraft');
+    var keepDraft = (ta && ui.tab === 'writing' && ta.value) ? ta.value : null;
+    state = normalize(obj);
+    render();
+    if (keepDraft != null) { // 正在写的草稿保留在本页，不因同步被清掉
+      var ta2 = $('wdraft');
+      if (ta2) {
+        ta2.value = keepDraft;
+        var rec = state.writing[ui.wpick] || { text: '', checks: {} };
+        rec.text = keepDraft;
+        state.writing[ui.wpick] = rec;
+      }
+    }
+    toast('另一窗口改了进度，已同步过来');
+  }
+
+  /* ---------------- 提示音（Web Audio 现场合成，不依赖音频文件） ---------------- */
+  var audioCtx = null;
+  function audioCtxGet() {
+    if (state.settings && state.settings.sound === false) return null;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(c, freq, at, dur, type, vol) {
+    try {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol || 0.07, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(at); o.stop(at + dur + 0.02);
+    } catch (e) { /* ignore */ }
+  }
+  /* 答对：上行两音；答错：低音一声；模糊：中音一声；计时到：三连音 */
+  function beep(kind) {
+    var c = audioCtxGet();
+    if (!c) return;
+    var t = (c.currentTime || 0) + 0.01;
+    if (kind === 'ok') { tone(c, 784, t, 0.09, 'sine', 0.07); tone(c, 1175, t + 0.09, 0.11, 'sine', 0.07); }
+    else if (kind === 'no') { tone(c, 233, t, 0.2, 'triangle', 0.08); }
+    else if (kind === 'mid') { tone(c, 523, t, 0.1, 'sine', 0.05); }
+    else if (kind === 'done') { tone(c, 587, t, 0.12, 'sine', 0.08); tone(c, 784, t + 0.14, 0.12, 'sine', 0.08); tone(c, 1047, t + 0.28, 0.22, 'sine', 0.08); }
+  }
+
+  /* ---------------- 屏幕常亮（计时期间）+ 标签页标题倒计时 ---------------- */
+  var wakeLock = null;
+  function wakeOn() {
+    try {
+      if (!navigator.wakeLock || !navigator.wakeLock.request) return;
+      if (wakeLock && !wakeLock.released) return;
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(function (s) {
+        wakeLock = s;
+        try { s.addEventListener('release', function () { if (wakeLock === s) wakeLock = null; }); } catch (e) { /* ignore */ }
+      }).catch(function () { /* 被拒或省电模式：不影响计时 */ });
+    } catch (e) { /* ignore */ }
+  }
+  function wakeOff() {
+    try { if (wakeLock) { var s = wakeLock; wakeLock = null; if (s.release) s.release(); } } catch (e) { /* ignore */ }
+  }
+  function anyTimer() { return !!(timer.id || spTimer.id); }
+  function fmtMS(sec) { sec = Math.max(0, sec); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
+  function baseTitle() { return (ui.tab === 'home' ? '' : tabLabel(ui.tab) + ' · ') + 'BEC 中级备考工作台'; }
+  /* 计时进行中把剩余时间写进标签页标题：切到别的窗口 / 标签也能看到还剩多久 */
+  function applyTitle() {
+    var pre = '';
+    if (timer.id) pre = fmtMS(timer.left) + ' · 写作计时';
+    else if (spTimer.id) pre = fmtMS(spTimer.left) + ' · 口语计时';
+    var t = pre ? pre + ' · ' + baseTitle() : baseTitle();
+    if (document.title !== t) document.title = t;
+  }
+
+  var NET_TIP = '当前离线：页面本体和你的进度照常可用。英语音色来自 Edge 在线语音（需要联网），断网时英文朗读可能无声，联网后自动恢复。';
+  function isOffline() { return navigator.onLine === false; }
+  function syncNetUI() {
+    var el = $('netNote');
+    if (el) el.classList.toggle('hide', !isOffline());
   }
 
   function tabFromHash() {
@@ -275,7 +370,8 @@
   /* ---------------- 朗读（浏览器内置 TTS） ----------------
      Edge 自带多套神经网络英语音色（en-GB：Sonia / Ryan / Libby / Maisie / Thomas），
      音色列表由 speechSynthesis.getVoices() 异步加载，voiceschanged 后再刷新下拉框。
-     神经网络音色需要联网，断网时由浏览器自动改用本地音色；再点一次同一个按钮 = 停止。 */
+     Edge 的英语音色都是在线的，实测本机只预装中文本地音色、没有本地英语音色，
+     断网时英文朗读可能无声（联网恢复）；再点一次同一个按钮 = 停止。 */
   var voiceList = [];
   var voiceLoaded = false;
   var spkToken = 0;
@@ -565,15 +661,20 @@
       '</div>' +
 
       '<div class="card" style="margin-top:16px">' +
-        '<h2 class="sec">朗读设置</h2>' +
-        '<p class="small muted" style="margin-top:0">用浏览器自带语音朗读单词和英文句子，不联网也能读。Edge 自带的「神经网络」英语音色更自然，需要联网，断网时自动回退到本地音色。单词卡片、选择题、拼写、口语题、写作范文上的 🔊 都可以点，再点一次停止。</p>' +
+        '<h2 class="sec">朗读与提示音</h2>' +
+        '<p class="small muted" style="margin-top:0">用浏览器自带语音朗读单词和英文句子。Edge 的英语音色都是「在线」神经网络音色（需要联网）；本机若没有装本地英语音色，断网时英文朗读可能无声，联网后恢复。单词卡片、选择题、拼写、口语题、写作范文上的 🔊 都可以点，再点一次停止。</p>' +
         '<div class="set-row">' +
           '<label class="small muted" for="voiceSel">英语音色</label>' +
           '<select id="voiceSel" aria-label="英语音色">' + voiceOptionsHTML() + '</select>' +
           '<button class="btn ghost sm" data-act="voice-test">试听</button>' +
         '</div>' +
         '<div class="small muted" id="voiceNow" style="margin-top:6px">' + esc(voiceNowText()) + '</div>' +
-        '<label class="chk" style="margin-top:10px"><input type="checkbox" id="spkAutoSet" ' + (state.settings && state.settings.speak !== false ? 'checked' : '') + '> 卡片自测时自动朗读英文</label>' +
+        '<div class="net-note' + (isOffline() ? '' : ' hide') + '" id="netNote">' + esc(NET_TIP) + '</div>' +
+        '<div class="set-checks">' +
+          '<label class="chk"><input type="checkbox" id="spkAutoSet" ' + (state.settings && state.settings.speak !== false ? 'checked' : '') + '> 卡片自测时自动朗读英文</label>' +
+          '<label class="chk"><input type="checkbox" id="sndOn" ' + (state.settings && state.settings.sound !== false ? 'checked' : '') + '> 答对 / 答错 / 计时结束的提示音</label>' +
+          '<button class="btn ghost sm" data-act="sound-test" title="试听提示音">试听提示音</button>' +
+        '</div>' +
       '</div>' +
 
       '<div class="note" style="margin-top:16px">' +
@@ -934,6 +1035,7 @@
     countOnce(f, it, f.mode === 'review' ? 'review' : 'new');
     f.ok++;
     f.combo = (f.combo || 0) + 1;
+    beep('ok');
     save();
     nextFlash();
   }
@@ -946,6 +1048,7 @@
     f.no++;
     f.combo = 0;
     f.queue.push(it); // 放回本组末尾再考一次
+    beep('no');
     save();
     nextFlash();
   }
@@ -958,6 +1061,7 @@
     f.mid++;
     f.combo = 0;
     if (!f.requeued[it.id]) { f.requeued[it.id] = 1; f.queue.push(it); } // 只排回一次，避免无限循环
+    beep('mid');
     save();
     nextFlash();
   }
@@ -1039,6 +1143,7 @@
     else { q.no++; q.combo = 0; q.wrong.push(it); }
     markAnswer(it, good ? 'ok' : 'no');
     countOnce(q, it, wasNew ? 'new' : 'review');
+    beep(good ? 'ok' : 'no');
     save();
     syncWrongChip();
     renderVocabBody();
@@ -1138,6 +1243,7 @@
     if (good) { sp.ok++; sp.combo++; if (sp.combo > sp.best) sp.best = sp.combo; markAnswer(it, 'ok'); }
     else { sp.no++; sp.combo = 0; sp.wrong.push(it); markAnswer(it, 'no'); }
     countOnce(sp, it, wasNew ? 'new' : 'review');
+    beep(good ? 'ok' : 'no');
     save();
     syncWrongChip();
     renderVocabBody();
@@ -1493,10 +1599,10 @@
   function render() {
     ensureDaily();
     renderTabs();
-    document.title = (ui.tab === 'home' ? '' : tabLabel(ui.tab) + ' · ') + 'BEC 中级备考工作台';
+    applyTitle();
     app.innerHTML = views[ui.tab]();
     if (ui.tab === 'vocab') renderVocabBody();
-    if (ui.tab === 'home') syncVoiceUI();
+    if (ui.tab === 'home') { syncVoiceUI(); syncNetUI(); }
     syncHash();
     onScroll();
   }
@@ -1511,6 +1617,7 @@
 
     if (act === 'speak') { e.preventDefault(); speak(v); return; }
     if (act === 'voice-test') { speak('Good morning, everyone. Thank you for attending the meeting. The new marketing plan will be discussed next week.'); return; }
+    if (act === 'sound-test') { beep('ok'); return; }
 
     if (act === 'tab') {
       ui.tab = v;
@@ -1660,6 +1767,13 @@
       if (cAuto) cAuto.checked = !!el.checked;
       return;
     }
+    if (el.id === 'sndOn') {
+      state.settings = state.settings || {};
+      state.settings.sound = !!el.checked;
+      save();
+      if (el.checked) beep('ok');
+      return;
+    }
     var act = el.getAttribute('data-act');
     if (act === 'route-done') {
       var d = el.getAttribute('data-v');
@@ -1753,9 +1867,10 @@
   /* ---------------- timers（按截止时间计算，切页签 / 渲染不丢） ---------------- */
   function updateTimerDom() {
     var el = $('wTimer');
+    applyTitle();
     if (!el) return;
     var t = timer.left;
-    el.textContent = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+    el.textContent = fmtMS(t);
     el.classList.toggle('low', t <= timerLowLine());
   }
   function startTimer() {
@@ -1767,11 +1882,14 @@
       updateTimerDom();
       if (timer.left <= 0) {
         stopTimer();
+        beep('done');
         var b = app.querySelector('[data-act="t-start"]');
         if (b) { b.textContent = timerStartLabel(); b.disabled = false; }
         toast('时间到！Part 1 约 12 分钟、Part 2 约 30 分钟，写完留 3 分钟检查');
       }
     }, 250);
+    wakeOn();
+    applyTitle();
     var b0 = app.querySelector('[data-act="t-start"]');
     if (b0) { b0.textContent = '运行中'; b0.disabled = true; }
   }
@@ -1782,10 +1900,13 @@
       if (timer.deadline) timer.left = Math.max(0, Math.round((timer.deadline - Date.now()) / 1000));
       timer.deadline = 0;
     }
+    if (!anyTimer()) wakeOff();
+    applyTitle();
   }
   function updateSpDom() {
     var el = $('spTimer');
-    if (el) el.textContent = pad(Math.floor(spTimer.left / 60)) + ':' + pad(spTimer.left % 60);
+    applyTitle();
+    if (el) el.textContent = fmtMS(spTimer.left);
   }
   function startSpTimer() {
     if (spTimer.id) return;
@@ -1794,8 +1915,10 @@
     spTimer.id = setInterval(function () {
       spTimer.left = Math.max(0, Math.round((spTimer.deadline - Date.now()) / 1000));
       updateSpDom();
-      if (spTimer.left <= 0) { stopSpTimer(); toast('1 分钟到，停下来听搭档提问'); }
+      if (spTimer.left <= 0) { stopSpTimer(); beep('done'); toast('1 分钟到，停下来听搭档提问'); }
     }, 250);
+    wakeOn();
+    applyTitle();
   }
   function stopSpTimer() {
     if (spTimer.id) {
@@ -1804,6 +1927,8 @@
       if (spTimer.deadline) spTimer.left = Math.max(0, Math.round((spTimer.deadline - Date.now()) / 1000));
       spTimer.deadline = 0;
     }
+    if (!anyTimer()) wakeOff();
+    applyTitle();
   }
 
   /* ---------------- keyboard / scroll / hash ---------------- */
@@ -1887,6 +2012,29 @@
     }
   });
   document.addEventListener('keydown', onKeydown);
+
+  /* 多标签页同步 */
+  window.addEventListener('storage', function (e) {
+    if (e.key !== SKEY || !e.newValue) return;
+    adoptExternal(e.newValue);
+  });
+
+  /* 在线 / 离线：只影响朗读音色可用性，页面本身离线照样能用（Service Worker 缓存） */
+  window.addEventListener('offline', function () {
+    syncNetUI();
+    if (ui.tab === 'home') syncVoiceUI();
+    toast('网络已断开 · 页面离线可用，英文朗读可能无声');
+  });
+  window.addEventListener('online', function () {
+    syncNetUI();
+    if (ui.tab === 'home') syncVoiceUI();
+    toast('网络已恢复');
+  });
+
+  /* 切回页面时：若计时还在跑，重新申请屏幕常亮（切走时浏览器会自动释放） */
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && anyTimer()) wakeOn();
+  });
 
   ui.tab = tabFromHash();
   resetTimer();
