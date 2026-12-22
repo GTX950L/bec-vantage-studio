@@ -36,6 +36,8 @@
     vmode: 'list',
     vlimit: 200,
     flash: null,
+    quiz: null,
+    spell: null,
     wpick: D.writing.prompts[0].id,
     wfull: false,
     readingAns: {},
@@ -52,8 +54,18 @@
       for (var k in v) {
         var r = v[k];
         if (typeof r === 'number') out[k] = { lvl: MASTER_LVL, due: 0 }; // 旧版「已掌握」直接保留为已掌握
-        else if (r && typeof r === 'object' && r.lvl != null) out[k] = { lvl: Math.min(MASTER_LVL, Math.max(0, r.lvl | 0)), due: r.due || 0 };
+        else if (r && typeof r === 'object' && r.lvl != null) {
+          out[k] = { lvl: Math.min(MASTER_LVL, Math.max(0, r.lvl | 0)), due: r.due || 0 };
+          if (r.w) out[k].w = 1; // 错词标记（答错过且尚未掌握）
+        }
       }
+    }
+    return out;
+  }
+  function normDays(d) {
+    var out = {};
+    if (d && typeof d === 'object') {
+      for (var k in d) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && d[k] > 0) out[k] = d[k] | 0;
     }
     return out;
   }
@@ -69,7 +81,9 @@
       rubric: s.rubric || {},
       reading: s.reading || {},
       listening: s.listening && s.listening.sets ? s.listening : { sets: {} },
-      daily: daily
+      daily: daily,
+      days: normDays(s.days),
+      settings: { speak: !(s.settings && s.settings.speak === false) }
     };
   }
   function loadState() {
@@ -104,10 +118,11 @@
   function countObj(o) { var n = 0; for (var k in o) if (o[k]) n++; return n; }
   function $(id) { return document.getElementById(id); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function todayStr() {
-    var d = new Date();
+  function dayKey(ts) {
+    var d = new Date(ts == null ? Date.now() : ts);
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
+  function todayStr() { return dayKey(Date.now()); }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
@@ -174,6 +189,105 @@
     var r = state.vocab[it.id];
     return !!(r && r.lvl >= MASTER_LVL);
   }
+  function isWrong(it) {
+    var r = state.vocab[it.id];
+    return !!(r && r.w && r.lvl < MASTER_LVL);
+  }
+  function wrongCount() {
+    var n = 0;
+    for (var i = 0; i < D.vocab.length; i++) if (isWrong(D.vocab[i])) n++;
+    return n;
+  }
+
+  /* 统一的评分落库：ok 升级并排下次复习；mid（模糊）不升级、1 天后再来；
+     no（不认识/答错）回到 0 并进错词本。答对到掌握时清掉错词标记。 */
+  function markAnswer(it, grade) {
+    var r = state.vocab[it.id] || { lvl: 0, due: 0 };
+    var lvl = r.lvl || 0;
+    var keepW = r.w ? 1 : 0;
+    if (grade === 'ok') {
+      var nl = Math.min(MASTER_LVL, lvl + 1);
+      var rec = { lvl: nl, due: nl >= MASTER_LVL ? 0 : Date.now() + REVIEW_DAYS[nl - 1] * DAY };
+      if (keepW && nl < MASTER_LVL) rec.w = 1;
+      state.vocab[it.id] = rec;
+    } else if (grade === 'mid') {
+      var rm = { lvl: lvl, due: Date.now() + DAY };
+      if (keepW) rm.w = 1;
+      state.vocab[it.id] = rm;
+    } else {
+      state.vocab[it.id] = { lvl: 0, due: Date.now(), w: 1 };
+    }
+  }
+
+  /* 每个词在一次练习里只计一次日配额 + 打卡天数（首次作答时调用） */
+  function countOnce(f, it, mode) {
+    if (f.counted[it.id]) return;
+    f.counted[it.id] = 1;
+    var dl = ensureDaily();
+    if (mode === 'review') dl.revDone = (dl.revDone || 0) + 1; else dl.newDone = (dl.newDone || 0) + 1;
+    state.days[todayStr()] = (state.days[todayStr()] || 0) + 1;
+  }
+
+  function streakInfo() {
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    t0 = t0.getTime();
+    var cur = 0;
+    var start = state.days[dayKey(t0)] ? t0 : t0 - DAY;
+    while (state.days[dayKey(start)]) { cur++; start -= DAY; }
+    var keys = Object.keys(state.days).sort();
+    var best = 0, run = 0, prev = null;
+    for (var i = 0; i < keys.length; i++) {
+      var t = Date.parse(keys[i] + 'T00:00:00');
+      run = (prev !== null && Math.round((t - prev) / DAY) === 1) ? run + 1 : 1;
+      if (run > best) best = run;
+      prev = t;
+    }
+    var total = 0, days30 = 0, active = 0;
+    for (var k in state.days) {
+      total += state.days[k];
+      active++;
+      if (Date.parse(k + 'T00:00:00') > t0 - 29 * DAY) days30++;
+    }
+    return { cur: cur, best: best, total: total, days30: days30, active: active, today: !!state.days[dayKey()] };
+  }
+
+  /* 近 13 周打卡热力图（周一为每列第一格，最后一列是本周） */
+  function heatmapHTML() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var endT = today.getTime();
+    var dow = (today.getDay() + 6) % 7; // 周一=0
+    var startT = endT - (dow + 12 * 7) * DAY; // 本周 + 往前 12 周 = 正好 13 列
+    var cells = [];
+    for (var t = startT; t <= endT; t += DAY) {
+      var k = dayKey(t);
+      var n = state.days[k] || 0;
+      var lv = n === 0 ? 0 : (n < 10 ? 1 : (n < 25 ? 2 : (n < 50 ? 3 : 4)));
+      var tip = k + (n ? ' · 答 ' + n + ' 次' : ' · 未打卡') + (k === dayKey() ? '（今天）' : '');
+      cells.push('<span class="hm-c hm-l' + lv + '" title="' + esc(tip) + '"></span>');
+    }
+    return '<div class="hm" role="img" aria-label="近 13 周打卡热力图">' + cells.join('') + '</div>' +
+      '<div class="hm-legend small muted">少 <span class="hm-c hm-l0"></span><span class="hm-c hm-l1"></span><span class="hm-c hm-l2"></span><span class="hm-c hm-l3"></span><span class="hm-c hm-l4"></span> 多</div>';
+  }
+
+  /* 朗读（浏览器内置 TTS，英式发音；不支持时静默跳过） */
+  function speak(text) {
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return;
+    try {
+      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+        toast('当前浏览器不支持朗读');
+        return;
+      }
+      var u = new SpeechSynthesisUtterance(s);
+      u.lang = 'en-GB';
+      u.rate = 0.92;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* 朗读不可用不影响其它功能 */ }
+  }
+  function autoSpeak(text) {
+    if (state.settings && state.settings.speak !== false) speak(text);
+  }
 
   function stats() {
     var vc = vocabCounts();
@@ -218,6 +332,7 @@
 
   views.home = function () {
     var s = stats();
+    var stk = streakInfo();
     var d = daysLeft();
     var cd = d === null ? '—' : (d >= 0 ? d : '已过 ' + Math.abs(d));
     var todos = [];
@@ -264,7 +379,7 @@
             '<div><div class="num" style="font-size:30px;font-weight:700;color:var(--blue-d);line-height:1.2">' + s.dailyRev + ' <span class="small muted" style="font-weight:400">/ ' + s.due + '</span></div>' +
             '<div class="small muted">今日复习（已复习 / 当前到期）</div></div>' +
           '</div>' +
-          '<div class="small muted" style="margin-top:8px">配额 = 剩余未学 ' + s.unseen + ' ÷ ' + esc(dText) + '。每个词按 1 → 3 → 7 天间隔复习，连续 4 次答对算掌握，答错回到第 1 步。</div>' +
+          '<div class="small muted" style="margin-top:8px">配额 = 剩余未学 ' + s.unseen + ' ÷ ' + esc(dText) + '。每个词按 1 → 3 → 7 天间隔复习，连续 4 次答对算掌握；答错回到第 1 步，选「模糊」不升级、1 天后再来。也可以在词库切「选择题」「拼写」刷题，答错自动进错词本。</div>' +
         '</div>' +
       '</div>' +
 
@@ -275,6 +390,20 @@
         statCard('口语话题', s.spDone + ' / ' + s.spTotal + ' 个', pct(s.spDone, s.spTotal), 'speaking', 'Part 2 话题卡') +
         statCard('听力精听', s.listenDone + ' / ' + s.listenTotal + ' 套', pct(s.listenDone, s.listenTotal), 'listening', '本地配套听力') +
         statCard('学习路线', s.routeDone + ' / ' + s.routeTotal + ' 单元', pct(s.routeDone, s.routeTotal), 'route', D.route.lessonCount + ' 讲导读') +
+      '</div>' +
+
+      '<div class="card" style="margin-top:16px">' +
+        '<div class="hm-head">' +
+          '<div><h2 class="sec" style="margin:0 0 2px">打卡</h2>' +
+          '<div class="small muted">' + (stk.today ? '今天已打卡' : '今天还没打卡，背几个词就算') + ' · 在词库每练一个新词记 1 次（同一组里不重复计），近 13 周记录</div></div>' +
+          '<div class="hm-stats">' +
+            '<div class="hm-stat"><b>' + stk.cur + '</b><span>连续打卡（天）</span></div>' +
+            '<div class="hm-stat"><b>' + stk.best + '</b><span>最长连续</span></div>' +
+            '<div class="hm-stat"><b>' + stk.days30 + '</b><span>近 30 天打卡</span></div>' +
+            '<div class="hm-stat"><b>' + stk.total + '</b><span>累计学习（词次）</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hm-scroll">' + heatmapHTML() + '</div>' +
       '</div>' +
 
       '<div class="card" style="margin-top:16px">' +
@@ -431,6 +560,7 @@
     order.forEach(function (k) {
       if (D.groups && D.groups[k]) cats.push([k, D.groups[k].label + ' ' + D.groups[k].count]);
     });
+    cats.push(['wrong', '错词本 ' + wrongCount()]);
     var topics = [['', '全部主题'], ['culture', '公司文化'], ['hr', '人力资源'], ['ma', '公司并购'], ['marketing', '市场营销'], ['finance', '年报与财务']];
     var s = stats();
     var localCount = D.vocab.filter(function (x) { return x.cat !== 'official' && x.cat !== 'zhenti'; }).length;
@@ -450,6 +580,8 @@
           '<span style="flex:1"></span>' +
           '<button class="chip ' + (ui.vmode === 'list' ? 'on' : '') + '" data-act="vmode" data-v="list">列表</button>' +
           '<button class="chip ' + (ui.vmode === 'card' ? 'on' : '') + '" data-act="vmode" data-v="card">卡片自测</button>' +
+          '<button class="chip ' + (ui.vmode === 'quiz' ? 'on' : '') + '" data-act="vmode" data-v="quiz">选择题</button>' +
+          '<button class="chip ' + (ui.vmode === 'spell' ? 'on' : '') + '" data-act="vmode" data-v="spell">拼写</button>' +
         '</div>' +
         topicRow +
       '</div>' +
@@ -463,6 +595,7 @@
       else if (ui.vcat === 'core_v') { if (!(it.cat === 'core' && it.kind === 'v')) return false; }
       else if (ui.vcat === 'topic') { if (it.cat !== 'topic') return false; if (ui.vtopic && it.topic !== ui.vtopic) return false; }
       else if (ui.vcat === 'dept') { if (!(it.cat === 'dept' || it.cat === 'job')) return false; }
+      else if (ui.vcat === 'wrong') { if (!isWrong(it)) return false; }
       else if (ui.vcat !== 'all') { if (it.cat !== ui.vcat) return false; }
       if (ui.vonly && isMastered(it)) return false;
       if (q && (it.en + ' ' + it.zh).toLowerCase().indexOf(q) < 0) return false;
@@ -518,6 +651,14 @@
     var host = $('vocabBody');
     if (!host) return;
     if (ui.vmode === 'card') { host.innerHTML = flashHTML(); return; }
+    if (ui.vmode === 'quiz') { if (!ui.quiz) quizStart(); host.innerHTML = quizHTML(); return; }
+    if (ui.vmode === 'spell') {
+      if (!ui.spell) spellStart();
+      host.innerHTML = spellHTML();
+      var si = $('spellInput');
+      if (si && ui.spell && ui.spell.item && !ui.spell.checked) { try { si.focus({ preventScroll: true }); } catch (e2) {} }
+      return;
+    }
     if (!host.querySelector('#vlistWrap')) host.innerHTML = listShellHTML();
     var list = filteredVocab();
     var shown = Math.min(list.length, ui.vlimit);
@@ -547,7 +688,7 @@
     var poolDue = pool.filter(isReviewDue).length;
     return '<div class="card" style="max-width:680px;margin:0 auto">' +
       '<h3 class="sub">卡片自测 · 选一组开始</h3>' +
-      '<p class="small muted">复习节奏：第一次答对 → 1 天后复习 → 答对 → 3 天后 → 答对 → 7 天后 → 答对才算掌握（共 4 次）。答错回到第 1 步，并排到本组末尾再考一次。</p>' +
+      '<p class="small muted">复习节奏：第一次答对 → 1 天后复习 → 答对 → 3 天后 → 答对 → 7 天后 → 答对才算掌握（共 4 次）。答错回到第 1 步，并排到本组末尾再考一次；选「模糊」不升级，1 天后再来。</p>' +
       '<div class="grid g2">' +
         '<div class="tpl"><b>今日复习</b>' +
           '<div style="font-size:24px;font-weight:700;color:var(--blue-d)">' + poolDue + ' <span class="small muted" style="font-weight:400">/ 全部到期 ' + s.due + ' 个</span></div>' +
@@ -557,7 +698,13 @@
           '<div style="font-size:24px;font-weight:700;color:var(--blue-d)">' + s.dailyNew + ' <span class="small muted" style="font-weight:400">/ ' + s.newQuota + ' 今日配额</span></div>' +
           '<div class="small muted">当前筛选范围内未学 ' + poolNew + ' 个；每组 20 张，超出配额算加练</div>' +
           '<div style="margin-top:10px"><button class="btn sm" data-act="flash-start" data-v="new"' + (poolNew ? '' : ' disabled') + '>背新词</button></div></div>' +
-      '</div></div>';
+      '</div>' +
+      '<div class="small muted" style="margin-top:10px">想刷得更快可以切到「选择题」（四选一）或「拼写」（看中文写英文），答错的词会自动进「错词本」。</div>' +
+      '</div>';
+  }
+
+  function sayBtn(text, cls) {
+    return '<button class="say' + (cls ? ' ' + cls : '') + '" data-act="speak" data-v="' + esc(text) + '" title="朗读（英式发音）" aria-label="朗读">🔊</button>';
   }
 
   function flashHTML() {
@@ -568,7 +715,7 @@
         ? (f.mode === 'review' ? '当前筛选范围内没有到期的复习词' : '当前筛选范围内没有未学新词')
         : (f.mode === 'review' ? '今日复习完成' : '这一组已测完');
       return '<div class="flash"><div class="f-en">' + msg + '</div>' +
-        '<div class="f-src">本组 ' + f.total + ' 张 · 认识 ' + f.ok + ' · 不认识 ' + f.no + '</div>' +
+        '<div class="f-src">本组 ' + f.total + ' 张 · 认识 ' + f.ok + ' · 模糊 ' + f.mid + ' · 不认识 ' + f.no + '</div>' +
         '<div class="flash-act"><button class="btn" data-act="flash-again">换一组</button>' +
         '<button class="btn ghost" data-act="flash-back">返回词库</button></div></div>';
     }
@@ -576,19 +723,23 @@
     var prog = f.queue.length ? Math.min(100, Math.round(f.pos / f.queue.length * 100)) : 0;
     return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
       '<div class="vocab-bar" style="margin:0">' +
-        '<span class="small muted">' + (f.mode === 'review' ? '今日复习' : '背新词') + ' · 第 ' + (f.pos + 1) + ' / ' + f.queue.length + ' 张 · 认识 ' + f.ok + ' · 不认识 ' + f.no + '</span>' +
-        '<span style="flex:1"></span><button class="btn ghost sm" data-act="flash-again">换一组</button>' +
+        '<span class="small muted">' + (f.mode === 'review' ? '今日复习' : '背新词') + ' · 第 ' + (f.pos + 1) + ' / ' + f.queue.length + ' 张 · 认识 ' + f.ok + ' · 模糊 ' + f.mid + ' · 不认识 ' + f.no + '</span>' +
+        '<span style="flex:1"></span>' +
+        '<label class="chk" title="出现新卡时自动朗读英文"><input type="checkbox" id="spkOn" ' + (state.settings && state.settings.speak !== false ? 'checked' : '') + '> 自动发音</label>' +
+        '<button class="btn ghost sm" data-act="flash-again">换一组</button>' +
         '<button class="btn ghost sm" data-act="flash-back">返回</button></div></div>' +
       '<div class="flash">' +
         '<div class="flash-prog"><i style="width:' + prog + '%"></i></div>' +
-        '<div class="f-en">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + '</div>' +
+        '<div class="f-en">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
         (f.revealed ? '<div class="f-zh">' + esc(it.zh) + '</div><div class="f-src">' + esc(it.src || '') + '</div>' : '') +
         '<div class="flash-act">' +
           (f.revealed
-            ? '<button class="btn danger" data-act="flash-no">不认识</button><button class="btn" data-act="flash-ok">认识</button>'
+            ? '<button class="btn danger" data-act="flash-no">不认识</button>' +
+              '<button class="btn ghost" data-act="flash-mid">模糊</button>' +
+              '<button class="btn" data-act="flash-ok">认识</button>'
             : '<button class="btn" data-act="flash-show">看释义</button>') +
         '</div>' +
-        '<div class="flash-hint">快捷键：空格 / Enter 看释义，揭示后 1 不认识 · 2 认识</div>' +
+        '<div class="flash-hint">快捷键：空格 / Enter 看释义，揭示后 1 不认识 · 2 模糊 · 3 认识' + (f.combo >= 3 ? ' ｜ 连对 ' + f.combo + ' 个' : '') + '</div>' +
       '</div>';
   }
 
@@ -602,8 +753,9 @@
     } else {
       queue = shuffle(pool.filter(function (it) { return !state.vocab[it.id]; })).slice(0, 20);
     }
-    ui.flash = { mode: mode, queue: queue, pos: 0, ok: 0, no: 0, revealed: false, total: queue.length, item: queue[0] || null, counted: {} };
+    ui.flash = { mode: mode, queue: queue, pos: 0, ok: 0, mid: 0, no: 0, combo: 0, revealed: false, total: queue.length, item: queue[0] || null, counted: {}, requeued: {} };
     renderVocabBody();
+    if (ui.flash.item) autoSpeak(ui.flash.item.en);
   }
   function nextFlash() {
     var f = ui.flash;
@@ -611,20 +763,16 @@
     f.revealed = false;
     f.item = f.queue[f.pos] || null;
     renderVocabBody();
+    if (f.item) autoSpeak(f.item.en);
   }
   function flashOk() {
     var f = ui.flash;
     if (!f || !f.item) return;
     var it = f.item;
-    var r = state.vocab[it.id] || { lvl: 0, due: 0 };
-    var nl = Math.min(MASTER_LVL, (r.lvl || 0) + 1);
-    state.vocab[it.id] = { lvl: nl, due: nl >= MASTER_LVL ? 0 : Date.now() + REVIEW_DAYS[nl - 1] * DAY };
-    if (!f.counted[it.id]) {
-      f.counted[it.id] = 1;
-      var dl = ensureDaily();
-      if (f.mode === 'review') dl.revDone = (dl.revDone || 0) + 1; else dl.newDone = (dl.newDone || 0) + 1;
-    }
+    markAnswer(it, 'ok');
+    countOnce(f, it, f.mode === 'review' ? 'review' : 'new');
     f.ok++;
+    f.combo = (f.combo || 0) + 1;
     save();
     nextFlash();
   }
@@ -632,16 +780,227 @@
     var f = ui.flash;
     if (!f || !f.item) return;
     var it = f.item;
-    state.vocab[it.id] = { lvl: 0, due: Date.now() };
-    if (!f.counted[it.id]) {
-      f.counted[it.id] = 1;
-      var dl = ensureDaily();
-      if (f.mode === 'review') dl.revDone = (dl.revDone || 0) + 1; else dl.newDone = (dl.newDone || 0) + 1;
-    }
+    markAnswer(it, 'no');
+    countOnce(f, it, f.mode === 'review' ? 'review' : 'new');
     f.no++;
+    f.combo = 0;
     f.queue.push(it); // 放回本组末尾再考一次
     save();
     nextFlash();
+  }
+  function flashMid() {
+    var f = ui.flash;
+    if (!f || !f.item) return;
+    var it = f.item;
+    markAnswer(it, 'mid');
+    countOnce(f, it, f.mode === 'review' ? 'review' : 'new');
+    f.mid++;
+    f.combo = 0;
+    if (!f.requeued[it.id]) { f.requeued[it.id] = 1; f.queue.push(it); } // 只排回一次，避免无限循环
+    save();
+    nextFlash();
+  }
+
+  /* ---------------- 选择题测验（四选一：看英文选中文） ---------------- */
+  function quizOptions(it) {
+    var correct = it.zh;
+    var pool = D.vocab.filter(function (x) { return x.id !== it.id && x.zh && x.zh !== correct; });
+    var myPos = it.pos || (it.cat === 'core' ? it.kind : '');
+    var same = pool.filter(function (x) { return (x.pos || (x.cat === 'core' ? x.kind : '')) === myPos; });
+    var opts = [correct];
+    var guard = 0;
+    while (opts.length < 4 && guard < 300) {
+      guard++;
+      var src = (same.length >= 3 && guard % 3 !== 0) ? same : pool;
+      var o = src[Math.floor(Math.random() * src.length)].zh;
+      if (opts.indexOf(o) < 0) opts.push(o);
+    }
+    return shuffle(opts);
+  }
+  function quizStart() {
+    var pool = filteredVocab();
+    var un = pool.filter(function (it) { return !isMastered(it); });
+    var cand = shuffle(un.length >= 4 ? un : pool.slice()).slice(0, 20);
+    ui.quiz = { queue: cand, pos: 0, ok: 0, no: 0, combo: 0, best: 0, picked: -1, options: [], total: cand.length, item: cand[0] || null, wrong: [], counted: {}, timer: null };
+    if (ui.quiz.item) ui.quiz.options = quizOptions(ui.quiz.item);
+  }
+  function quizHTML() {
+    var q = ui.quiz;
+    if (!q || q.total === 0) {
+      return '<div class="card" style="max-width:680px;margin:0 auto"><div class="empty"><b>当前筛选范围内没有可测的词</b>换一个分类，或清除搜索 / 筛选后再试<div style="margin-top:10px"><button class="btn ghost sm" data-act="vclear">清除筛选</button></div></div></div>';
+    }
+    if (!q.item) {
+      var acc = (q.ok + q.no) ? Math.round(q.ok / (q.ok + q.no) * 100) : 0;
+      var wl = q.wrong.length
+        ? '<div class="q-wrong"><div class="small muted" style="margin-bottom:6px">答错的 ' + q.wrong.length + ' 个已进错词本：</div>' +
+          q.wrong.map(function (w) { return '<div class="q-wrong-row"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span></div>'; }).join('') + '</div>'
+        : '<div class="small muted" style="margin-top:8px">全部答对，没有错词。</div>';
+      return '<div class="card" style="max-width:680px;margin:0 auto;text-align:center">' +
+        '<div class="f-en" style="font-size:24px">本组完成</div>' +
+        '<div class="q-score">答对 ' + q.ok + ' / ' + (q.ok + q.no) + ' · 正确率 <b>' + acc + '%</b> · 最高连对 <b>' + q.best + '</b></div>' +
+        wl +
+        '<div class="flash-act"><button class="btn" data-act="quiz-start">再来一组</button>' +
+        '<button class="btn ghost" data-act="quiz-close">返回词库</button></div></div>';
+    }
+    var it = q.item;
+    var prog = Math.round(q.pos / q.total * 100);
+    var opts = q.options.map(function (o, i) {
+      var cls = 'qopt';
+      if (q.picked >= 0) {
+        if (o === it.zh) cls += ' ok';
+        else if (i === q.picked) cls += ' bad';
+        else cls += ' dim';
+      }
+      return '<button class="' + cls + '" data-act="quiz-pick" data-v="' + i + '"' + (q.picked >= 0 ? ' disabled' : '') + '>' +
+        '<span class="k">' + (i + 1) + '</span><span class="t">' + esc(o) + '</span></button>';
+    }).join('');
+    return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
+      '<div class="vocab-bar" style="margin:0">' +
+        '<span class="small muted">选择题 · 第 ' + (q.pos + 1) + ' / ' + q.total + ' 题 · 对 ' + q.ok + ' · 错 ' + q.no + (q.combo >= 2 ? ' · 连对 ' + q.combo : '') + '</span>' +
+        '<span style="flex:1"></span><button class="btn ghost sm" data-act="quiz-start">重新开始</button>' +
+        '<button class="btn ghost sm" data-act="quiz-close">返回</button></div></div>' +
+      '<div class="card q-card">' +
+        '<div class="flash-prog"><i style="width:' + prog + '%"></i></div>' +
+        '<div class="q-word">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
+        '<div class="small muted center">选出正确的中文释义</div>' +
+        '<div class="q-opts">' + opts + '</div>' +
+        '<div class="flash-hint">快捷键：1–4 选择；答完自动进入下一题</div>' +
+      '</div>';
+  }
+  function quizPick(idx) {
+    var q = ui.quiz;
+    if (!q || !q.item || q.picked >= 0) return;
+    var it = q.item;
+    var wasNew = !state.vocab[it.id];
+    var good = q.options[idx] === it.zh;
+    q.picked = idx;
+    if (good) { q.ok++; q.combo++; if (q.combo > q.best) q.best = q.combo; }
+    else { q.no++; q.combo = 0; q.wrong.push(it); }
+    markAnswer(it, good ? 'ok' : 'no');
+    countOnce(q, it, wasNew ? 'new' : 'review');
+    save();
+    syncWrongChip();
+    renderVocabBody();
+    clearTimeout(q.timer);
+    q.timer = setTimeout(quizNext, good ? 700 : 1500);
+  }
+  function quizNext() {
+    var q = ui.quiz;
+    if (!q) return;
+    q.picked = -1;
+    q.pos++;
+    if (q.pos >= q.queue.length) { q.item = null; renderVocabBody(); return; }
+    q.item = q.queue[q.pos];
+    q.options = quizOptions(q.item);
+    renderVocabBody();
+  }
+  function syncWrongChip() {
+    var el = document.querySelector('[data-act="vcat"][data-v="wrong"]');
+    if (el) el.textContent = '错词本 ' + wrongCount();
+  }
+
+  /* ---------------- 拼写测试（看中文写英文） ---------------- */
+  function spellable(it) {
+    return /^[A-Za-z][A-Za-z'\-]{2,}$/.test(it.en);
+  }
+  function spellStart() {
+    var pool = filteredVocab().filter(spellable);
+    var un = pool.filter(function (it) { return !isMastered(it); });
+    var cand = shuffle(un.length ? un : pool).slice(0, 20);
+    ui.spell = { queue: cand, pos: 0, ok: 0, no: 0, combo: 0, best: 0, total: cand.length, item: cand[0] || null, checked: false, correct: false, typed: '', wrong: [], counted: {} };
+  }
+  function spellHint(en) {
+    return en.split('').map(function (c, i) {
+      if (c === '-' || c === "'") return c;
+      if (i === 0) return c.toUpperCase();
+      return '_';
+    }).join(' ');
+  }
+  function normSpell(s) {
+    return String(s || '').trim().toLowerCase().replace(/\u2019/g, "'").replace(/\s+/g, ' ');
+  }
+  function spellHTML() {
+    var sp = ui.spell;
+    if (!sp || sp.total === 0) {
+      return '<div class="card" style="max-width:680px;margin:0 auto"><div class="empty"><b>当前筛选范围内没有可拼写的单词</b>拼写只考单个英文单词（不含短语和缩写），换一个分类试试<div style="margin-top:10px"><button class="btn ghost sm" data-act="vclear">清除筛选</button></div></div></div>';
+    }
+    if (!sp.item) {
+      var acc = (sp.ok + sp.no) ? Math.round(sp.ok / (sp.ok + sp.no) * 100) : 0;
+      var wl = sp.wrong.length
+        ? '<div class="q-wrong"><div class="small muted" style="margin-bottom:6px">拼错的 ' + sp.wrong.length + ' 个已进错词本：</div>' +
+          sp.wrong.map(function (w) { return '<div class="q-wrong-row"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span></div>'; }).join('') + '</div>'
+        : '<div class="small muted" style="margin-top:8px">全部拼对，没有错词。</div>';
+      return '<div class="card" style="max-width:680px;margin:0 auto;text-align:center">' +
+        '<div class="f-en" style="font-size:24px">拼写完成</div>' +
+        '<div class="q-score">拼对 ' + sp.ok + ' / ' + (sp.ok + sp.no) + ' · 正确率 <b>' + acc + '%</b> · 最高连对 <b>' + sp.best + '</b></div>' +
+        wl +
+        '<div class="flash-act"><button class="btn" data-act="spell-start">再来一组</button>' +
+        '<button class="btn ghost" data-act="spell-close">返回词库</button></div></div>';
+    }
+    var it = sp.item;
+    var prog = Math.round(sp.pos / sp.total * 100);
+    var zh = esc(it.zh);
+    return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
+      '<div class="vocab-bar" style="margin:0">' +
+        '<span class="small muted">拼写 · 第 ' + (sp.pos + 1) + ' / ' + sp.total + ' 题 · 对 ' + sp.ok + ' · 错 ' + sp.no + (sp.combo >= 2 ? ' · 连对 ' + sp.combo : '') + '</span>' +
+        '<span style="flex:1"></span><button class="btn ghost sm" data-act="spell-start">重新开始</button>' +
+        '<button class="btn ghost sm" data-act="spell-close">返回</button></div></div>' +
+      '<div class="card q-card">' +
+        '<div class="flash-prog"><i style="width:' + prog + '%"></i></div>' +
+        '<div class="q-zh">' + zh + (posTag(it) ? ' ' + posTag(it) : '') + '</div>' +
+        '<div class="spell-hint mono">' + esc(spellHint(it.en)) + ' <span class="small muted" style="font-family:inherit">共 ' + it.en.length + ' 个字符</span></div>' +
+        '<div class="spell-row">' +
+          '<input type="text" id="spellInput" class="spell-input' + (sp.checked ? (sp.correct ? ' ok' : ' bad') : '') + '" value="' + esc(sp.checked ? sp.typed : '') + '"' + (sp.checked ? ' readonly' : '') +
+            ' placeholder="输入英文单词，回车提交" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+          (!sp.checked
+            ? '<button class="btn" data-act="spell-check">提交</button>'
+            : '<button class="btn" data-act="spell-next">下一题</button>') +
+        '</div>' +
+        (sp.checked
+          ? '<div class="spell-res ' + (sp.correct ? 'ok' : 'bad') + '">' +
+              (sp.correct ? '✓ 拼写正确' : '✗ 正确拼写：<b>' + esc(it.en) + '</b>' + (sp.typed ? '（你写的是 ' + esc(sp.typed) + '）' : '')) +
+              ' ' + sayBtn(it.en) + '</div>'
+          : '<div class="flash-hint">提示：首字母已给出，下划线是空位；回车提交，Enter 再按一次下一题</div>') +
+      '</div>';
+  }
+  function spellCheck() {
+    var sp = ui.spell;
+    if (!sp || !sp.item || sp.checked) return;
+    var it = sp.item;
+    var wasNew = !state.vocab[it.id];
+    var inp = $('spellInput');
+    var val = inp ? inp.value : '';
+    var good = normSpell(val) === normSpell(it.en);
+    sp.typed = val;
+    sp.checked = true;
+    sp.correct = good;
+    if (good) { sp.ok++; sp.combo++; if (sp.combo > sp.best) sp.best = sp.combo; markAnswer(it, 'ok'); }
+    else { sp.no++; sp.combo = 0; sp.wrong.push(it); markAnswer(it, 'no'); }
+    countOnce(sp, it, wasNew ? 'new' : 'review');
+    save();
+    syncWrongChip();
+    renderVocabBody();
+    if (good) {
+      clearTimeout(sp.timer);
+      sp.timer = setTimeout(spellNext, 700);
+    } else {
+      var b = document.querySelector('[data-act="spell-next"]');
+      if (b) b.focus();
+    }
+  }
+  function spellNext() {
+    var sp = ui.spell;
+    if (!sp) return;
+    clearTimeout(sp.timer);
+    sp.pos++;
+    sp.checked = false;
+    sp.typed = '';
+    sp.correct = false;
+    if (sp.pos >= sp.queue.length) { sp.item = null; renderVocabBody(); return; }
+    sp.item = sp.queue[sp.pos];
+    renderVocabBody();
+    var i = $('spellInput');
+    if (i) i.focus();
   }
 
   views.writing = function () {
@@ -678,6 +1037,7 @@
           '<span class="part-q">' + m.words + ' 词 <span class="pill ' + (m.inRange ? 'ok' : 'warn') + '">' + (m.inRange ? '符合字数' : '字数超出') + '</span></span></div>' +
           '<div class="small muted" style="margin-top:6px"><b>题目：</b>' + esc(m.task) + '</div>' +
           '<pre>' + esc(m.answer) + '</pre>' +
+          '<div style="margin:-2px 0 10px"><button class="btn ghost sm" data-act="speak" data-v="' + esc(m.answer) + '">🔊 朗读范文</button></div>' +
           '<ul style="margin:0;padding-left:18px;font-size:13.5px">' + m.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
       }).join('');
     } else {
@@ -766,7 +1126,7 @@
       body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 1 · 约 3 分钟 · 个人情况 + 商务话题</h3>' +
         '<p class="small muted">回答长度：观点 + 1 个理由或例子（两三句）。点开看参考回答，用自己的情况替换。</p>' +
         D.speaking.part1.map(function (qa) {
-          return '<details class="acc"><summary>' + esc(qa[0]) + '</summary><div class="qa" style="padding:10px 14px"><div class="a">' + esc(qa[1]) + '</div></div></details>';
+          return '<details class="acc"><summary><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a">' + esc(qa[1]) + '</div></div></details>';
         }).join('') + '</div>';
     } else if (ui.ssub === 'p2') {
       var f = D.speaking.part2frame;
@@ -792,8 +1152,9 @@
         '</div>' +
         '<div class="grid g3">' + D.speaking.part2.map(function (t, i) {
           var dn = !!state.speaking['t' + i];
+          var qt = 'What is important when ' + t[0].charAt(0).toLowerCase() + t[0].slice(1) + '?';
           return '<div class="topic-card ' + (dn ? 'done' : '') + '">' +
-            '<div class="t">What is important when ' + esc(t[0].charAt(0).toLowerCase() + t[0].slice(1)) + '?</div>' +
+            '<div class="t">' + esc(qt) + ' ' + sayBtn(qt, 'sm') + '</div>' +
             '<ul class="b">' + t[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
             '<div class="f"><label class="chk"><input type="checkbox" data-act="sp-done" data-v="' + i + '" ' + (dn ? 'checked' : '') + '> 已练</label></div>' +
             '</div>';
@@ -986,12 +1347,14 @@
     var v = el.getAttribute('data-v');
     if (el.tagName === 'INPUT' && (el.type === 'checkbox')) return; // 由 change 处理
 
+    if (act === 'speak') { e.preventDefault(); speak(v); return; }
+
     if (act === 'tab') {
       ui.tab = v;
       var fm = el.getAttribute('data-fmode');
       if (v === 'vocab' && fm) {
         ui.vcat = 'all'; ui.vtopic = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200;
-        ui.vmode = 'card'; ui.flash = null;
+        ui.vmode = 'card'; ui.flash = null; ui.quiz = null; ui.spell = null;
         render();
         startFlash(fm);
         window.scrollTo(0, 0);
@@ -1004,12 +1367,16 @@
     if (act === 'paper') { ui.paper = v; render(); return; }
     if (act === 'export') { exportProgress(); return; }
     if (act === 'import') { var fi = $('ioFile'); if (fi) fi.click(); return; }
-    if (act === 'goto-vocab') { ui.tab = 'vocab'; ui.vcat = 'topic'; ui.vtopic = v; ui.vmode = 'list'; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; render(); window.scrollTo(0, 0); return; }
+    if (act === 'goto-vocab') { ui.tab = 'vocab'; ui.vcat = 'topic'; ui.vtopic = v; ui.vmode = 'list'; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); window.scrollTo(0, 0); return; }
 
     if (ui.tab === 'vocab') {
-      if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; ui.flash = null; ui.vlimit = 200; render(); return; }
-      if (act === 'vtopic') { ui.vcat = 'topic'; ui.vtopic = v; ui.flash = null; ui.vlimit = 200; render(); return; }
-      if (act === 'vmode') { ui.vmode = v; ui.flash = null; render(); return; }
+      if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
+      if (act === 'vtopic') { ui.vcat = 'topic'; ui.vtopic = v; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
+      if (act === 'vmode') {
+        ui.vmode = v; ui.flash = null; ui.quiz = null; ui.spell = null; render();
+        if (v === 'spell') { var si0 = $('spellInput'); if (si0) try { si0.focus({ preventScroll: true }); } catch (e0) { si0.focus(); } }
+        return;
+      }
       if (act === 'vmore') { ui.vlimit += 200; renderVocabBody(); return; }
       if (act === 'star') {
         var id = v;
@@ -1024,13 +1391,22 @@
         toast(on ? '已标为掌握' : '已取消掌握');
         return;
       }
-      if (act === 'vclear') { ui.vcat = 'all'; ui.vtopic = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; render(); return; }
+      if (act === 'vclear') { ui.vcat = 'all'; ui.vtopic = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); return; }
       if (act === 'flash-start') { startFlash(v); return; }
       if (act === 'flash-back') { ui.flash = null; renderVocabBody(); return; }
       if (act === 'flash-again') { if (ui.flash && ui.flash.mode) startFlash(ui.flash.mode); else { ui.flash = null; renderVocabBody(); } return; }
       if (act === 'flash-show') { ui.flash.revealed = true; renderVocabBody(); return; }
       if (act === 'flash-ok') { flashOk(); return; }
+      if (act === 'flash-mid') { flashMid(); return; }
       if (act === 'flash-no') { flashNo(); return; }
+      if (act === 'quiz-start') { quizStart(); renderVocabBody(); return; }
+      if (act === 'quiz-pick') { quizPick(parseInt(v, 10)); return; }
+      if (act === 'quiz-next') { quizNext(); return; }
+      if (act === 'quiz-close') { clearTimeout(ui.quiz && ui.quiz.timer); ui.quiz = null; ui.vmode = 'list'; render(); return; }
+      if (act === 'spell-start') { spellStart(); renderVocabBody(); var si1 = $('spellInput'); if (si1) try { si1.focus({ preventScroll: true }); } catch (e1) { si1.focus(); } return; }
+      if (act === 'spell-check') { spellCheck(); return; }
+      if (act === 'spell-next') { spellNext(); return; }
+      if (act === 'spell-close') { ui.spell = null; ui.vmode = 'list'; render(); return; }
       return;
     }
 
@@ -1146,6 +1522,12 @@
     if (el.id === 'vonly') {
       ui.vonly = el.checked; ui.vlimit = 200; renderVocabBody(); return;
     }
+    if (el.id === 'spkOn') {
+      state.settings = state.settings || {};
+      state.settings.speak = !!el.checked;
+      save();
+      return;
+    }
   }
 
   var vsearchTimer = null;
@@ -1247,6 +1629,14 @@
   function onKeydown(e) {
     var t = e.target || {};
     var tag = t.tagName || '';
+    // 拼写输入框：回车提交 / 已判定则下一题
+    if (tag === 'INPUT' && t.id === 'spellInput') {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        if (ui.spell && ui.spell.checked) spellNext(); else spellCheck();
+      }
+      return;
+    }
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -1266,9 +1656,25 @@
         if (!f.revealed) { f.revealed = true; renderVocabBody(); } else flashOk();
       } else if (f.revealed && (e.key === '1' || e.key === 'ArrowLeft')) {
         e.preventDefault(); flashNo();
-      } else if (f.revealed && (e.key === '2' || e.key === 'ArrowRight')) {
+      } else if (f.revealed && (e.key === '2' || e.key === 'ArrowDown')) {
+        e.preventDefault(); flashMid();
+      } else if (f.revealed && (e.key === '3' || e.key === 'ArrowRight')) {
         e.preventDefault(); flashOk();
       }
+      return;
+    }
+
+    // 选择题：1–4 选择，作答后 Enter / 空格 立即下一题（不等自动跳转）
+    if (ui.tab === 'vocab' && ui.vmode === 'quiz' && ui.quiz && ui.quiz.item) {
+      var q = ui.quiz;
+      if (q.picked < 0 && /^[1-4]$/.test(e.key)) { e.preventDefault(); quizPick(parseInt(e.key, 10) - 1); return; }
+      if (q.picked >= 0 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clearTimeout(q.timer); quizNext(); return; }
+    }
+
+    // 拼写：判定后 Enter / 空格 下一题
+    if (ui.tab === 'vocab' && ui.vmode === 'spell' && ui.spell && ui.spell.item && ui.spell.checked && (e.key === 'Enter' || e.key === ' ')) {
+      if (tag === 'BUTTON' || tag === 'A') return;
+      e.preventDefault(); spellNext();
     }
   }
 

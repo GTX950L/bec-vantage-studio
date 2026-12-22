@@ -669,6 +669,79 @@ table.tbl tr:last-child td { border-bottom: 0; }
   font-size: 13.5px;
 }
 .callout { background: #fff; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; }
+
+/* ---------- 发音按钮 ---------- */
+.say {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  width: 30px; height: 30px;
+  line-height: 1;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--blue-d);
+  padding: 0;
+  vertical-align: middle;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.say:hover { background: var(--blue-l); border-color: #c3d6fb; transform: scale(1.06); }
+.say:active { transform: scale(.94); }
+.say.sm { width: 24px; height: 24px; font-size: 12px; }
+.flash .f-en .say, .q-word .say { vertical-align: 3px; margin-left: 4px; }
+.acc summary .say { margin-left: auto; flex: 0 0 auto; }
+.acc summary .acc-t { flex: 0 1 auto; }
+.topic-card .t .say { vertical-align: -1px; margin-left: 2px; }
+.spell-res .say { vertical-align: middle; margin-left: 4px; }
+
+/* ---------- 打卡热力图 ---------- */
+.hm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; }
+.hm-stats { display: flex; gap: 18px; flex-wrap: wrap; }
+.hm-stat b { display: block; font-size: 22px; color: var(--blue-d); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hm-stat span { font-size: 12px; color: var(--muted); }
+.hm-scroll { margin-top: 12px; overflow-x: auto; padding-bottom: 2px; }
+.hm { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); gap: 3px; width: max-content; }
+.hm-c { width: 12px; height: 12px; border-radius: 3px; background: #edf1f7; display: inline-block; }
+.hm-l1 { background: #bfdbfe; }
+.hm-l2 { background: #7fb0fb; }
+.hm-l3 { background: #3b82f6; }
+.hm-l4 { background: #1d4ed8; }
+.hm-legend { display: flex; align-items: center; gap: 3px; margin-top: 8px; }
+.hm-legend .hm-c { width: 10px; height: 10px; }
+
+/* ---------- 选择题 / 拼写 ---------- */
+.q-card { max-width: 640px; margin: 0 auto; }
+.q-word { font-size: 26px; font-weight: 700; text-align: center; margin: 6px 0 2px; overflow-wrap: anywhere; }
+.q-zh { font-size: 20px; font-weight: 700; text-align: center; margin: 6px 0 4px; overflow-wrap: anywhere; }
+.q-opts { display: grid; gap: 8px; margin-top: 14px; }
+.qopt {
+  display: flex; align-items: flex-start; gap: 10px; text-align: left;
+  border: 1px solid var(--line); background: #fff; border-radius: 10px;
+  padding: 10px 12px; font-size: 14px; line-height: 1.5; color: var(--ink);
+  cursor: pointer; font-family: inherit; transition: border-color .15s, background .15s;
+}
+.qopt:hover:not(:disabled) { border-color: #c3d6fb; background: var(--blue-l); }
+.qopt .k { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: #f1f3f6; color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.qopt .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.qopt.ok { border-color: #86d3a4; background: var(--ok-l); color: #14532d; }
+.qopt.ok .k { background: #86d3a4; color: #fff; }
+.qopt.bad { border-color: #f1a2a2; background: var(--bad-l); color: #7f1d1d; }
+.qopt.bad .k { background: #f1a2a2; color: #fff; }
+.qopt.dim { opacity: .55; }
+.qopt:disabled { cursor: default; }
+.q-score { font-size: 15px; margin-top: 8px; }
+.q-wrong { text-align: left; margin: 14px auto 0; max-width: 480px; background: #fbfcfe; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.q-wrong-row { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+.q-wrong-row:last-child { border-bottom: 0; }
+.q-wrong-row b { flex: 0 0 auto; }
+.q-wrong-row span { color: var(--ink-2); }
+.spell-hint { text-align: center; letter-spacing: 1px; color: var(--blue-d); margin: 4px 0 12px; font-size: 15px; }
+.spell-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.spell-input { flex: 1 1 260px; max-width: 360px; font-size: 18px; padding: 10px 12px; text-align: center; letter-spacing: .5px; }
+.spell-input.ok { border-color: #86d3a4; background: var(--ok-l); color: #14532d; }
+.spell-input.bad { border-color: #f1a2a2; background: var(--bad-l); color: #7f1d1d; }
+.spell-res { text-align: center; margin-top: 12px; font-size: 14px; }
+.spell-res.ok { color: var(--ok); font-weight: 600; }
+.spell-res.bad { color: var(--bad); }
 footer {
   text-align: center;
   color: var(--muted);
