@@ -83,7 +83,10 @@
       listening: s.listening && s.listening.sets ? s.listening : { sets: {} },
       daily: daily,
       days: normDays(s.days),
-      settings: { speak: !(s.settings && s.settings.speak === false) }
+      settings: {
+        speak: !(s.settings && s.settings.speak === false),
+        voice: (s.settings && typeof s.settings.voice === 'string') ? s.settings.voice : ''
+      }
     };
   }
   function loadState() {
@@ -269,24 +272,169 @@
       '<div class="hm-legend small muted">少 <span class="hm-c hm-l0"></span><span class="hm-c hm-l1"></span><span class="hm-c hm-l2"></span><span class="hm-c hm-l3"></span><span class="hm-c hm-l4"></span> 多</div>';
   }
 
-  /* 朗读（浏览器内置 TTS，英式发音；不支持时静默跳过） */
-  function speak(text) {
-    var s = String(text == null ? '' : text).trim();
-    if (!s) return;
+  /* ---------------- 朗读（浏览器内置 TTS） ----------------
+     Edge 自带多套神经网络英语音色（en-GB：Sonia / Ryan / Libby / Maisie / Thomas），
+     音色列表由 speechSynthesis.getVoices() 异步加载，voiceschanged 后再刷新下拉框。
+     神经网络音色需要联网，断网时由浏览器自动改用本地音色；再点一次同一个按钮 = 停止。 */
+  var voiceList = [];
+  var voiceLoaded = false;
+  var spkToken = 0;
+  var spkText = '';
+  var spkKeep = [];
+  function loadVoices() {
     try {
-      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
-        toast('当前浏览器不支持朗读');
-        return;
+      if (!window.speechSynthesis) return;
+      var vs = window.speechSynthesis.getVoices();
+      if (vs && vs.length) { voiceList = vs; voiceLoaded = true; syncVoiceUI(); }
+    } catch (e) { /* ignore */ }
+  }
+  function voiceLangCN(lang) {
+    if (/^en[-_]GB/i.test(lang)) return '英式';
+    if (/^en[-_]US/i.test(lang)) return '美式';
+    if (/^en[-_]AU/i.test(lang)) return '澳式';
+    if (/^en[-_]CA/i.test(lang)) return '加式';
+    if (/^en[-_]IE/i.test(lang)) return '爱尔兰';
+    if (/^en[-_]NZ/i.test(lang)) return '新西兰';
+    if (/^en[-_]IN/i.test(lang)) return '印度';
+    return lang || '英语';
+  }
+  function voiceShort(v) { return v.name.replace(/^Microsoft\s+/, '').split(' - ')[0]; }
+  function voiceLabel(v) {
+    return voiceShort(v) + ' · ' + voiceLangCN(v.lang) + ' · ' + (/Natural/i.test(v.name) ? '神经网络' : '标准') + '（' + (v.localService ? '本地' : '在线') + '）';
+  }
+  function enVoices() {
+    var gb = [], other = [];
+    for (var i = 0; i < voiceList.length; i++) {
+      var v = voiceList[i];
+      if (!/^en([-_]|$)/i.test(v.lang || '')) continue;
+      if (/^en[-_]GB/i.test(v.lang)) gb.push(v); else other.push(v);
+    }
+    function score(v) { return (/Natural/i.test(v.name) ? 0 : 2) + (v.lang === 'en-GB' ? 0 : 0); }
+    gb.sort(function (a, b) { return score(a) - score(b); });
+    other.sort(function (a, b) { return score(a) - score(b); });
+    return gb.concat(other);
+  }
+  function autoVoice() {
+    if (!voiceList.length) loadVoices();
+    var ev = enVoices(), i;
+    for (i = 0; i < ev.length; i++) if (/^en[-_]GB/i.test(ev[i].lang) && /Natural/i.test(ev[i].name)) return ev[i];
+    for (i = 0; i < ev.length; i++) if (/^en[-_]GB/i.test(ev[i].lang)) return ev[i];
+    return ev[0] || null;
+  }
+  function pickVoice() {
+    var want = state.settings && state.settings.voice;
+    if (want) for (var i = 0; i < voiceList.length; i++) if (voiceList[i].name === want) return voiceList[i];
+    return autoVoice();
+  }
+  function voiceOptionsHTML() {
+    var ev = enVoices();
+    var cur = (state.settings && state.settings.voice) || '';
+    if (!ev.length) return '<option value="">' + (voiceLoaded ? '本机没有英语音色' : '音色加载中…') + '</option>';
+    var html = '<option value="">自动（优先英式神经网络音色）</option>';
+    html += ev.map(function (v) {
+      return '<option value="' + esc(v.name) + '"' + (v.name === cur ? ' selected' : '') + '>' + esc(voiceLabel(v)) + '</option>';
+    }).join('');
+    if (cur && !ev.some(function (v) { return v.name === cur; })) {
+      html += '<option value="' + esc(cur) + '" selected>' + esc(cur) + '（本机没有，已回退自动）</option>';
+    }
+    return html;
+  }
+  function voiceNowText() {
+    if (!voiceLoaded) return '正在加载音色列表…';
+    var v = pickVoice();
+    if (!v) return '本机没有可用的英语音色，朗读会使用浏览器默认语音（发音可能不准）';
+    return '当前使用：' + voiceLabel(v);
+  }
+  function syncVoiceUI() {
+    var sel = $('voiceSel');
+    if (sel) sel.innerHTML = voiceOptionsHTML();
+    var el = $('voiceNow');
+    if (el) el.textContent = voiceNowText();
+  }
+  /* 长句拆成短句再排队朗读：Chromium 对超长 utterance 会中途停读，
+     写作范文这种 100+ 词的整段必须拆开。 */
+  function splitSpeech(s) {
+    s = String(s).replace(/\s+/g, ' ').trim();
+    if (!s) return [];
+    if (s.length <= 150) return [s];
+    var raw = s.match(/[^.!?;]+[.!?;]+["')\]]*\s*|[^.!?;]+$/g) || [s];
+    var out = [], cur = '';
+    for (var i = 0; i < raw.length; i++) {
+      var p = raw[i].replace(/\s+$/, '');
+      if (!p) continue;
+      if (p.length > 180) {
+        if (cur) { out.push(cur); cur = ''; }
+        var words = p.split(' '), line = '';
+        for (var w = 0; w < words.length; w++) {
+          if (line && (line.length + 1 + words[w].length) > 150) { out.push(line); line = ''; }
+          line = line ? line + ' ' + words[w] : words[w];
+        }
+        if (line) cur = line;
+        continue;
       }
-      var u = new SpeechSynthesisUtterance(s);
-      u.lang = 'en-GB';
-      u.rate = 0.92;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
+      if (cur && (cur.length + 1 + p.length) > 150) { out.push(cur); cur = ''; }
+      cur = cur ? cur + ' ' + p : p;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function refreshSayBtns() {
+    var btns = document.querySelectorAll('.say[data-act="speak"]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = !!spkText && btns[i].getAttribute('data-v') === spkText;
+      btns[i].textContent = on ? '⏹' : '🔊';
+      btns[i].classList.toggle('on', on);
+      btns[i].title = on ? '停止朗读' : '朗读（英式发音）';
+    }
+  }
+  function stopSpeak() {
+    spkToken++;
+    spkText = '';
+    spkKeep = [];
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    refreshSayBtns();
+  }
+  function speak(text) {
+    var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!s) return;
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      toast('当前浏览器不支持朗读');
+      return;
+    }
+    try {
+      var synth = window.speechSynthesis;
+      if (spkText === s && (synth.speaking || synth.pending)) { stopSpeak(); return; }
+      stopSpeak();
+      var chunks = splitSpeech(s);
+      if (!chunks.length) return;
+      var v = pickVoice();
+      var token = spkToken;
+      spkText = s;
+      refreshSayBtns();
+      var done = function () {
+        if (token !== spkToken) return;
+        spkText = '';
+        spkKeep = [];
+        refreshSayBtns();
+      };
+      for (var i = 0; i < chunks.length; i++) {
+        var u = new SpeechSynthesisUtterance(chunks[i]);
+        u.lang = v && v.lang ? v.lang : 'en-GB';
+        u.rate = 0.92;
+        if (v) u.voice = v;
+        if (i === chunks.length - 1) { u.onend = done; u.onerror = done; }
+        spkKeep.push(u);
+        synth.speak(u);
+      }
     } catch (e) { /* 朗读不可用不影响其它功能 */ }
   }
   function autoSpeak(text) {
     if (state.settings && state.settings.speak !== false) speak(text);
+  }
+  if (window.speechSynthesis) {
+    loadVoices();
+    try { window.speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { /* 老浏览器用 onvoiceschanged */ }
+    try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) { /* ignore */ }
   }
 
   function stats() {
@@ -416,9 +564,22 @@
         }).join('') +
       '</div>' +
 
+      '<div class="card" style="margin-top:16px">' +
+        '<h2 class="sec">朗读设置</h2>' +
+        '<p class="small muted" style="margin-top:0">用浏览器自带语音朗读单词和英文句子，不联网也能读。Edge 自带的「神经网络」英语音色更自然，需要联网，断网时自动回退到本地音色。单词卡片、选择题、拼写、口语题、写作范文上的 🔊 都可以点，再点一次停止。</p>' +
+        '<div class="set-row">' +
+          '<label class="small muted" for="voiceSel">英语音色</label>' +
+          '<select id="voiceSel" aria-label="英语音色">' + voiceOptionsHTML() + '</select>' +
+          '<button class="btn ghost sm" data-act="voice-test">试听</button>' +
+        '</div>' +
+        '<div class="small muted" id="voiceNow" style="margin-top:6px">' + esc(voiceNowText()) + '</div>' +
+        '<label class="chk" style="margin-top:10px"><input type="checkbox" id="spkAutoSet" ' + (state.settings && state.settings.speak !== false ? 'checked' : '') + '> 卡片自测时自动朗读英文</label>' +
+      '</div>' +
+
       '<div class="note" style="margin-top:16px">' +
         '<b>怎么用：</b>公司电脑直接打开 GitHub Pages 就能用，所有内容都在页面里，不需要 B 盘资料。' +
         '进度存在本机浏览器（localStorage），换电脑不会同步；可用下面的按钮导出 / 导入进度文件。' +
+        '用 Edge 打开后还可以点地址栏右侧的安装图标，把本页装成桌面应用：有独立窗口和图标，断网也能打开（页面本体缓存在本机，学习进度照常保存）。' +
         '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
           '<button class="btn ghost sm" data-act="export">导出进度（JSON）</button>' +
           '<button class="btn ghost sm" data-act="import">导入进度</button>' +
@@ -730,7 +891,7 @@
         '<button class="btn ghost sm" data-act="flash-back">返回</button></div></div>' +
       '<div class="flash">' +
         '<div class="flash-prog"><i style="width:' + prog + '%"></i></div>' +
-        '<div class="f-en">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
+        '<div class="f-en" lang="en-GB">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
         (f.revealed ? '<div class="f-zh">' + esc(it.zh) + '</div><div class="f-src">' + esc(it.src || '') + '</div>' : '') +
         '<div class="flash-act">' +
           (f.revealed
@@ -861,7 +1022,7 @@
         '<button class="btn ghost sm" data-act="quiz-close">返回</button></div></div>' +
       '<div class="card q-card">' +
         '<div class="flash-prog"><i style="width:' + prog + '%"></i></div>' +
-        '<div class="q-word">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
+        '<div class="q-word" lang="en-GB">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
         '<div class="small muted center">选出正确的中文释义</div>' +
         '<div class="q-opts">' + opts + '</div>' +
         '<div class="flash-hint">快捷键：1–4 选择；答完自动进入下一题</div>' +
@@ -1025,7 +1186,7 @@
         return '<details class="acc"' + (bi < 2 ? ' open' : '') + '><summary>' + esc(b.name) +
           ' <span class="pill gray">' + b.items.length + '</span></summary><div class="sb">' +
           b.items.map(function (it) {
-            return '<div class="row"><div>' + esc(it[0]) + '</div><div class="muted">' + esc(it[1]) + '</div>' +
+            return '<div class="row" lang="en-GB"><div>' + esc(it[0]) + '</div><div class="muted">' + esc(it[1]) + '</div>' +
               '<button class="copy" data-act="copy" data-v="' + esc(it[0]) + '" title="复制英文">⧉</button></div>';
           }).join('') + '</div></details>';
       }).join('') + '</div>';
@@ -1036,7 +1197,7 @@
           '<span class="pill gray">自编示例</span>' +
           '<span class="part-q">' + m.words + ' 词 <span class="pill ' + (m.inRange ? 'ok' : 'warn') + '">' + (m.inRange ? '符合字数' : '字数超出') + '</span></span></div>' +
           '<div class="small muted" style="margin-top:6px"><b>题目：</b>' + esc(m.task) + '</div>' +
-          '<pre>' + esc(m.answer) + '</pre>' +
+          '<pre lang="en-GB">' + esc(m.answer) + '</pre>' +
           '<div style="margin:-2px 0 10px"><button class="btn ghost sm" data-act="speak" data-v="' + esc(m.answer) + '">🔊 朗读范文</button></div>' +
           '<ul style="margin:0;padding-left:18px;font-size:13.5px">' + m.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
       }).join('');
@@ -1126,7 +1287,7 @@
       body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 1 · 约 3 分钟 · 个人情况 + 商务话题</h3>' +
         '<p class="small muted">回答长度：观点 + 1 个理由或例子（两三句）。点开看参考回答，用自己的情况替换。</p>' +
         D.speaking.part1.map(function (qa) {
-          return '<details class="acc"><summary><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a">' + esc(qa[1]) + '</div></div></details>';
+          return '<details class="acc"><summary><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a" lang="en-GB">' + esc(qa[1]) + '</div></div></details>';
         }).join('') + '</div>';
     } else if (ui.ssub === 'p2') {
       var f = D.speaking.part2frame;
@@ -1140,7 +1301,7 @@
           }).join('') + '</div>' +
           '<div class="tpl"><b>自编示例 · ' + esc(smp.topic) + '</b>' +
             '<div class="small muted">提示点：' + smp.points.map(esc).join(' / ') + '</div>' +
-            '<div style="margin-top:6px;font-size:13.5px">' + esc(smp.answer) + '</div>' +
+            '<div style="margin-top:6px;font-size:13.5px" lang="en-GB">' + esc(smp.answer) + '</div>' +
             '<ul style="margin:8px 0 0;padding-left:18px;font-size:13px">' + smp.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:12px;margin:18px 0 10px;flex-wrap:wrap">' +
@@ -1154,7 +1315,7 @@
           var dn = !!state.speaking['t' + i];
           var qt = 'What is important when ' + t[0].charAt(0).toLowerCase() + t[0].slice(1) + '?';
           return '<div class="topic-card ' + (dn ? 'done' : '') + '">' +
-            '<div class="t">' + esc(qt) + ' ' + sayBtn(qt, 'sm') + '</div>' +
+            '<div class="t" lang="en-GB">' + esc(qt) + ' ' + sayBtn(qt, 'sm') + '</div>' +
             '<ul class="b">' + t[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
             '<div class="f"><label class="chk"><input type="checkbox" data-act="sp-done" data-v="' + i + '" ' + (dn ? 'checked' : '') + '> 已练</label></div>' +
             '</div>';
@@ -1164,7 +1325,7 @@
         '<p class="small muted">两个人要讨论到结论，不能各说各的，也不能一个人讲完。下面每个情景都给出两个必须决定的问题。</p>' +
         D.speaking.part3.map(function (s) {
           return '<div class="tpl" style="margin-bottom:10px"><b>' + esc(s.title) + '</b>' +
-            '<div style="font-size:13.5px;margin:4px 0">' + esc(s.situation) + '</div>' +
+            '<div style="font-size:13.5px;margin:4px 0" lang="en-GB">' + esc(s.situation) + '</div>' +
             '<div class="small muted">要决定：</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">' +
             s.decide.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>';
         }).join('') +
@@ -1210,7 +1371,7 @@
       }).join('') + '</p>';
     }).join('');
 
-    var optionsHtml = '<table class="tbl">' + ex.options.map(function (o) {
+    var optionsHtml = '<table class="tbl" lang="en-GB">' + ex.options.map(function (o) {
       return '<tr><td class="nowrap" style="width:28px"><b>' + esc(o[0]) + '</b></td><td>' + esc(o[1]) + '</td></tr>';
     }).join('') + '</table>';
 
@@ -1226,7 +1387,7 @@
         '<h2 class="sec">阅读训练 · Part 2 补句填空</h2>' +
         '<p class="lead">' + esc(ex.source) + '。' + esc(ex.intro) + '</p>' +
         '<div class="callout">' + esc(ex.title) + '</div>' +
-        '<div class="passage" style="margin-top:14px">' + bodyHtml + '</div>' +
+        '<div class="passage" style="margin-top:14px" lang="en-GB">' + bodyHtml + '</div>' +
         '<div style="margin-top:10px">' + optionsHtml + '</div>' +
         '<div style="margin-top:12px;display:flex;gap:10px;align-items:center">' +
           (checked
@@ -1335,6 +1496,7 @@
     document.title = (ui.tab === 'home' ? '' : tabLabel(ui.tab) + ' · ') + 'BEC 中级备考工作台';
     app.innerHTML = views[ui.tab]();
     if (ui.tab === 'vocab') renderVocabBody();
+    if (ui.tab === 'home') syncVoiceUI();
     syncHash();
     onScroll();
   }
@@ -1348,6 +1510,7 @@
     if (el.tagName === 'INPUT' && (el.type === 'checkbox')) return; // 由 change 处理
 
     if (act === 'speak') { e.preventDefault(); speak(v); return; }
+    if (act === 'voice-test') { speak('Good morning, everyone. Thank you for attending the meeting. The new marketing plan will be discussed next week.'); return; }
 
     if (act === 'tab') {
       ui.tab = v;
@@ -1481,6 +1644,22 @@
       state.examDate = el.value; save(); render(); return;
     }
     if (el.id === 'ioFile') { importProgress(el.files && el.files[0]); el.value = ''; return; }
+    if (el.id === 'voiceSel') {
+      state.settings = state.settings || {};
+      state.settings.voice = el.value || '';
+      save();
+      syncVoiceUI();
+      speak('Good morning, everyone. Thank you for attending the meeting.');
+      return;
+    }
+    if (el.id === 'spkAutoSet') {
+      state.settings = state.settings || {};
+      state.settings.speak = !!el.checked;
+      save();
+      var cAuto = $('spkOn');
+      if (cAuto) cAuto.checked = !!el.checked;
+      return;
+    }
     var act = el.getAttribute('data-act');
     if (act === 'route-done') {
       var d = el.getAttribute('data-v');
@@ -1526,6 +1705,8 @@
       state.settings = state.settings || {};
       state.settings.speak = !!el.checked;
       save();
+      var cSet = $('spkAutoSet');
+      if (cSet) cSet.checked = !!el.checked;
       return;
     }
   }
@@ -1714,4 +1895,16 @@
     '词库 ' + D.vocab.length + ' 条 · 数据生成：scripts/build_data.py · <span class="mono">bec-vantage-studio</span>';
 
   render();
+
+  /* ---------------- 存储持久化 + PWA ----------------
+     persist()：向浏览器申请「持久存储」，减少清理缓存时把学习进度一起清掉；
+     service worker：仅 https / localhost 注册（file:// 双击打开时不注册，功能不受影响）。 */
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  } catch (e) { /* ignore */ }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+    window.addEventListener('load', function () {
+      try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) { /* ignore */ }
+    });
+  }
 })();

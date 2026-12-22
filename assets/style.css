@@ -686,12 +686,19 @@ table.tbl tr:last-child td { border-bottom: 0; }
 }
 .say:hover { background: var(--blue-l); border-color: #c3d6fb; transform: scale(1.06); }
 .say:active { transform: scale(.94); }
+.say.on { background: var(--blue); border-color: var(--blue); color: #fff; }
 .say.sm { width: 24px; height: 24px; font-size: 12px; }
 .flash .f-en .say, .q-word .say { vertical-align: 3px; margin-left: 4px; }
 .acc summary .say { margin-left: auto; flex: 0 0 auto; }
 .acc summary .acc-t { flex: 0 1 auto; }
 .topic-card .t .say { vertical-align: -1px; margin-left: 2px; }
 .spell-res .say { vertical-align: middle; margin-left: 4px; }
+
+/* ---------- 首页朗读设置 ---------- */
+.set-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.set-row label { flex: 0 0 auto; }
+.set-row select { flex: 1 1 260px; min-width: 0; max-width: 100%; }
+#voiceNow { overflow-wrap: anywhere; }
 
 /* ---------- 打卡热力图 ---------- */
 .hm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; }

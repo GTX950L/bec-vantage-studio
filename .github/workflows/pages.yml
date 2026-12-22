@@ -26,7 +26,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p dist
-          cp index.html dist/
+          cp index.html sw.js manifest.webmanifest dist/
           cp -r assets dist/
 
       - uses: actions/configure-pages@v5
