@@ -1,0 +1,146 @@
+{
+ "01 ways of working": {
+  "title": "工作方式",
+  "en": "Ways of working",
+  "summary": "弹性工时、远程办公、团队协作方式。商务英语里最高频的一类话题，阅读和口语 Part 1/2 都常考。",
+  "points": ["flexible working hours / work from home / hot-desking 等核心表达", "讨论一种工作安排的优缺点（观点 + 理由）", "口语 Part 1 常见问法：Do you prefer working alone or in a team?"],
+  "exam": "阅读 Part 1/4 · 口语 Part 1/2 · 写作 Part 1",
+  "vocab": "culture"
+ },
+ "02 company benefits": {
+  "title": "公司福利",
+  "en": "Company benefits",
+  "summary": "薪酬福利包、养老金、奖金、带薪假。写作建议书（提福利方案）与口语 Part 2「留住好员工」直接相关。",
+  "points": ["benefits package / pension scheme / bonus scheme / annual leave", "用数据描述福利现状（percentages, survey findings）", "写建议书：现状 → 建议 → 好处"],
+  "exam": "写作 Part 2 建议书 · 口语 Part 2 · 阅读 Part 4",
+  "vocab": "culture"
+ },
+ "03starting a business": {
+  "title": "创业",
+  "en": "Starting a business",
+  "summary": "创业动机、资金、商业计划、风险。阅读里经常出现小企业案例（Part 1 配对、Part 3 选择）。",
+  "points": ["start-up costs / financial backing / business plan / market research", "描述趋势与增长：sales grew steadily / demand is rising", "口语 Part 2：Setting up a new business（管理经验 / 资金）"],
+  "exam": "阅读 Part 1/3 · 写作 Part 2 建议书 · 口语 Part 2",
+  "vocab": "finance"
+ },
+ "04 Advertising": {
+  "title": "广告",
+  "en": "Advertising",
+  "summary": "广告媒介、目标受众、广告预算、品牌传播。词汇集中在市场营销表里。",
+  "points": ["target audience / advertising campaign / media / budget", "评价一种广告方式：cost, reach, image", "阅读 Part 1：判断不同广告方案的陈述出自哪段"],
+  "exam": "阅读 Part 1/2 · 写作 Part 2 · 口语 Part 2/3",
+  "vocab": "marketing"
+ },
+ "05The workplace": {
+  "title": "工作场所",
+  "en": "The workplace",
+  "summary": "办公环境、层级、沟通方式、职场文化。口语 Part 2「营造愉快的工作环境」几乎年年见。",
+  "points": ["hierarchy / flatter structure / open-plan office / facilities", "描述公司文化：can-do mentality, open and honest feedback", "口语 Part 3 讨论题常用场景：新办公室选址"],
+  "exam": "口语 Part 2/3 · 阅读 Part 2 · 写作 Part 1",
+  "vocab": "culture"
+ },
+ "06recruitment": {
+  "title": "招聘",
+  "en": "Recruitment",
+  "summary": "招聘流程、筛选、面试、录用。人力资源词表最密集的单元，也是阅读和写作的高频背景。",
+  "points": ["recruitment / shortlist / job specification / appraisal", "读招聘广告并匹配要点（阅读 Part 1 常见）", "写投诉/回复信：面试安排、录用通知"],
+  "exam": "阅读 Part 1/2/5 · 写作 Part 1/2 · 口语 Part 2",
+  "vocab": "hr"
+ },
+ "07sales": {
+  "title": "销售",
+  "en": "Sales",
+  "summary": "销售渠道、促销、客户关系、销售额与利润。年报类阅读题的词汇基础。",
+  "points": ["sales volume / turnover / retail / wholesale / profit margin", "描述销售数据：sales rose by 8% compared with last year", "阅读 Part 3：根据销售报告判断作者态度"],
+  "exam": "阅读 Part 3/4 · 写作 Part 2 报告",
+  "vocab": "marketing"
+ },
+ "08 期中测试": {
+  "title": "期中测试（01–07 综合）",
+  "en": "Mid-term test",
+  "summary": "前七个单元的阶段检测。找一段完整时间按考试节奏做，错题回到对应单元补。",
+  "points": ["限时完成，模拟考试节奏", "错题按考查能力归类（词汇/细节/推断）", "回到对应单元复习核心词"],
+  "exam": "全卷综合",
+  "vocab": ""
+ },
+ "09training": {
+  "title": "培训",
+  "en": "Training",
+  "summary": "培训需求、培训方式、效果评估。写作建议书「培训计划」的现成素材。",
+  "points": ["training needs / training programme / on-the-job training", "衡量培训效果：performance review, productivity", "口语 Part 2：Organising a training programme"],
+  "exam": "写作 Part 2 建议书 · 口语 Part 2 · 阅读 Part 4",
+  "vocab": "hr"
+ },
+ "10branding": {
+  "title": "品牌",
+  "en": "Branding",
+  "summary": "品牌形象、品牌延伸、品牌忠诚度。市场营销词表的另一半。",
+  "points": ["brand image / brand loyalty / brand extension / differentiation", "分析品牌成功的因素并举例", "阅读 Part 2：品牌案例中的逻辑关系"],
+  "exam": "阅读 Part 2/3 · 写作 Part 2 · 口语 Part 2",
+  "vocab": "marketing"
+ },
+ "11management": {
+  "title": "管理",
+  "en": "Management",
+  "summary": "管理风格、决策、会议、激励。写作报告和建议书最常考的管理话题。",
+  "points": ["decision-making / delegate / motivate / set targets", "描述管理问题并提出建议（报告格式）", "口语 Part 2：Managing a project（团队合作 / 进度）"],
+  "exam": "写作 Part 2 报告/建议书 · 口语 Part 2/3 · 阅读 Part 1",
+  "vocab": "culture"
+ },
+ "12 ethical economics": {
+  "title": "商业伦理",
+  "en": "Ethical economics",
+  "summary": "企业社会责任、环保、供应商道德。阅读里常作为「作者态度」题的载体。",
+  "points": ["corporate social responsibility / ethical sourcing / sustainability", "区分事实陈述与作者观点（阅读 Part 3）", "写作报告：陈述调查发现，不下道德判断"],
+  "exam": "阅读 Part 3 · 写作 Part 2 报告",
+  "vocab": "culture"
+ },
+ "13 business law": {
+  "title": "商法",
+  "en": "Business law",
+  "summary": "合同、违约、知识产权、消费者权益。正式信函（投诉、索赔）的语言最接近这一类。",
+  "points": ["contract / breach of contract / terms and conditions / liability", "正式信函语气：必须、指出、要求", "阅读 Part 5：法律类文本里的多余修饰词"],
+  "exam": "阅读 Part 5 · 写作 Part 2 信函",
+  "vocab": "ma"
+ },
+ "14期末测试": {
+  "title": "期末测试（全册综合）",
+  "en": "Final test",
+  "summary": "整册书的综合检测。建议放在做完四个专项之后再测，当作一次全真模考。",
+  "points": ["严格计时，按「阅读→写作→听力」顺序", "作文用本站写作工坊计时写一遍", "错题回到考试地图对应部分"],
+  "exam": "全卷综合",
+  "vocab": ""
+ },
+ "15口试": {
+  "title": "口试专项",
+  "en": "Speaking",
+  "summary": "口语三部分：问答、个人陈述、双人讨论。配套的口语工坊有题库、框架与四维自评。",
+  "points": ["Part 1 回答要有观点 + 理由，不答 Yes/No", "Part 2 用「开头—点 1—点 2—补充—收尾」四步框架", "Part 3 必须推进到结论，别只各说各的"],
+  "exam": "口语 Part 1–3",
+  "vocab": ""
+ },
+ "15阅读": {
+  "title": "阅读专项",
+  "en": "Reading",
+  "summary": "五个部分的题型拆解与解题步骤。配套阅读练习里有一道完整的 Part 2 补句填空。",
+  "points": ["Part 1/2/3 靠同义改写，不靠原词", "Part 4/5 先通读整篇再填", "Part 5 只删多余词，不改写"],
+  "exam": "阅读 Part 1–5",
+  "vocab": ""
+ },
+ "16写作": {
+  "title": "写作专项",
+  "en": "Writing",
+  "summary": "Part 1 内部信息 40–50 词，Part 2 信函/报告/建议书 120–140 词。写作工坊有模板、句型、范文与计时练习。",
+  "points": ["先定体裁（便条/邮件/信函/报告/建议书）", "每个要点都要写到，哪怕只写一句", "检查：要点、语气、字数、冠词、复数、时态"],
+  "exam": "写作 Part 1–2",
+  "vocab": ""
+ },
+ "17听力": {
+  "title": "听力专项",
+  "en": "Listening",
+  "summary": "三部分：填空、信息匹配、长对话选择。听力工坊整理了各部分的策略与精听方法。",
+  "points": ["播放前读题、预测空格词性", "听到原词先怀疑是干扰项", "Part 1 注意词尾与拼写"],
+  "exam": "听力 Part 1–3",
+  "vocab": ""
+ }
+}

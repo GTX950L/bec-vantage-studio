@@ -1,0 +1,107 @@
+{
+ "part1": [
+  ["What do you do?", "I work as a quality engineer for a manufacturing company in Wuhan. I mainly check production lines and prepare audit reports."],
+  ["What do you like most about your job?", "I enjoy solving problems with data. When a production issue is fixed, I can see the result immediately."],
+  ["What would your ideal job be?", "I would like to train new engineers. I think sharing knowledge is the most rewarding part of my work."],
+  ["Do you think all companies should provide training?", "Yes, I do. Training helps staff keep up with new technology, and it also makes them feel valued by the company."],
+  ["Is the opportunity to work abroad important to you?", "Yes, very important. Working abroad would improve my English and give me a wider view of business."],
+  ["Do you prefer working alone or in a team?", "It depends on the task. I prefer working alone on detailed analysis, but for a big project a team is much more efficient."],
+  ["What makes a good manager?", "A good manager listens to staff and gives clear goals. He or she should also support the team when problems appear."],
+  ["Do you use English at work?", "Yes, I read technical documents in English and sometimes write emails to suppliers. Speaking is the part I need to improve most."],
+  ["How do you keep in touch with colleagues, by email or phone?", "For daily work I use email because it leaves a record. If something is urgent, I prefer to call."],
+  ["What is the most useful skill for your career?", "I think the ability to learn quickly is the most useful. Technology changes fast, so we have to keep learning."],
+  ["Do you think it is important to wear a suit at work?", "It depends on the industry. In a bank, yes; in a factory, practical clothes are more suitable. The important thing is to look neat."],
+  ["Would you like to start your own business?", "Not at the moment. I still want to gain more experience and understand how a company really works first."],
+  ["How has technology changed the way you work?", "Technology has made communication much faster. I can share production data with colleagues in minutes instead of days."],
+  ["What do you do to relax after work?", "I usually go running or read. Exercise helps me clear my head after a long day."]
+ ],
+ "part2": [
+  ["Trying to attract new staff", ["Competitive wages", "Company reputation"]],
+  ["Preparing to go away on a business trip", ["Informing colleagues and clients", "Delegating essential tasks"]],
+  ["Planning corporate hospitality", ["Guest list", "Type of event"]],
+  ["Writing a newspaper advertisement for a job vacancy", ["Description of the work", "Experience needed by applicants"]],
+  ["Delegating work to others", ["Clear instructions", "Choice of person for the task"]],
+  ["Designing a company website", ["Type of information to include", "Different language versions"]],
+  ["Meeting foreign clients for the first time", ["Foreign language skills", "Knowledge of cultural differences"]],
+  ["Deciding whether to buy or rent office equipment", ["Cost", "Speed of technological change"]],
+  ["Aiming to increase staff productivity", ["Offering bonuses", "Creating a pleasant environment"]],
+  ["Aiming to keep good staff", ["Promotion opportunities", "Salaries"]],
+  ["Organising a conference", ["Conference speakers", "Facilities at conference centre"]],
+  ["Producing a marketing plan", ["Identifying target customers", "Setting a budget"]],
+  ["Selecting applicants for a job", ["Work experience", "Personal qualities"]],
+  ["Choosing a new supplier", ["Prices and discounts", "Reputation"]],
+  ["Aiming to improve production quality", ["Up-to-date equipment", "Staff training"]],
+  ["Preparing for a job interview", ["Studying the job advertisement", "Finding out about the company"]],
+  ["Developing new products", ["Market research", "Costs involved"]],
+  ["Improving customer relations", ["Conducting surveys", "Regular training"]],
+  ["Introducing new technology", ["Expert advice", "After-sales service"]],
+  ["Dealing with clients", ["Understanding needs", "Negotiating skills"]],
+  ["Aiming to reach a new market", ["Market research", "Advertising"]],
+  ["Conducting market research", ["Competition", "Characteristics of the sample"]],
+  ["Organising a training programme", ["Availability of staff", "Cost"]],
+  ["Planning a career", ["Qualifications", "Future trends"]],
+  ["Choosing suitable transport for a business trip", ["Convenience", "Cost-effectiveness"]],
+  ["Selecting employees for promotion", ["Personal qualities", "Current performance"]],
+  ["Setting up a new business", ["Management experience", "Financial backing"]],
+  ["Advertising a product or service", ["Appropriate media", "Competition"]],
+  ["Preparing to attend a conference", ["Information about the speakers", "Planning the journey"]],
+  ["Choosing a magazine to advertise in", ["Cost of advertising", "Target audience"]],
+  ["Opening a branch in a new city", ["The location", "Potential purchasing power"]],
+  ["Planning a presentation", ["Finding out about the audience", "Researching the topic"]],
+  ["Managing a project", ["Encouraging teamwork", "Keeping to schedule"]],
+  ["Fighting stress at work", ["Exercise", "Entertainment"]],
+  ["Finding a hotel for business travellers", ["Room service", "Business facilities"]],
+  ["Attracting investment", ["Strategic planning", "Public relations"]],
+  ["Choosing a business club to join", ["Number of members", "Membership fee"]]
+ ],
+ "part2sample": {
+  "topic": "Choosing a new supplier",
+  "points": ["Prices and discounts", "Reputation"],
+  "answer": "Well, I think there are several things to consider when choosing a new supplier. First of all, prices and discounts are obviously important, because the cost of materials directly affects our profit. However, I would not choose a supplier only because it is cheap. We also need to look at their reputation. A supplier with a good record for quality and delivery is much more reliable, and this can save us a lot of trouble later. Another point is communication: a supplier who responds quickly to problems is easier to work with. So, in short, I would compare prices, but I would give reputation at least as much weight.",
+  "notes": ["开头一句点题（Well, I think there are several things to consider…）。", "First of all / However / Another point is / So, in short 四个路标词，结构立刻清楚。", "每个提示点都展开「为什么」，并补了自己的第三点（communication），这是加分项。"]
+ },
+ "part2frame": [
+  ["Opening", "Well, I think there are several things to consider when … / I'd like to talk about …"],
+  ["Point 1", "First of all, … is very important because … For example, …"],
+  ["Point 2", "Another point is … / What is more, … It can help …"],
+  ["Your own point", "I would also mention … , because …"],
+  ["Closing", "So, in short, … / To sum up, I would say …"]
+ ],
+ "part3": [
+  {
+   "title": "Foreign business trip",
+   "situation": "Your company is attending a trade fair in a foreign country for the first time. You have been asked to help with the preparations for the trip.",
+   "decide": ["what travel and accommodation arrangements you will need to make before the trip", "which kinds of business customs in the foreign country it would be useful to know about, and how to find out about these before the trip"]
+  },
+  {
+   "title": "Staff party",
+   "situation": "Your department is going to organise a party to celebrate a successful year. You have been asked to plan the event together.",
+   "decide": ["where and when the party should be held", "how to make sure that everyone in the department enjoys it"]
+  },
+  {
+   "title": "New office location",
+   "situation": "Your company is planning to move to a new office. You have been asked to discuss two possible locations and choose one.",
+   "decide": ["which location would be better for the company", "what facilities the new office should have"]
+  },
+  {
+   "title": "Reducing costs",
+   "situation": "Your department has been asked to cut its spending by 10% next year. You have been asked to discuss how this can be done.",
+   "decide": ["which areas could be reduced without affecting the work", "how staff should be informed about the changes"]
+  }
+ ],
+ "part3frame": [
+  ["Starting", "Shall we start with …? / Let's begin by talking about …"],
+  ["Giving an opinion", "I think we should … / In my opinion, … / I'd suggest …"],
+  ["Asking your partner", "What do you think about …? / How do you feel about …?"],
+  ["Agreeing", "I completely agree. / That sounds like a good idea."],
+  ["Disagreeing politely", "I see your point, but … / I'm not sure about that, because …"],
+  ["Keeping it moving", "So, shall we decide on …? / We still need to decide …"],
+  ["Reaching a decision", "So we agree that … / Let's go with … then."]
+ ],
+ "rubric": [
+  ["Grammar and Vocabulary 语法与词汇", "范围够用、错误不影响理解；能换说法表达不会的词。"],
+  ["Discourse Management 话语组织", "回答连贯、长度合适；用连接词把观点组织起来。"],
+  ["Pronunciation 发音", "语音清楚、重音与语调基本自然，听者不需要费力猜测。"],
+  ["Interactive Communication 互动交流", "能主动开启话题、回应搭档、轮流发言，并一起推进到结论。"]
+ ]
+}

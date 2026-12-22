@@ -1,0 +1,58 @@
+{
+ "exercise": {
+  "id": "part2-acquisition",
+  "title": "ACQUISITION — When should a company consider acquisition as a way forward?",
+  "source": "选自《BEC 中级真题精讲》补充资料 · 课后习题（阅读 Part 2 句子填空）",
+  "intro": "下面是一篇 BEC 阅读 Part 2 式文章：6 个空，第 1 个空（0）已给出答案 G 作为示例。请从 A–G 七个句子中为 8–12 各选一句，其中有一个干扰项。",
+  "paragraphs": [
+   ["The need to keep up with a changing environment often dominates thinking about acquisitions. One compelling reason to develop by acquisition is the speed with which it allows the company to enter new product or market areas. ", {"gap": "0", "example": true}, " This is particularly true of e-commerce."],
+   ["The strength of competitors may influence a company to choose acquisition as a way forward. In markets that are static and where market shares of companies are reasonably steady, it can be difficult for a company to break into the market, since its presence may create excess capacity. ", {"gap": "8"}],
+   ["The same arguments also apply when an established supplier in an industry acquires a competitor. This may either be to gain the competitor's market share or, in some cases, to shut down its capacity in order to restore a situation where supply and demand are more balanced."],
+   ["There may be financial motives for acquisition. If the share value of a company is high, the motive may be to spot and acquire a firm with a low share value. ", {"gap": "9"}, " An extreme example is asset stripping, where the main motive for the acquisition is short-term gain by buying up undervalued assets and selling them on bit by bit."],
+   ["There may also be resource considerations. There may be a lack of resources or skills to compete successfully, so they must be acquired. ", {"gap": "10"}, " It may also be that it has knowledge of a particular type of production system, business process or market need. In an international context, acquisition is often a means of gaining market knowledge."],
+   ["Sometimes there are reasons of cost efficiency which make acquisition look attractive. A cost efficiency could arise from the fact that an established company may already be very experienced and have achieved efficiencies which another company would find difficult to achieve quickly by internal means. ", {"gap": "11"}, " In consumer goods industries, cost efficiency is usually the reason for an acquisition."],
+   ["Acquisition can also be driven by the expectations of key shareholders. Shareholders usually expect to see continuing growth, and acquisition may be a quick way to deliver this growth. But there are considerable dangers that an acquisition can lower share price rather than increase it. ", {"gap": "12"}, " This is more likely when the decision to acquire is speculative as opposed to strategic. There are some shareholders who favour acquisition simply to bring a short-term boost to share value."]
+  ],
+  "options": [
+   ["A", "The necessary development and organisational learning would be too slow."],
+   ["B", "In the same way, an organisation can increase manufacturing opportunities."],
+   ["C", "Indeed, this is one of the major reasons for the more speculative acquisitions that take place."],
+   ["D", "It may be that the parent company may not have sufficient understanding of the acquired business, and this could remove value."],
+   ["E", "For example, a company may be taken over for its research and development expertise."],
+   ["F", "If, however, the company enters by acquisition, the risk of reaction from industry rivals is reduced."],
+   ["G", "In some cases, a market is changing so fast that acquisition becomes the only way of successfully breaking into it."]
+  ],
+  "answers": {"8": "F", "9": "C", "10": "E", "11": "A", "12": "D"},
+  "explain": {
+   "8": "转折 + 同义改写。前句说「市场稳定、份额平稳，很难挤进去，还会造成产能过剩」；F 用 If, however 转折，给出另一条路，并复现 enter = break into、rivals = competitors。",
+   "9": "因果与指代。前句说股价高时会去收购被低估的公司；C 的 Indeed, this is one of the major reasons for… 承接上文，并引出后面 asset stripping 这类投机收购。",
+   "10": "举例关系。前句说「缺乏资源或技能，所以要收购」；E 用 For example 具体说明：为了对方的研发专长而收购。expertise = knowledge = skills。",
+   "11": "因果解释。前句说老牌企业已有效率，新公司靠内部发展很难快速达到；A 说明原因：内部发展太慢。",
+   "12": "总分关系。前句说收购可能拉低股价；D 给出一种可能：母公司不了解被收购的业务，反而毁损价值；后句 This is more likely when… speculative 继续展开。"
+  }
+ },
+ "proofreadTips": {
+  "title": "Part 5 改错：多余词的常见类型",
+  "note": "BEC 的改错只删多余词，不改写。先把整句读完，再判断哪一行多了一个词。",
+  "items": [
+   ["冠词多余", "特指变泛指、抽象名词被可数化：the advice / an information"],
+   ["介词多余", "discuss about / enter into a market / despite of / return back"],
+   ["连词多余", "although … but … 同时出现；that / whether 重复引导"],
+   ["be 动词多余", "一个句子出现两个谓语：The report is shows…"],
+   ["固定短语多词", "in advance 前多 at；take into account 多 the"],
+   ["语义重复", "rise up / increase up / more better"],
+   ["词性误用", "形容词与副词同现：serious seriously"],
+   ["不定式多余的 to", "make sb to do / let sb to do"],
+   ["so / such 多余", "没有「如此」之意却出现 so"],
+   ["对立词同时出现", "前句说上升、后句多余出现 decline 类词"],
+   ["虚假定语从句", "多出 that / which 造成结构混乱"],
+   ["时态助动词多余", "did not went 之类结构里的多余词"]
+  ]
+ },
+ "tips": [
+  "Part 5 先读整篇再逐行看，只看单行最容易漏。",
+  "把要删的词写大写字母；该行没有多余词就写 CORRECT，不要留空。",
+  "Part 4 完形先通读，靠固定搭配判断，四选一代回原句读一遍。",
+  "Part 1–3 的所有答案都是同义改写：在原文找到「意思一样但词不同」的句子才选。"
+ ]
+}

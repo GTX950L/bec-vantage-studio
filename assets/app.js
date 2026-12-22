@@ -1,0 +1,871 @@
+/* BEC Vantage Studio — 单页应用逻辑（无依赖，纯浏览器运行） */
+(function () {
+  'use strict';
+
+  var D = window.BEC_DATA;
+  var SKEY = 'becVantage.v1';
+  var app = document.getElementById('app');
+  var tabsEl = document.getElementById('tabs');
+
+  var TABS = [
+    ['home', '总览'],
+    ['exam', '考试地图'],
+    ['route', '学习路线'],
+    ['vocab', '词库'],
+    ['writing', '写作工坊'],
+    ['speaking', '口语工坊'],
+    ['reading', '阅读训练'],
+    ['listening', '听力资源']
+  ];
+
+  var ui = {
+    tab: 'home',
+    paper: 'reading',
+    wsub: 'tpl',
+    ssub: 'p1',
+    vcat: 'all',
+    vtopic: '',
+    vq: '',
+    vonly: false,
+    vmode: 'list',
+    vlimit: 200,
+    flash: null,
+    wpick: D.writing.prompts[0].id,
+    readingAns: {}
+  };
+
+  var timer = { left: 45 * 60, id: null };
+  var spTimer = { left: 60, id: null };
+
+  /* ---------------- state ---------------- */
+  function loadState() {
+    var s = {};
+    try {
+      var raw = localStorage.getItem(SKEY);
+      if (raw) s = JSON.parse(raw) || {};
+    } catch (e) { s = {}; }
+    return {
+      examDate: s.examDate || '2027-05-22',
+      vocab: s.vocab || {},
+      route: s.route || {},
+      writing: s.writing || {},
+      speaking: s.speaking || {},
+      rubric: s.rubric || {},
+      reading: s.reading || {}
+    };
+  }
+  function save() {
+    try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch (e) { /* file:// 或隐私模式忽略 */ }
+  }
+  var state = loadState();
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function wc(text) {
+    var m = String(text || '').match(/[A-Za-z0-9][A-Za-z0-9'\u2019\-]*/g);
+    return m ? m.length : 0;
+  }
+  function countObj(o) { var n = 0; for (var k in o) if (o[k]) n++; return n; }
+  function $(id) { return document.getElementById(id); }
+
+  function stats() {
+    var mastered = 0;
+    for (var i = 0; i < D.vocab.length; i++) if (state.vocab[D.vocab[i].id]) mastered++;
+    var routeDone = countObj(state.route);
+    var writingDone = 0;
+    D.writing.prompts.forEach(function (p) { if (state.writing[p.id] && state.writing[p.id].done) writingDone++; });
+    var spDone = 0;
+    for (var j = 0; j < D.speaking.part2.length; j++) if (state.speaking['t' + j]) spDone++;
+    return {
+      mastered: mastered, vocabTotal: D.vocab.length,
+      routeDone: routeDone, routeTotal: D.route.unitCount,
+      writingDone: writingDone, writingTotal: D.writing.prompts.length,
+      spDone: spDone, spTotal: D.speaking.part2.length,
+      readingDone: !!(state.reading && state.reading.checked)
+    };
+  }
+
+  function daysLeft() {
+    var t = Date.parse(state.examDate + 'T00:00:00');
+    if (isNaN(t)) return null;
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Math.round((t - today) / 86400000);
+  }
+
+  /* ---------------- tabs ---------------- */
+  function renderTabs() {
+    tabsEl.innerHTML = TABS.map(function (t) {
+      return '<button data-act="tab" data-v="' + t[0] + '" class="' + (ui.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
+    }).join('');
+  }
+
+  /* ---------------- views ---------------- */
+  var views = {};
+
+  views.home = function () {
+    var s = stats();
+    var d = daysLeft();
+    var cd = d === null ? '—' : (d >= 0 ? d : '已过 ' + Math.abs(d));
+    var todos = [];
+
+    if (s.mastered < s.vocabTotal) {
+      todos.push(['vocab', '词库自测', '还剩 ' + (s.vocabTotal - s.mastered) + ' 条未标记掌握，先来一组 20 张卡片']);
+    }
+    var nextUnit = null;
+    for (var i = 0; i < D.route.units.length; i++) {
+      if (!state.route[D.route.units[i].dir]) { nextUnit = D.route.units[i]; break; }
+    }
+    if (nextUnit) todos.push(['route', '学习路线 · 第 ' + nextUnit.idx + ' 单元', nextUnit.title + (nextUnit.en ? '（' + nextUnit.en + '）' : '')]);
+    for (var w = 0; w < D.writing.prompts.length; w++) {
+      var p = D.writing.prompts[w];
+      if (!(state.writing[p.id] && state.writing[p.id].done)) {
+        todos.push(['writing', '写作练习 · Part ' + p.part + ' ' + p.kind, p.scene]);
+        break;
+      }
+    }
+    for (var k = 0; k < D.speaking.part2.length; k++) {
+      if (!state.speaking['t' + k]) {
+        todos.push(['speaking', '口语 Part 2 · 1 分钟陈述', D.speaking.part2[k][0]]);
+        break;
+      }
+    }
+    if (!s.readingDone) todos.push(['reading', '阅读训练 · Part 2 补句填空', '一篇 ACQUISITION，5 个空，做完对答案']);
+    if (!todos.length) todos.push(['exam', '全部练习已完成', '回到考试地图，按薄弱部分二刷']);
+
+    return '' +
+      '<div class="grid g2">' +
+        '<div class="card countdown">' +
+          '<div class="lbl muted small">距离考试（可改日期）</div>' +
+          '<div class="num">' + esc(cd) + ' <span class="small muted" style="font-weight:400">天</span></div>' +
+          '<div class="small muted" style="margin-top:4px">目标日期：<input type="date" id="examDate" value="' + esc(state.examDate) + '">' +
+          '　2027 年官方日期尚未公布，默认按往年 5 月下旬预填。</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="lbl muted small">总体进度</div>' +
+          '<div class="num">' + pct(s.mastered + s.routeDone + s.writingDone + s.spDone, s.vocabTotal + s.routeTotal + s.writingTotal + s.spTotal) + '%</div>' +
+          '<div class="small muted" style="margin-top:4px">词库 ' + s.mastered + '/' + s.vocabTotal +
+          ' · 路线 ' + s.routeDone + '/' + s.routeTotal +
+          ' · 写作 ' + s.writingDone + '/' + s.writingTotal +
+          ' · 口语 ' + s.spDone + '/' + s.spTotal + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="grid g4" style="margin-top:16px">' +
+        statCard('词库掌握', s.mastered + ' / ' + s.vocabTotal, pct(s.mastered, s.vocabTotal), 'vocab') +
+        statCard('学习路线', s.routeDone + ' / ' + s.routeTotal + ' 单元', pct(s.routeDone, s.routeTotal), 'route') +
+        statCard('写作练习', s.writingDone + ' / ' + s.writingTotal + ' 篇', pct(s.writingDone, s.writingTotal), 'writing') +
+        statCard('口语话题', s.spDone + ' / ' + s.spTotal + ' 个', pct(s.spDone, s.spTotal), 'speaking') +
+      '</div>' +
+
+      '<div class="card" style="margin-top:16px">' +
+        '<h2 class="sec">今天做什么</h2>' +
+        '<p class="lead">按「词库 → 路线 → 写作 → 口语 → 阅读」的顺序给建议，已完成会自动跳过。</p>' +
+        todos.slice(0, 5).map(function (t) {
+          return '<div class="todo-item"><span class="dot"></span>' +
+            '<div class="grow"><b>' + esc(t[1]) + '</b><div class="small muted">' + esc(t[2]) + '</div></div>' +
+            '<button class="btn ghost sm" data-act="tab" data-v="' + t[0] + '">去练</button></div>';
+        }).join('') +
+      '</div>' +
+
+      '<div class="note" style="margin-top:16px">' +
+        '<b>怎么用：</b>公司电脑直接打开 GitHub Pages 就能用，所有内容都在页面里，不需要 B 盘资料。' +
+        '进度存在本机浏览器（localStorage），换电脑不会同步。' +
+      '</div>';
+  };
+
+  function statCard(label, val, p, tab) {
+    return '<div class="card stat" data-act="tab" data-v="' + tab + '" style="cursor:pointer">' +
+      '<div class="lbl">' + esc(label) + '</div>' +
+      '<div class="num">' + esc(val) + '</div>' +
+      '<div class="bar"><i style="width:' + p + '%"></i></div></div>';
+  }
+
+  views.exam = function () {
+    var m = D.meta;
+    var paper = D.papers.filter(function (p) { return p.id === ui.paper; })[0] || D.papers[0];
+    var parts = paper.items.map(function (it) {
+      return '<div class="part">' +
+        '<div class="part-head"><span class="part-no">Part ' + it.no + '</span>' +
+        '<span class="part-title">' + esc(it.title) + '</span>' +
+        '<span class="part-q">' + esc(it.q) + ' 题 · ' + esc(it.tip) + '</span></div>' +
+        '<div class="type">' + esc(it.type) + '</div>' +
+        '<div class="kv"><div class="k">考查</div><div>' + esc(it.focus) + '</div>' +
+        '<div class="k">步骤</div><div><ul>' + it.steps.map(function (s2) { return '<li>' + esc(s2) + '</li>'; }).join('') + '</ul></div></div>' +
+        '<div class="traps"><b>陷阱：</b>' + it.traps.map(esc).join('　') + '</div>' +
+        '</div>';
+    }).join('');
+
+    return '' +
+      '<div class="card">' +
+        '<h2 class="sec">' + esc(m.name) + '</h2>' +
+        '<p class="lead">' + esc(m.frequency) + '。' + esc(m.weight) + '。' + esc(m.duration) + '。' + esc(m.fee) + '。</p>' +
+        '<div class="grid g4">' +
+          pillBox('CEFR 等级', m.cefr) +
+          pillBox('分数区间', m.scale) +
+          pillBox('通过线', '160 分（A/B/C）') +
+          pillBox('考试形式', m.format) +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2 class="sec">四卷 · 13 个部分</h2>' +
+        '<p class="lead">' + esc(m.passLine) + '。单卷失利仍可能通过，但每卷都值 25%，不能放弃任何一卷。</p>' +
+        '<div class="paper-tabs">' + D.papers.map(function (p) {
+          return '<button class="chip ' + (p.id === ui.paper ? 'on' : '') + '" data-act="paper" data-v="' + p.id + '">' +
+            esc(p.name) + ' · ' + p.share + '%</button>';
+        }).join('') + '</div>' +
+        '<div class="grid g4" style="margin-bottom:6px">' +
+          pillBox('时间', paper.minutes + ' 分钟') +
+          pillBox('题量', paper.parts + ' 部分 / ' + paper.questions + ' 题') +
+          pillBox('权重', paper.share + '%') +
+          pillBox('建议用时', paper.tips[0]) +
+        '</div>' +
+        '<p style="font-size:13.5px;color:var(--ink-2)">' + esc(paper.summary) + '</p>' +
+        '<div class="callout"><b>通用策略：</b>' + paper.tips.map(function (t, i) { return (i + 1) + '. ' + esc(t); }).join('　') + '</div>' +
+        parts +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2 class="sec">报名与考试时间</h2>' +
+        '<p class="lead">自 2025 年起每年只有一次考试（5 月），错过报名要再等一年。</p>' +
+        '<div class="grid g2">' + D.schedule.map(function (y) {
+          return '<div class="tpl"><h3 class="sub">' + y.year + ' 年 ' +
+            (y.official ? '<span class="pill ok">已公布</span>' : '<span class="pill warn">待官方公布 · 参考</span>') + '</h3>' +
+            '<table class="tbl">' + y.items.map(function (kv) {
+              return '<tr><td class="muted nowrap" style="width:96px">' + esc(kv[0]) + '</td><td>' + esc(kv[1]) + '</td></tr>';
+            }).join('') + '</table></div>';
+        }).join('') + '</div>' +
+        '<p style="margin:14px 0 6px"><b>官方入口</b></p>' +
+        '<div class="small">' + D.links.map(function (l) {
+          return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>';
+        }).join(' ｜ ') + '</div>' +
+      '</div>';
+  };
+
+  function pillBox(k, v) {
+    return '<div class="tpl"><div class="tiny muted">' + esc(k) + '</div><div style="font-weight:600;font-size:13.5px">' + esc(v) + '</div></div>';
+  }
+
+  views.route = function () {
+    var r = D.route;
+    return '' +
+      '<div class="card">' +
+        '<h2 class="sec">学习路线 · 18 个单元 87 讲</h2>' +
+        '<p class="lead">视频在 B 盘（约 ' + r.sizeMb + ' MB），公司电脑无法直接播放；这里给出每个单元的主题导读、对应考试部分和关联词表，用文本也能学。</p>' +
+      '</div>' +
+      '<div style="margin-top:14px">' +
+      r.units.map(function (u) {
+        var done = !!state.route[u.dir];
+        return '<div class="unit ' + (done ? 'done' : '') + '" style="margin-bottom:10px">' +
+          '<div class="u-idx">' + u.idx + '</div>' +
+          '<div class="u-body">' +
+            '<div class="u-head"><span class="u-title">' + esc(u.title) + '</span>' +
+            (u.en ? '<span class="u-en">' + esc(u.en) + '</span>' : '') + '</div>' +
+            '<div class="u-sum">' + esc(u.summary) + '</div>' +
+            (u.points.length ? '<ul class="u-points">' + u.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+            '<div class="u-meta">' +
+              (u.exam ? '<span class="pill">' + esc(u.exam) + '</span>' : '') +
+              '<span>' + u.videos + ' 个视频 · ' + u.sizeMb + ' MB</span>' +
+              (u.vocab ? '<button class="btn ghost sm" data-act="goto-vocab" data-v="' + u.vocab + '">看相关词汇 →</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="u-act"><label class="chk"><input type="checkbox" data-act="route-done" data-v="' + esc(u.dir) + '" ' + (done ? 'checked' : '') + '> 已学完</label></div>' +
+        '</div>';
+      }).join('') +
+      '</div>';
+  };
+
+  views.vocab = function () {
+    var cats = [
+      ['all', '全部'],
+      ['core_n', '核心名词'],
+      ['core_v', '核心动词'],
+      ['phrase', '常用短语'],
+      ['dept', '部门与职位'],
+      ['topic', '主题词汇'],
+      ['exam', '真题短语']
+    ];
+    var topics = [['', '全部主题'], ['culture', '公司文化'], ['hr', '人力资源'], ['ma', '公司并购'], ['marketing', '市场营销'], ['finance', '年报与财务']];
+    var s = stats();
+
+    var topicRow = ui.vcat === 'topic' || (ui.vcat === 'all' && ui.vtopic) ? '<div class="vocab-bar" style="margin-top:-4px">' +
+      topics.map(function (t) {
+        return '<button class="chip ' + (ui.vtopic === t[0] ? 'on' : '') + '" data-act="vtopic" data-v="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' : '';
+
+    return '' +
+      '<div class="card">' +
+        '<h2 class="sec">词库 · ' + D.vocab.length + ' 条</h2>' +
+        '<p class="lead">本地 8 份词表全部并入并清洗拼写：核心名词/动词各 100、常用短语 121、部门职位 40、阅读主题词汇 234、真题短语 207。已掌握 ' + s.mastered + ' 条。</p>' +
+        '<div class="vocab-bar">' + cats.map(function (c) {
+          return '<button class="chip ' + (ui.vcat === c[0] ? 'on' : '') + '" data-act="vcat" data-v="' + c[0] + '">' + c[1] + '</button>';
+        }).join('') +
+          '<span style="flex:1"></span>' +
+          '<button class="chip ' + (ui.vmode === 'list' ? 'on' : '') + '" data-act="vmode" data-v="list">列表</button>' +
+          '<button class="chip ' + (ui.vmode === 'card' ? 'on' : '') + '" data-act="vmode" data-v="card">卡片自测</button>' +
+        '</div>' +
+        topicRow +
+      '</div>' +
+      '<div id="vocabBody" style="margin-top:14px"></div>';
+  };
+
+  function filteredVocab() {
+    var q = ui.vq.trim().toLowerCase();
+    return D.vocab.filter(function (it) {
+      if (ui.vcat === 'core_n') { if (!(it.cat === 'core' && it.kind === 'n')) return false; }
+      else if (ui.vcat === 'core_v') { if (!(it.cat === 'core' && it.kind === 'v')) return false; }
+      else if (ui.vcat === 'topic') { if (it.cat !== 'topic') return false; if (ui.vtopic && it.topic !== ui.vtopic) return false; }
+      else if (ui.vcat !== 'all') { if (it.cat !== ui.vcat) return false; }
+      if (ui.vonly && state.vocab[it.id]) return false;
+      if (q && (it.en + ' ' + it.zh).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  function renderVocabBody() {
+    var host = $('vocabBody');
+    if (!host) return;
+    if (ui.vmode === 'card') { host.innerHTML = flashHTML(); return; }
+    var list = filteredVocab();
+    var shown = list.slice(0, ui.vlimit);
+    var rows = shown.map(function (it) {
+      var known = !!state.vocab[it.id];
+      return '<tr class="' + (known ? 'known' : '') + '">' +
+        '<td style="width:34px"><button class="star ' + (known ? 'on' : '') + '" data-act="star" data-v="' + it.id + '" title="标记已掌握">' + (known ? '★' : '☆') + '</button></td>' +
+        '<td class="en">' + esc(it.en) + '</td>' +
+        '<td class="zh">' + esc(it.zh) + '</td>' +
+        '<td class="src">' + esc(it.src || '') + '</td></tr>';
+    }).join('');
+    host.innerHTML = '<div class="card" style="padding:10px 14px">' +
+      '<div class="vocab-bar" style="margin-bottom:6px">' +
+        '<input type="text" id="vsearch" placeholder="搜英文或中文（如 refund / 退款）" value="' + esc(ui.vq) + '">' +
+        '<label class="chk"><input type="checkbox" id="vonly" ' + (ui.vonly ? 'checked' : '') + '> 只看未掌握</label>' +
+        '<span class="small muted">共 ' + list.length + ' 条' + (list.length > shown.length ? '，已显示 ' + shown.length : '') + '</span>' +
+      '</div>' +
+      (list.length ? '<table class="vlist"><tbody>' + rows + '</tbody></table>' : '<p class="muted" style="padding:12px">没有匹配的词条。</p>') +
+      (list.length > shown.length ? '<div class="center" style="padding:10px"><button class="btn ghost sm" data-act="vmore">再显示 200 条</button></div>' : '') +
+      '</div>';
+  }
+
+  function flashHTML() {
+    if (!ui.flash) initFlash();
+    var f = ui.flash;
+    if (!f || !f.item) {
+      return '<div class="flash"><div class="f-en">这一组已测完</div><div class="f-src">共测 ' + f.total + ' 张，认识 ' + f.ok + ' 张</div>' +
+        '<div class="flash-act"><button class="btn" data-act="flash-again">再来一组</button></div></div>';
+    }
+    var it = f.item;
+    return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
+      '<div class="vocab-bar" style="margin:0">' +
+        '<span class="small muted">第 ' + (f.pos + 1) + ' / ' + f.queue.length + ' 张 · 认识 ' + f.ok + ' · 不认识 ' + f.no + '</span>' +
+        '<span style="flex:1"></span><button class="btn ghost sm" data-act="flash-again">换一组</button></div></div>' +
+      '<div class="flash">' +
+        '<div class="f-en">' + esc(it.en) + '</div>' +
+        (f.revealed ? '<div class="f-zh">' + esc(it.zh) + '</div><div class="f-src">' + esc(it.src || '') + '</div>' : '') +
+        '<div class="flash-act">' +
+          (f.revealed
+            ? '<button class="btn ghost" data-act="flash-no">不认识</button><button class="btn" data-act="flash-ok">认识</button>'
+            : '<button class="btn" data-act="flash-show">看释义</button>') +
+        '</div>' +
+      '</div>';
+  }
+
+  function initFlash() {
+    var pool = filteredVocab().filter(function (it) { return !state.vocab[it.id]; });
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    pool = pool.slice(0, 20);
+    ui.flash = { queue: pool, pos: 0, ok: 0, no: 0, revealed: false, total: pool.length, item: pool[0] || null };
+  }
+  function nextFlash() {
+    var f = ui.flash;
+    f.pos++;
+    f.revealed = false;
+    f.item = f.queue[f.pos] || null;
+    renderVocabBody();
+  }
+
+  views.writing = function () {
+    var subs = [['tpl', '模板'], ['bank', '句型库'], ['model', '范文'], ['drill', '计时练习']];
+    var head = '<div class="card">' +
+      '<h2 class="sec">写作工坊 · 45 分钟 2 篇</h2>' +
+      '<p class="lead">Part 1 内部信息 40–50 词；Part 2 信函 / 报告 / 建议书 120–140 词，分量约为 Part 1 的两倍。评分四维：Content / Communicative Achievement / Organisation / Language，各 0–5 分。</p>' +
+      '<div class="paper-tabs" style="margin-bottom:0">' +
+      subs.map(function (s) { return '<button class="chip ' + (ui.wsub === s[0] ? 'on' : '') + '" data-act="wsub" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') +
+      '</div></div>';
+    var body = '';
+
+    if (ui.wsub === 'tpl') {
+      body = '<div class="grid g2">' + D.writing.templates.map(function (t) {
+        return '<div class="tpl"><h3 class="sub">' + esc(t.name) + '</h3>' +
+          '<div class="tiny muted" style="margin-bottom:4px">' + esc(t.use) + '</div>' +
+          '<pre>' + esc(t.format) + '</pre>' +
+          '<div class="small muted">' + esc(t.note) + '</div></div>';
+      }).join('') + '</div>';
+    } else if (ui.wsub === 'bank') {
+      body = D.writing.banks.map(function (b, bi) {
+        return '<details class="acc"' + (bi < 2 ? ' open' : '') + '><summary>' + esc(b.name) +
+          ' <span class="pill gray">' + b.items.length + '</span></summary><div class="sb">' +
+          b.items.map(function (it) {
+            return '<div class="row"><div>' + esc(it[0]) + '</div><div class="muted">' + esc(it[1]) + '</div>' +
+              '<button class="copy" data-act="copy" data-v="' + esc(it[0]) + '" title="复制英文">⧉</button></div>';
+          }).join('') + '</div></details>';
+      }).join('');
+    } else if (ui.wsub === 'model') {
+      body = D.writing.models.map(function (m) {
+        return '<div class="card model" style="margin-top:12px"><div class="part-head">' +
+          '<span class="part-no">Part ' + m.part + '</span><span class="part-title">' + esc(m.kind) + '</span>' +
+          '<span class="part-q">' + m.words + ' 词 <span class="pill ' + (m.inRange ? 'ok' : 'warn') + '">' + (m.inRange ? '符合字数' : '字数超出') + '</span></span></div>' +
+          '<div class="small muted" style="margin-top:6px"><b>题目：</b>' + esc(m.task) + '</div>' +
+          '<pre>' + esc(m.answer) + '</pre>' +
+          '<ul style="margin:0;padding-left:18px;font-size:13.5px">' + m.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
+      }).join('');
+    } else {
+      body = writingDrill();
+    }
+    return head + body;
+  };
+
+  function writingDrill() {
+    var p = D.writing.prompts.filter(function (x) { return x.id === ui.wpick; })[0] || D.writing.prompts[0];
+    var rec = state.writing[p.id] || { text: '', done: false, checks: {} };
+    var t = timer.left;
+    var mm = Math.floor(t / 60), ss = t % 60;
+    var n = wc(rec.text);
+    var inRange = n >= p.min && n <= p.max;
+
+    return '<div class="card" style="margin-top:12px">' +
+      '<div class="paper-tabs">' + D.writing.prompts.map(function (x) {
+        var dn = state.writing[x.id] && state.writing[x.id].done;
+        return '<button class="chip ' + (x.id === ui.wpick ? 'on' : '') + '" data-act="wpick" data-v="' + x.id + '">Part ' + x.part + ' ' + x.kind + (dn ? ' ✓' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="grid g2">' +
+        '<div>' +
+          '<h3 class="sub">Part ' + p.part + ' · ' + esc(p.kind) + ' · ' + p.min + '–' + p.max + ' 词</h3>' +
+          '<div class="callout">' + esc(p.scene) + '</div>' +
+          '<ul class="task-points">' + p.points.map(function (pt, i) {
+            var ck = rec.checks && rec.checks[i];
+            return '<li><label class="chk"><input type="checkbox" data-act="wcheck" data-v="' + i + '" ' + (ck ? 'checked' : '') + '> ' + esc(pt) + '</label></li>';
+          }).join('') + '</ul>' +
+          '<p class="tiny muted" style="margin-top:10px">要点全部写到才拿满 Content；写完对照「模板」和「句型库」自查语气与格式。</p>' +
+        '</div>' +
+        '<div>' +
+          '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px">' +
+            '<span class="timer ' + (t <= 300 ? 'low' : '') + '" id="wTimer">' + pad(mm) + ':' + pad(ss) + '</span>' +
+            '<button class="btn sm" data-act="t-start">' + (timer.id ? '运行中' : '开始 45 分钟') + '</button>' +
+            '<button class="btn ghost sm" data-act="t-pause">暂停</button>' +
+            '<button class="btn ghost sm" data-act="t-reset">重置</button>' +
+          '</div>' +
+          '<textarea id="wdraft" placeholder="在这里写你的答案…">' + esc(rec.text || '') + '</textarea>' +
+          '<div class="wc"><span>词数：<b id="wCount" class="' + (inRange ? 'ok' : 'bad') + '">' + n + '</b> / 要求 ' + p.min + '–' + p.max + '</span>' +
+            '<span id="wRange" class="' + (inRange ? 'ok' : 'bad') + '">' + (inRange ? '字数在要求区间内' : (n < p.min ? '还差 ' + (p.min - n) + ' 词' : '超出 ' + (n - p.max) + ' 词')) + '</span>' +
+            '<span style="flex:1"></span>' +
+            '<button class="btn ghost sm" data-act="w-clear">清空</button>' +
+            '<button class="btn sm" data-act="w-done">' + (rec.done ? '已完成 ✓' : '标记完成') + '</button></div>' +
+        '</div>' +
+      '</div></div>';
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  views.speaking = function () {
+    var subs = [['p1', 'Part 1 问答'], ['p2', 'Part 2 话题卡'], ['p3', 'Part 3 讨论'], ['rub', '评分标准']];
+    var head = '<div class="card">' +
+      '<h2 class="sec">口语工坊 · 14 分钟 3 部分</h2>' +
+      '<p class="lead">两名考生 + 两位考官；四位评分维度：语法与词汇、话语组织、发音、互动交流。评分看整场，不单独看某一部分。</p>' +
+      '<div class="paper-tabs" style="margin-bottom:0">' + subs.map(function (s) {
+        return '<button class="chip ' + (ui.ssub === s[0] ? 'on' : '') + '" data-act="ssub" data-v="' + s[0] + '">' + s[1] + '</button>';
+      }).join('') + '</div></div>';
+    var body = '';
+
+    if (ui.ssub === 'p1') {
+      body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 1 · 约 3 分钟 · 个人情况 + 商务话题</h3>' +
+        '<p class="small muted">回答长度：观点 + 1 个理由或例子（两三句）。点开看参考回答，用自己的情况替换。</p>' +
+        D.speaking.part1.map(function (qa) {
+          return '<details class="acc"><summary>' + esc(qa[0]) + '</summary><div class="qa" style="padding:10px 14px"><div class="a">' + esc(qa[1]) + '</div></div></details>';
+        }).join('') + '</div>';
+    } else if (ui.ssub === 'p2') {
+      var f = D.speaking.part2frame;
+      var smp = D.speaking.part2sample;
+      body = '<div class="card" style="margin-top:12px">' +
+        '<h3 class="sub">Part 2 · 约 6 分钟 · 1 分钟准备 + 1 分钟陈述</h3>' +
+        '<p class="small muted">三选一「What is important when...?」，每个话题给两个提示点。准备时只写关键词，不写完整句子。</p>' +
+        '<div class="grid g2">' +
+          '<div class="tpl"><b>四步框架</b>' + f.map(function (x) {
+            return '<div class="frame-step"><div class="k">' + esc(x[0]) + '</div><div>' + esc(x[1]) + '</div></div>';
+          }).join('') + '</div>' +
+          '<div class="tpl"><b>范文 · ' + esc(smp.topic) + '</b>' +
+            '<div class="small muted">提示点：' + smp.points.map(esc).join(' / ') + '</div>' +
+            '<div style="margin-top:6px;font-size:13.5px">' + esc(smp.answer) + '</div>' +
+            '<ul style="margin:8px 0 0;padding-left:18px;font-size:13px">' + smp.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:12px;margin:18px 0 10px">' +
+          '<h3 class="sub" style="margin:0">37 个话题卡</h3>' +
+          '<span class="timer" id="spTimer" style="font-size:20px">01:00</span>' +
+          '<button class="btn sm" data-act="sp-start">开始 1 分钟</button>' +
+          '<button class="btn ghost sm" data-act="sp-reset">重置</button>' +
+          '<span class="small muted">练完打勾，进度自动记录</span>' +
+        '</div>' +
+        '<div class="grid g3">' + D.speaking.part2.map(function (t, i) {
+          var dn = !!state.speaking['t' + i];
+          return '<div class="topic-card ' + (dn ? 'done' : '') + '">' +
+            '<div class="t">What is important when ' + esc(t[0].charAt(0).toLowerCase() + t[0].slice(1)) + '?</div>' +
+            '<ul class="b">' + t[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+            '<div class="f"><label class="chk"><input type="checkbox" data-act="sp-done" data-v="' + i + '" ' + (dn ? 'checked' : '') + '> 已练</label></div>' +
+            '</div>';
+        }).join('') + '</div></div>';
+    } else if (ui.ssub === 'p3') {
+      body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 3 · 约 5 分钟 · 双人讨论并做决定</h3>' +
+        '<p class="small muted">两个人要讨论到结论，不能各说各的，也不能一个人讲完。下面每个情景都给出两个必须决定的问题。</p>' +
+        D.speaking.part3.map(function (s) {
+          return '<div class="tpl" style="margin-bottom:10px"><b>' + esc(s.title) + '</b>' +
+            '<div style="font-size:13.5px;margin:4px 0">' + esc(s.situation) + '</div>' +
+            '<div class="small muted">要决定：</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">' +
+            s.decide.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>';
+        }).join('') +
+        '<h3 class="sub" style="margin-top:16px">互动用语</h3>' +
+        D.speaking.part3frame.map(function (x) {
+          return '<div class="frame-step"><div class="k">' + esc(x[0]) + '</div><div>' + esc(x[1]) + '</div></div>';
+        }).join('') + '</div>';
+    } else {
+      body = '<div class="card" style="margin-top:12px"><h3 class="sub">四个评分维度 · 自评</h3>' +
+        '<p class="small muted">每次开口后给自己 1–5 分，找出最低的一项作为下次重点。</p>' +
+        D.speaking.rubric.map(function (r, ci) {
+          var cur = state.rubric[ci] || 0;
+          return '<div class="tpl" style="margin-bottom:10px"><b>' + esc(r[0]) + '</b>' +
+            '<div class="small muted">' + esc(r[1]) + '</div>' +
+            '<div style="margin-top:8px;display:flex;gap:6px">' + [1, 2, 3, 4, 5].map(function (v) {
+              return '<button class="chip ' + (cur === v ? 'on' : '') + '" data-act="rate" data-v="' + ci + '-' + v + '">' + v + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') + '</div>';
+    }
+    return head + body;
+  };
+
+  views.reading = function () {
+    var ex = D.reading.exercise;
+    var checked = !!(state.reading && state.reading.checked);
+    var ans = state.reading && state.reading.ans ? state.reading.ans : ui.readingAns;
+    var score = 0;
+    Object.keys(ex.answers).forEach(function (k) { if (ans[k] === ex.answers[k]) score++; });
+
+    var bodyHtml = ex.paragraphs.map(function (para) {
+      return '<p>' + para.map(function (tok) {
+        if (typeof tok === 'string') return esc(tok);
+        if (tok.example) return '<span class="gap"><span class="given">' + esc(ex.answers['0'] || 'G') + '</span></span>';
+        var g = tok.gap;
+        var val = ans[g] || '';
+        var cls = '';
+        if (checked) cls = val === ex.answers[g] ? 'correct' : 'wrong';
+        var opts = '<option value="">(' + g + ') 选一句</option>' + ex.options.map(function (o) {
+          return '<option value="' + o[0] + '"' + (val === o[0] ? ' selected' : '') + '>' + o[0] + '</option>';
+        }).join('');
+        return '<span class="gap"><select data-gap="' + g + '" class="' + cls + '"' + (checked ? ' disabled' : '') + '>' + opts + '</select></span>';
+      }).join('') + '</p>';
+    }).join('');
+
+    var optionsHtml = '<table class="tbl">' + ex.options.map(function (o) {
+      return '<tr><td class="nowrap" style="width:28px"><b>' + esc(o[0]) + '</b></td><td>' + esc(o[1]) + '</td></tr>';
+    }).join('') + '</table>';
+
+    var resHtml = checked ? '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / 5</b>' +
+      '<div class="explain">' + Object.keys(ex.answers).map(function (k) {
+        var ok = ans[k] === ex.answers[k];
+        return '<div class="ex"><b>(' + k + ') ' + ex.answers[k] + '</b> ' + (ok ? '<span class="pill ok">正确</span>' : '<span class="pill bad">你选了 ' + esc(ans[k] || '空') + '</span>') +
+          '<div style="margin-top:4px">' + esc(ex.explain[k]) + '</div></div>';
+      }).join('') + '</div></div>' : '';
+
+    return '' +
+      '<div class="card">' +
+        '<h2 class="sec">阅读训练 · Part 2 补句填空</h2>' +
+        '<p class="lead">' + esc(ex.source) + '。' + esc(ex.intro) + '</p>' +
+        '<div class="callout">' + esc(ex.title) + '</div>' +
+        '<div class="passage" style="margin-top:14px">' + bodyHtml + '</div>' +
+        '<div style="margin-top:10px">' + optionsHtml + '</div>' +
+        '<div style="margin-top:12px;display:flex;gap:10px;align-items:center">' +
+          (checked
+            ? '<button class="btn ghost" data-act="r-reset">重做</button>'
+            : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己选，再对答案；答错会给出定位依据。</span>') +
+        '</div>' + resHtml +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 class="sec">' + esc(D.reading.proofreadTips.title) + '</h2>' +
+        '<p class="lead">' + esc(D.reading.proofreadTips.note) + '</p>' +
+        '<div class="grid g2">' + D.reading.proofreadTips.items.map(function (it) {
+          return '<div class="tpl"><b>' + esc(it[0]) + '</b><div class="small muted">' + esc(it[1]) + '</div></div>';
+        }).join('') + '</div>' +
+        '<h3 class="sub" style="margin-top:16px">通用提醒</h3>' +
+        '<ul style="margin:0;padding-left:18px;font-size:13.5px">' + D.reading.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '</div>';
+  };
+
+  views.listening = function () {
+    var L = D.listening;
+    var m = L.method;
+    return '' +
+      '<div class="card">' +
+        '<h2 class="sec">听力资源 · 40 分钟 30 题</h2>' +
+        '<p class="lead">三部分：填空 12 题、信息匹配 10 题、长对话选择 8 题；约 30 分钟音频 + 10 分钟转涂答题卡。</p>' +
+        '<div class="callout"><b>本站不放音频</b>（版权与体积原因）。音频在 B 盘本地资料里，或在 Cambridge 官方样题页免费收听；这里给方法、策略和清单。</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 class="sec">' + esc(m.title) + '</h2>' +
+        '<div class="grid g2">' + m.steps.map(function (s, i) {
+          return '<div class="tpl"><b>' + (i + 1) + ' · ' + esc(s[0]) + '</b><div class="small muted">' + esc(s[1]) + '</div></div>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 class="sec">考场提醒</h2>' +
+        '<ul style="margin:0;padding-left:18px;font-size:13.5px">' + L.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 class="sec">官方资源</h2>' +
+        '<table class="tbl">' + L.resources.map(function (r) {
+          return '<tr><td><a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a></td></tr>';
+        }).join('') + '</table>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 class="sec">本地听力清单 · ' + L.mediaCount + ' 条 track</h2>' +
+        '<p class="lead">来自 B 盘「中级配套听力」，共 ' + L.media.length + ' 套；公司电脑没有这些文件，此清单用于对照选材料。</p>' +
+        '<table class="tbl">' + L.media.map(function (s) {
+          return '<tr><td>' + esc(s.name) + '</td><td class="nowrap" style="width:80px">' + s.count + ' 条</td></tr>';
+        }).join('') + '</table>' +
+        '<details class="acc" style="margin-top:12px"><summary>展开全部 track 文件名</summary><div class="sb small mono" style="line-height:1.8">' +
+        L.media.map(function (s) {
+          return '<div style="margin:6px 0"><b>' + esc(s.name) + '</b><br>' + s.tracks.map(esc).join('　·　') + '</div>';
+        }).join('') + '</div></details>' +
+      '</div>';
+  };
+
+  /* ---------------- render ---------------- */
+  function render() {
+    stopTimer();
+    stopSpTimer();
+    renderTabs();
+    app.innerHTML = views[ui.tab]();
+    if (ui.tab === 'vocab') renderVocabBody();
+  }
+
+  /* ---------------- events ---------------- */
+  function onClick(e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var v = el.getAttribute('data-v');
+    if (el.tagName === 'INPUT' && (el.type === 'checkbox')) return; // 由 change 处理
+
+    if (act === 'tab') { ui.tab = v; render(); window.scrollTo(0, 0); return; }
+    if (act === 'paper') { ui.paper = v; render(); return; }
+    if (act === 'width') return;
+    if (act === 'goto-vocab') { ui.tab = 'vocab'; ui.vcat = 'topic'; ui.vtopic = v; ui.vmode = 'list'; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; render(); window.scrollTo(0, 0); return; }
+
+    if (ui.tab === 'vocab') {
+      if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; ui.flash = null; ui.vlimit = 200; render(); return; }
+      if (act === 'vtopic') { ui.vcat = 'topic'; ui.vtopic = v; ui.flash = null; ui.vlimit = 200; render(); return; }
+      if (act === 'vmode') { ui.vmode = v; ui.flash = null; render(); return; }
+      if (act === 'vmore') { ui.vlimit += 200; renderVocabBody(); return; }
+      if (act === 'star') {
+        var id = v;
+        if (state.vocab[id]) delete state.vocab[id]; else state.vocab[id] = 1;
+        save();
+        var row = el.closest('tr');
+        var on = !!state.vocab[id];
+        el.classList.toggle('on', on);
+        el.textContent = on ? '★' : '☆';
+        if (row) row.classList.toggle('known', on);
+        return;
+      }
+      if (act === 'flash-show') { ui.flash.revealed = true; renderVocabBody(); return; }
+      if (act === 'flash-ok') { state.vocab[ui.flash.item.id] = 1; save(); ui.flash.ok++; nextFlash(); return; }
+      if (act === 'flash-no') { ui.flash.no++; nextFlash(); return; }
+      if (act === 'flash-again') { ui.flash = null; initFlash(); renderVocabBody(); return; }
+      return;
+    }
+
+    if (ui.tab === 'writing') {
+      if (act === 'wsub') { ui.wsub = v; render(); return; }
+      if (act === 'wpick') { persistDraft(); ui.wpick = v; render(); return; }
+      if (act === 'copy') {
+        var txt = v;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { flashBtn(el, '已复制'); }, function () { flashBtn(el, '复制失败'); });
+        else flashBtn(el, '已复制');
+        return;
+      }
+      if (act === 'w-clear') {
+        var rec0 = state.writing[ui.wpick] || {};
+        rec0.text = ''; rec0.checks = {}; state.writing[ui.wpick] = rec0; save();
+        ui.wsub = 'drill'; render(); return;
+      }
+      if (act === 'w-done') {
+        persistDraft();
+        var rec1 = state.writing[ui.wpick] || { text: '', checks: {} };
+        rec1.done = true; state.writing[ui.wpick] = rec1; save();
+        render(); return;
+      }
+      if (act === 't-start') { startTimer(); return; }
+      if (act === 't-pause') { stopTimer(); var b = app.querySelector('[data-act="t-start"]'); if (b) b.textContent = '继续'; return; }
+      if (act === 't-reset') { stopTimer(); timer.left = 45 * 60; updateTimerDom(); var b2 = app.querySelector('[data-act="t-start"]'); if (b2) b2.textContent = '开始 45 分钟'; return; }
+      return;
+    }
+
+    if (ui.tab === 'speaking') {
+      if (act === 'ssub') { ui.ssub = v; render(); return; }
+      if (act === 'rate') {
+        var parts = v.split('-');
+        state.rubric[parts[0]] = parseInt(parts[1], 10); save(); render(); return;
+      }
+      if (act === 'sp-start') { startSpTimer(); return; }
+      if (act === 'sp-reset') { stopSpTimer(); spTimer.left = 60; updateSpDom(); return; }
+      return;
+    }
+    if (ui.tab === 'reading') {
+      if (act === 'r-check') {
+        var ans = {};
+        var sels = app.querySelectorAll('select[data-gap]');
+        for (var i = 0; i < sels.length; i++) ans[sels[i].getAttribute('data-gap')] = sels[i].value;
+        state.reading = { ans: ans, checked: true }; ui.readingAns = ans; save(); render(); return;
+      }
+      if (act === 'r-reset') { state.reading = {}; ui.readingAns = {}; save(); render(); return; }
+      return;
+    }
+  }
+
+  function flashBtn(el, txt) {
+    var old = el.textContent;
+    el.textContent = txt;
+    setTimeout(function () { el.textContent = old; }, 1200);
+  }
+
+  function onChange(e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    if (el.id === 'examDate') {
+      state.examDate = el.value; save(); render(); return;
+    }
+    var act = el.getAttribute('data-act');
+    if (act === 'route-done') {
+      var d = el.getAttribute('data-v');
+      if (el.checked) state.route[d] = 1; else delete state.route[d];
+      save();
+      var unit = el.closest('.unit');
+      if (unit) unit.classList.toggle('done', el.checked);
+      return;
+    }
+    if (act === 'sp-done') {
+      var k = 't' + el.getAttribute('data-v');
+      if (el.checked) state.speaking[k] = 1; else delete state.speaking[k];
+      save();
+      var card = el.closest('.topic-card');
+      if (card) card.classList.toggle('done', el.checked);
+      return;
+    }
+    if (act === 'wcheck') {
+      persistDraft(false);
+      var rec = state.writing[ui.wpick] || { text: '', checks: {} };
+      rec.checks = rec.checks || {};
+      rec.checks[el.getAttribute('data-v')] = el.checked ? 1 : 0;
+      state.writing[ui.wpick] = rec; save();
+      return;
+    }
+    if (el.id === 'vonly') {
+      ui.vonly = el.checked; ui.flash = null; ui.vlimit = 200; render(); return;
+    }
+  }
+
+  function onInput(e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    if (el.id === 'vsearch') {
+      ui.vq = el.value; ui.flash = null; ui.vlimit = 200;
+      var pos = el.selectionStart;
+      renderVocabBody();
+      var ni = $('vsearch');
+      if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch (err) {} }
+      return;
+    }
+    if (el.id === 'wdraft') {
+      var p = D.writing.prompts.filter(function (x) { return x.id === ui.wpick; })[0];
+      var n = wc(el.value);
+      var inR = n >= p.min && n <= p.max;
+      var c = $('wCount'), r = $('wRange');
+      if (c) { c.textContent = n; c.className = inR ? 'ok' : 'bad'; }
+      if (r) { r.textContent = inR ? '字数在要求区间内' : (n < p.min ? '还差 ' + (p.min - n) + ' 词' : '超出 ' + (n - p.max) + ' 词'); r.className = inR ? 'ok' : 'bad'; }
+      persistDraft(true);
+    }
+  }
+
+  function onDraftChange(e) {
+    if (e.target && e.target.id === 'wdraft') persistDraft(true);
+  }
+
+  var draftTimer = null;
+  function persistDraft(debounce) {
+    var ta = $('wdraft');
+    if (!ta) return;
+    var saveIt = function () {
+      var rec = state.writing[ui.wpick] || { text: '', checks: {} };
+      rec.text = ta.value;
+      state.writing[ui.wpick] = rec;
+      save();
+    };
+    if (debounce) { clearTimeout(draftTimer); draftTimer = setTimeout(saveIt, 300); }
+    else saveIt();
+  }
+
+  /* ---------------- timers ---------------- */
+  function updateTimerDom() {
+    var el = $('wTimer');
+    if (!el) return;
+    var t = timer.left;
+    el.textContent = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+    el.classList.toggle('low', t <= 300);
+  }
+  function startTimer() {
+    if (timer.id) return;
+    var b = app.querySelector('[data-act="t-start"]');
+    if (b) b.textContent = '运行中';
+    timer.id = setInterval(function () {
+      timer.left = Math.max(0, timer.left - 1);
+      updateTimerDom();
+      if (timer.left === 0) stopTimer();
+    }, 1000);
+  }
+  function stopTimer() {
+    if (timer.id) { clearInterval(timer.id); timer.id = null; }
+  }
+  function updateSpDom() {
+    var el = $('spTimer');
+    if (el) el.textContent = pad(Math.floor(spTimer.left / 60)) + ':' + pad(spTimer.left % 60);
+  }
+  function startSpTimer() {
+    if (spTimer.id) return;
+    spTimer.id = setInterval(function () {
+      spTimer.left = Math.max(0, spTimer.left - 1);
+      updateSpDom();
+      if (spTimer.left === 0) stopSpTimer();
+    }, 1000);
+  }
+  function stopSpTimer() {
+    if (spTimer.id) { clearInterval(spTimer.id); spTimer.id = null; }
+  }
+
+  /* ---------------- boot ---------------- */
+  app.addEventListener('click', onClick);
+  tabsEl.addEventListener('click', onClick);
+  app.addEventListener('change', onChange);
+  app.addEventListener('input', onInput);
+  app.addEventListener('change', onDraftChange);
+
+  document.getElementById('foot').innerHTML =
+    '内容整理自本地 BEC 学习资料与 Cambridge / 教育部教育考试院公开信息，仅作个人学习使用 · ' +
+    '数据生成：scripts/build_data.py · <span class="mono">' + 'bec-vantage-studio' + '</span>';
+
+  render();
+})();

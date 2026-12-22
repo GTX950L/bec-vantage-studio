@@ -1,0 +1,25 @@
+# 本地临时 / 编辑器
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地私有补充（不进公开仓库）
+tmp/
+private/
+
+# 只索引文件名，不含任何媒体/PDF/文档二进制
+*.mp4
+*.mp3
+*.wav
+*.m4a
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
