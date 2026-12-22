@@ -1,0 +1,398 @@
+[
+{
+"en": "entrepreneur",
+"pos": "n",
+"zh": "创业者，企业家",
+"freq": 13
+},
+{
+"en": "impede",
+"pos": "v",
+"zh": "阻碍，妨碍",
+"freq": 8
+},
+{
+"en": "noticeable",
+"pos": "adj",
+"zh": "明显的，显著的",
+"freq": 6
+},
+{
+"en": "criticism",
+"pos": "n",
+"zh": "批评，指责；评论",
+"freq": 4
+},
+{
+"en": "examiner",
+"pos": "n",
+"zh": "考官；审查人",
+"freq": 4
+},
+{
+"en": "determination",
+"pos": "n",
+"zh": "决心，坚定",
+"freq": 4
+},
+{
+"en": "cohesive",
+"pos": "adj",
+"zh": "有凝聚力的，连贯的",
+"freq": 4
+},
+{
+"en": "repetition",
+"pos": "n",
+"zh": "重复；反复",
+"freq": 4
+},
+{
+"en": "device",
+"pos": "n",
+"zh": "装置，设备；手段",
+"freq": 4
+},
+{
+"en": "booklet",
+"pos": "n",
+"zh": "小册子",
+"freq": 4
+},
+{
+"en": "desire",
+"pos": "n & v",
+"zh": "渴望，愿望",
+"freq": 3
+},
+{
+"en": "recognition",
+"pos": "n",
+"zh": "认出；认可，承认",
+"freq": 3
+},
+{
+"en": "effectiveness",
+"pos": "n",
+"zh": "有效性，效果",
+"freq": 3
+},
+{
+"en": "merger",
+"pos": "n",
+"zh": "（公司）合并",
+"freq": 3
+},
+{
+"en": "uncertainty",
+"pos": "n",
+"zh": "不确定性",
+"freq": 3
+},
+{
+"en": "strategic",
+"pos": "adj",
+"zh": "战略的，策略性的",
+"freq": 3
+},
+{
+"en": "dynamic",
+"pos": "adj",
+"zh": "有活力的；动态的",
+"freq": 3
+},
+{
+"en": "prospect",
+"pos": "n",
+"zh": "前景，可能性；潜在客户",
+"freq": 3
+},
+{
+"en": "appoint",
+"pos": "v",
+"zh": "任命，委派",
+"freq": 3
+},
+{
+"en": "seek",
+"pos": "v",
+"zh": "寻求，谋求",
+"freq": 3
+},
+{
+"en": "talented",
+"pos": "adj",
+"zh": "有才能的，有才华的",
+"freq": 3
+},
+{
+"en": "dependent",
+"pos": "adj",
+"zh": "依赖的，依靠的",
+"freq": 3
+},
+{
+"en": "inexperienced",
+"pos": "adj",
+"zh": "缺乏经验的",
+"freq": 3
+},
+{
+"en": "teamwork",
+"pos": "n",
+"zh": "团队合作",
+"freq": 3
+},
+{
+"en": "reasonable",
+"pos": "adj",
+"zh": "合理的；公道的",
+"freq": 3
+},
+{
+"en": "belief",
+"pos": "n",
+"zh": "信念，看法；信任",
+"freq": 3
+},
+{
+"en": "manufacturer",
+"pos": "n",
+"zh": "制造商，生产商",
+"freq": 3
+},
+{
+"en": "supervisor",
+"pos": "n",
+"zh": "主管，监督人",
+"freq": 3
+},
+{
+"en": "household",
+"pos": "n & adj",
+"zh": "家庭；家庭的，家用的",
+"freq": 3
+},
+{
+"en": "appliance",
+"pos": "n",
+"zh": "家用电器，器具",
+"freq": 3
+},
+{
+"en": "confectionery",
+"pos": "n",
+"zh": "糖果糕点",
+"freq": 3
+},
+{
+"en": "logical",
+"pos": "adj",
+"zh": "合乎逻辑的，合理的",
+"freq": 3
+},
+{
+"en": "pronoun",
+"pos": "n",
+"zh": "代词",
+"freq": 3
+},
+{
+"en": "format",
+"pos": "n",
+"zh": "格式，版式",
+"freq": 3
+},
+{
+"en": "minimal",
+"pos": "adj",
+"zh": "最小的，极少的",
+"freq": 3
+},
+{
+"en": "movement",
+"pos": "n",
+"zh": "移动；运动；趋势",
+"freq": 3
+},
+{
+"en": "server",
+"pos": "n",
+"zh": "服务器；服务员",
+"freq": 3
+},
+{
+"en": "tone",
+"pos": "n",
+"zh": "语气，语调；色调",
+"freq": 7
+},
+{
+"en": "useful",
+"pos": "adj",
+"zh": "有用的，实用的",
+"freq": 3
+},
+{
+"en": "interviewer",
+"pos": "n",
+"zh": "面试官；采访者",
+"freq": 3
+},
+{
+"en": "savings",
+"pos": "n",
+"zh": "储蓄，存款",
+"freq": 3
+},
+{
+"en": "unusual",
+"pos": "adj",
+"zh": "不寻常的，特别的",
+"freq": 3
+},
+{
+"en": "prodigy",
+"pos": "n",
+"zh": "奇才，天才",
+"freq": 3
+},
+{
+"en": "frame",
+"pos": "n & v",
+"zh": "框架；构建，表达",
+"freq": 3
+},
+{
+"en": "household name",
+"pos": "n",
+"zh": "家喻户晓的名字（或品牌）",
+"freq": 3
+},
+{
+"en": "corporate culture",
+"pos": "n",
+"zh": "企业文化",
+"freq": 3
+},
+{
+"en": "supply chain",
+"pos": "n",
+"zh": "供应链",
+"freq": 3
+},
+{
+"en": "performance appraisal",
+"pos": "n",
+"zh": "绩效考核",
+"freq": 3
+},
+{
+"en": "board of directors",
+"pos": "n",
+"zh": "董事会",
+"freq": 3
+},
+{
+"en": "outsource",
+"pos": "v",
+"zh": "外包",
+"freq": 3
+},
+{
+"en": "downsize",
+"pos": "v",
+"zh": "裁员；缩小规模",
+"freq": 3
+},
+{
+"en": "restructure",
+"pos": "v",
+"zh": "重组，结构调整",
+"freq": 3
+},
+{
+"en": "stakeholder",
+"pos": "n",
+"zh": "利益相关者",
+"freq": 3
+},
+{
+"en": "benchmark",
+"pos": "n & v",
+"zh": "基准；对标",
+"freq": 3
+},
+{
+"en": "feasibility",
+"pos": "n",
+"zh": "可行性",
+"freq": 3
+},
+{
+"en": "itinerary",
+"pos": "n",
+"zh": "行程安排",
+"freq": 3
+},
+{
+"en": "reimbursement",
+"pos": "n",
+"zh": "报销，补偿",
+"freq": 3
+},
+{
+"en": "probation",
+"pos": "n",
+"zh": "试用期",
+"freq": 3
+},
+{
+"en": "redundancy",
+"pos": "n",
+"zh": "裁员，冗余",
+"freq": 3
+},
+{
+"en": "liability",
+"pos": "n",
+"zh": "负债；责任",
+"freq": 3
+},
+{
+"en": "stagnant",
+"pos": "adj",
+"zh": "停滞的，萧条的",
+"freq": 3
+},
+{
+"en": "lucrative",
+"pos": "adj",
+"zh": "有利可图的",
+"freq": 3
+},
+{
+"en": "viable",
+"pos": "adj",
+"zh": "可行的，能盈利的",
+"freq": 3
+},
+{
+"en": "reluctant",
+"pos": "adj",
+"zh": "不情愿的，勉强的",
+"freq": 3
+},
+{
+"en": "versatile",
+"pos": "adj",
+"zh": "多才多艺的；多用途的",
+"freq": 3
+},
+{
+"en": "diverse",
+"pos": "adj",
+"zh": "多样的，不同的",
+"freq": 3
+}
+]

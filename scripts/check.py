@@ -49,7 +49,16 @@ def main():
             missing.append(it["en"])
     if missing:
         errors.append("词库缺中文释义 %d 条：%s" % (len(missing), missing[:5]))
-    print("词库：%d 条，缺释义 %d 条" % (len(vocab), len(missing)))
+    print("本地词库：%d 条，缺释义 %d 条" % (len(vocab), len(missing)))
+
+    official = load(os.path.join(SRC, "vocab_official.json"))
+    zhenti = load(os.path.join(SRC, "vocab_zhenti.json"))
+    for name, arr in (("官方词表", official), ("真题高频词", zhenti)):
+        bad = [it["en"] for it in arr if not it.get("zh")]
+        if bad:
+            errors.append("%s缺中文释义 %d 条：%s" % (name, len(bad), bad[:5]))
+        print("%s：%d 条，缺释义 %d 条" % (name, len(arr), len(bad)))
+    print("合并前合计：%d 条（跨分类去重后以 assets/data.js 为准）" % (len(vocab) + len(official) + len(zhenti)))
 
     writing = load(os.path.join(SRC, "writing.json"))
     for m in writing["models"]:
@@ -85,9 +94,51 @@ def main():
     if not os.path.exists(BUNDLE):
         errors.append("缺少 assets/data.js，请运行 python scripts/build_data.py")
     else:
-        head = open(BUNDLE, encoding="utf-8").read(64)
-        if "window.BEC_DATA" not in head:
+        raw = open(BUNDLE, encoding="utf-8").read()
+        if not raw.startswith("window.BEC_DATA = "):
             errors.append("assets/data.js 不是 build_data.py 生成的格式")
+        else:
+            try:
+                data = json.loads(raw[len("window.BEC_DATA = "):].rstrip().rstrip(";"))
+            except ValueError as e:
+                errors.append("assets/data.js 解析失败：%s" % e)
+                data = None
+            if data:
+                ids = [x["id"] for x in data["vocab"]]
+                ens = [x["en"].strip().lower() for x in data["vocab"]]
+                if len(ids) != len(set(ids)):
+                    errors.append("data.js 词条 id 有重复")
+                by_en = {}
+                for x in data["vocab"]:
+                    by_en.setdefault(x["en"].strip().lower(), []).append(x)
+                bad_dup = []
+                for k, arr in by_en.items():
+                    if len(arr) > 1:
+                        # 仅允许核心词库的 名词/动词 同形各留一条（用词性角标区分）
+                        ok = len(arr) == 2 and all(x["cat"] == "core" for x in arr) and \
+                            set(x.get("kind") for x in arr) == {"n", "v"}
+                        if not ok:
+                            bad_dup.append(k)
+                if bad_dup:
+                    errors.append("data.js 同一拼写出现多条：%s" % sorted(bad_dup)[:8])
+                nozh = [x["en"] for x in data["vocab"] if not x.get("zh")]
+                if nozh:
+                    errors.append("data.js 有 %d 条缺释义：%s" % (len(nozh), nozh[:5]))
+                cats = {}
+                for x in data["vocab"]:
+                    cats[x["cat"]] = cats.get(x["cat"], 0) + 1
+                g = data.get("groups", {})
+                if g.get("dept", {}).get("count") != cats.get("dept", 0) + cats.get("job", 0):
+                    errors.append("groups.dept.count 与数据不符")
+                for key in ("official", "zhenti", "phrase", "topic", "exam"):
+                    if g.get(key, {}).get("count") != cats.get(key, 0):
+                        errors.append("groups.%s.count=%s 与实际 %d 不符" % (key, g.get(key, {}).get("count"), cats.get(key, 0)))
+                if g.get("core_n", {}).get("count") != sum(1 for x in data["vocab"] if x["cat"] == "core" and x.get("kind") == "n") or \
+                   g.get("core_v", {}).get("count") != sum(1 for x in data["vocab"] if x["cat"] == "core" and x.get("kind") == "v"):
+                    errors.append("groups.core_n/core_v.count 与数据不符")
+                print("data.js 词库：%d 条（%s）" % (len(data["vocab"]), " ".join("%s=%d" % kv for kv in sorted(cats.items()))))
+                print("data.js 路线：%d 单元 / %d 讲；分组：" % (data["route"]["unitCount"], data["route"]["lessonCount"]),
+                      " ".join("%s=%d" % (k, v["count"]) for k, v in g.items()))
         print("data.js：%.1f KB" % (os.path.getsize(BUNDLE) / 1024.0))
 
     if errors:

@@ -86,6 +86,14 @@ TYPO = {
 
 CAT_RE = re.compile(r"^(Adj\+Noun|Noun\+Noun|Verb\+Noun|短语句型)", re.I)
 
+# 原表释义勘误（已人工核对；重抽 vocab.json 时保持订正结果）
+ZH_FIX = {
+    "behind schedule": "落后于计划；进度落后",
+    "devise a structured way": "设计一套有条理的方法",
+    "compatible skill bases": "兼容的技能基础",
+    "demand for sth is flat": "某方面的需求持平（不旺）",
+}
+
 
 def clean(s):
     if s is None:
@@ -171,7 +179,7 @@ def extract_vocab():
             en, zh = clean(row[0]), clean(row[1]) if len(row) > 1 else ""
             if en and zh:
                 en = fix(en)
-                items.append({"cat": "phrase", "en": en, "zh": zh, "src": "常用短语"})
+                items.append({"cat": "phrase", "en": en, "zh": ZH_FIX.get(en, zh), "src": "常用短语"})
         # 3) 部门与职位
         section = None
         for row in wb.get(u"常见公司部门和职位", []):
@@ -211,7 +219,7 @@ def extract_vocab():
                 en, zh = cells[0], cells[1] if len(cells) > 1 else ""
                 if not en or not zh:
                     continue
-                items.append({"cat": "topic", "topic": t, "sub": sub, "en": fix(en), "zh": zh, "src": "阅读词汇—" + t})
+                items.append({"cat": "topic", "topic": t, "sub": sub, "en": fix(en), "zh": ZH_FIX.get(fix(en), zh), "src": "阅读词汇—" + t})
 
     # 去重（同 en + zh 保留第一条），生成稳定 id
     seen = set()
