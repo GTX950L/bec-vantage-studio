@@ -79,22 +79,7 @@ def main():
     seen_en = set(x["en"].strip().lower() for x in vocab)
 
     # 1b) 官方词表（剑桥 Business Preliminary Wordlist）
-    #     原 PDF 中「(Am Eng) (n)」这类标注会把词性切碎，释义也有个别串义，这里统一订正
-    OFFICIAL_FIX = {
-        "apartment": {"pos": "n", "zh": "公寓，套房"},
-        "bank": {"pos": "n & v"},
-        "elevator": {"pos": "n", "zh": "电梯；升降机"},
-        "highway": {"pos": "n", "zh": "公路，干道"},
-        "mailbox": {"pos": "n"},
-        "movie": {"pos": "n", "zh": "电影"},
-        "north": {"pos": "adj, adv & n"},
-        "retail": {"pos": "n & v"},
-        "truck": {"pos": "n", "zh": "卡车，货车"},
-    }
-    for it in official:
-        fx = OFFICIAL_FIX.get(it["en"].strip().lower())
-        if fx:
-            it.update(fx)
+    #     词性 / 释义已在上游按 PDF 列内文本流重解析并逐条校订，这里原样并入
     for i, it in enumerate(official, 1):
         k = it["en"].strip().lower()
         if k in seen_en:
