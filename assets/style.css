@@ -313,6 +313,8 @@ input[type="text"]:focus, input[type="date"]:focus, textarea:focus, select:focus
   flex: 0 0 auto;
 }
 .todo-item .grow { flex: 1; min-width: 0; }
+.todo-item.done .dot { background: var(--ok); }
+.todo-item.done .grow b { color: var(--muted); }
 
 /* ---------- exam map ---------- */
 .paper-tabs {
@@ -564,7 +566,7 @@ table.tbl tr:last-child td { border-bottom: 0; }
 .sb { padding: 4px 14px 12px; }
 .sb .row {
   display: grid;
-  grid-template-columns: 1fr 1fr 34px;
+  grid-template-columns: 1fr 1fr 26px 34px;
   gap: 8px;
   padding: 6px 0;
   border-bottom: 1px dashed var(--line);
@@ -693,6 +695,7 @@ table.tbl tr:last-child td { border-bottom: 0; }
 .acc summary .acc-t { flex: 0 1 auto; }
 .topic-card .t .say { vertical-align: -1px; margin-left: 2px; }
 .spell-res .say { vertical-align: middle; margin-left: 4px; }
+.qa .a .say { margin-left: 4px; }
 
 /* ---------- 首页朗读与提示音 ---------- */
 .set-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
@@ -701,6 +704,7 @@ table.tbl tr:last-child td { border-bottom: 0; }
 #voiceNow { overflow-wrap: anywhere; }
 .set-checks { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; margin-top: 10px; }
 .net-note { margin-top: 8px; padding: 8px 10px; border: 1px solid #f3d9a4; background: #fffaf0; color: #7a4a00; border-radius: 8px; font-size: 12.5px; line-height: 1.6; }
+.net-bar { padding: 7px 14px; border-bottom: 1px solid #f3d9a4; background: #fffaf0; color: #7a4a00; font-size: 12.5px; text-align: center; }
 .hide { display: none !important; }
 
 /* ---------- 打卡热力图 ---------- */
@@ -811,7 +815,7 @@ footer {
   .vlist td:first-child { width: 30px; }
   .vlist td.zh { padding-left: 4px; }
   .part-q { margin-left: 0; }
-  .sb .row { grid-template-columns: 1fr 1fr 30px; font-size: 13px; }
+  .sb .row { grid-template-columns: 1fr 1fr 24px 30px; font-size: 13px; }
   .timer { font-size: 22px; min-width: 64px; }
   .to-top { right: 14px; bottom: 16px; }
 }
@@ -821,7 +825,7 @@ footer {
 }
 
 @media print {
-  .top, .tabs-bar, .no-print, .to-top, .toast { display: none !important; }
+  .top, .tabs-bar, .net-bar, .no-print, .to-top, .toast { display: none !important; }
   body { background: #fff; }
   .card { box-shadow: none; }
   .card.stat::after { content: none; }

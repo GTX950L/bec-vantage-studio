@@ -69,6 +69,9 @@
     }
     return out;
   }
+  /* 每日新词上限（8 / 12 / 20）：给「背完 3478 词」算出来的配额封顶，避免每天几十个做不完 */
+  function normDailyCap(v) { return (v === 8 || v === 12 || v === 20) ? v : 12; }
+  function dailyCap() { return normDailyCap(state.settings && state.settings.dailyCap); }
   function normalize(s) {
     s = s && typeof s === 'object' ? s : {};
     var daily = s.daily && s.daily.date === todayStr() ? s.daily : { date: todayStr(), newDone: 0, revDone: 0 };
@@ -86,7 +89,8 @@
       settings: {
         speak: !(s.settings && s.settings.speak === false),
         voice: (s.settings && typeof s.settings.voice === 'string') ? s.settings.voice : '',
-        sound: !(s.settings && s.settings.sound === false)
+        sound: !(s.settings && s.settings.sound === false),
+        dailyCap: normDailyCap(s.settings && s.settings.dailyCap)
       }
     };
   }
@@ -237,6 +241,8 @@
   function syncNetUI() {
     var el = $('netNote');
     if (el) el.classList.toggle('hide', !isOffline());
+    var bar = $('netBar');
+    if (bar) bar.classList.toggle('hide', !isOffline());
   }
 
   function tabFromHash() {
@@ -276,8 +282,21 @@
   function newQuota(vc) {
     if (!vc.unseen) return 0;
     var d = daysLeft();
-    if (d === null || d <= 0) return Math.min(20, vc.unseen);
-    return Math.max(5, Math.ceil(vc.unseen / d));
+    var need = (d === null || d <= 0) ? dailyCap() : Math.ceil(vc.unseen / d);
+    return Math.min(vc.unseen, dailyCap(), Math.max(5, need));
+  }
+  /* 今日新词配额说明（首页「今日学习」卡） */
+  function quotaText(s) {
+    var cap = dailyCap(), d = daysLeft();
+    var rule = '每个词按 1 → 3 → 7 天间隔复习，连续 4 次答对算掌握；答错回到第 1 步，选「模糊」不升级、1 天后再来。';
+    if (!s.unseen) return '所有词都学过了，剩 ' + s.reviewing + ' 个在复习中，到期照着复习即可。' + rule;
+    if (d === null || d <= 0) return '考试日期已到或已过：每天按上限 ' + cap + ' 个新词安排（最少 5 个）。' + rule;
+    var need = Math.ceil(s.unseen / d);
+    var q = newQuota({ unseen: s.unseen });
+    var out = '今日新词配额 ' + q + ' 个 = min(每日上限 ' + cap + ', 未学 ' + s.unseen + ' ÷ 剩余 ' + d + ' 天' + (need < 5 && s.unseen >= 5 ? '，最少 5 个' : '') + ')。';
+    if (cap * d >= s.unseen) out += '按每天 ' + cap + ' 个，约 ' + Math.ceil(s.unseen / cap) + ' 天背完，考前能过完一遍。';
+    else out += '按每天 ' + cap + ' 个，到考前（' + d + ' 天）能学约 ' + (cap * d) + ' 个，还剩约 ' + (s.unseen - cap * d) + ' 个未学；想多背可切「冲刺 20」或在词库加练。';
+    return out + rule;
   }
   function isReviewDue(it) {
     var r = state.vocab[it.id];
@@ -490,6 +509,13 @@
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     refreshSayBtns();
   }
+  function hasLocalEnVoice() {
+    for (var i = 0; i < voiceList.length; i++) {
+      var v = voiceList[i];
+      if (v && v.localService && /^en/i.test(v.lang || '')) return true;
+    }
+    return false;
+  }
   function speak(text) {
     var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     if (!s) return;
@@ -500,6 +526,10 @@
     try {
       var synth = window.speechSynthesis;
       if (spkText === s && (synth.speaking || synth.pending)) { stopSpeak(); return; }
+      if (isOffline() && !hasLocalEnVoice()) {
+        var warnAt = Date.now();
+        if (warnAt - (speak._warnAt || 0) > 8000) { speak._warnAt = warnAt; toast('当前离线，英文朗读可能无声（联网后恢复）'); }
+      }
       stopSpeak();
       var chunks = splitSpeech(s);
       if (!chunks.length) return;
@@ -579,33 +609,67 @@
     var stk = streakInfo();
     var d = daysLeft();
     var cd = d === null ? '—' : (d >= 0 ? d : '已过 ' + Math.abs(d));
-    var todos = [];
-
-    if (s.due > 0) todos.push(['vocab', '词库 · 今日复习 ' + s.due + ' 个', '按 1 / 3 / 7 天间隔到期，连续答对 4 次才算掌握', 'review']);
-    if (s.unseen > 0) todos.push(['vocab', '背新词 · 今日配额 ' + s.dailyNew + ' / ' + s.newQuota, '剩余 ' + s.unseen + ' 个未学，每天 ' + s.newQuota + ' 个，约 ' + Math.ceil(s.unseen / Math.max(1, s.newQuota)) + ' 天背完', 'new']);
+    var cap = dailyCap();
+    var extras = [];
     var nextUnit = null;
     for (var i = 0; i < D.route.units.length; i++) {
       if (!state.route[D.route.units[i].dir]) { nextUnit = D.route.units[i]; break; }
     }
-    if (nextUnit) todos.push(['route', '学习路线 · 第 ' + nextUnit.idx + ' 单元', nextUnit.title + (nextUnit.en ? '（' + nextUnit.en + '）' : '')]);
+    if (nextUnit) extras.push(['route', '学习路线 · 第 ' + nextUnit.idx + ' 单元', nextUnit.title + (nextUnit.en ? '（' + nextUnit.en + '）' : '')]);
     for (var w = 0; w < D.writing.prompts.length; w++) {
       var p = D.writing.prompts[w];
       if (!(state.writing[p.id] && state.writing[p.id].done)) {
-        todos.push(['writing', '写作练习 · Part ' + p.part + ' ' + p.kind, p.scene]);
+        extras.push(['writing', '写作练习 · Part ' + p.part + ' ' + p.kind, p.scene]);
         break;
       }
     }
     for (var k = 0; k < D.speaking.part2.length; k++) {
       if (!state.speaking['t' + k]) {
-        todos.push(['speaking', '口语 Part 2 · 1 分钟陈述', D.speaking.part2[k][0]]);
+        extras.push(['speaking', '口语 Part 2 · 1 分钟陈述', D.speaking.part2[k][0]]);
         break;
       }
     }
-    if (!s.readingDone) todos.push(['reading', '阅读训练 · Part 2 补句填空', '一篇 ACQUISITION，5 个空，做完对答案']);
-    if (s.listenDone < s.listenTotal) todos.push(['listening', '听力精听 · 已练 ' + s.listenDone + ' / ' + s.listenTotal + ' 套', '选一套真题听力，按精听五步法练一遍并打勾']);
-    if (!todos.length) todos.push(['exam', '全部练习已完成', '回到考试地图，按薄弱部分二刷']);
+    if (!s.readingDone) extras.push(['reading', '阅读训练 · Part 2 补句填空', '一篇 ACQUISITION，5 个空，做完对答案']);
+    if (s.listenDone < s.listenTotal) extras.push(['listening', '听力精听 · 已练 ' + s.listenDone + ' / ' + s.listenTotal + ' 套', '选一套真题听力，按精听五步法练一遍并打勾']);
+    if (!extras.length) extras.push(['exam', '全部模块都练过一遍了', '回到考试地图，按薄弱部分二刷']);
 
-    var dText = (d === null || d <= 0) ? '考试日期已到或已过（按剩余 20 个/天安排）' : '剩余 ' + d + ' 天';
+    /* 今日任务 = 3 件事：复习到期 → 背新词 → 1 个按星期轮换的模块；其余模块收进折叠（选做），做不完不欠账 */
+    var ROT = ['route', 'writing', 'speaking', 'reading', 'listening'];
+    var EXT_MIN = { route: 5, writing: 12, speaking: 5, reading: 8, listening: 15, exam: 5 };
+    var wd = (new Date().getDay() + 6) % 7; // 周一 = 0
+    var pick = null;
+    for (var ri = 0; ri < ROT.length && !pick; ri++) {
+      var want = ROT[(wd + ri) % ROT.length];
+      for (var rj = 0; rj < extras.length; rj++) if (extras[rj][0] === want) { pick = extras[rj]; break; }
+    }
+    if (!pick) pick = extras[0];
+
+    var revDone = s.due > 0 && s.dailyRev >= s.due;
+    var newDone = s.unseen > 0 && s.dailyNew >= s.newQuota;
+    var remRev = Math.max(0, s.due - s.dailyRev);
+    var remNew = Math.max(0, s.newQuota - s.dailyNew);
+    /* 估算：新词约 20 秒一个、复习约 8 秒一个，模块按下表的经验分钟数 */
+    var estMin = Math.round((remRev * 8 + remNew * 20) / 60) + (EXT_MIN[pick[0]] || 5);
+    var jobs = [];
+    if (s.due > 0) jobs.push({ tab: 'vocab', title: '复习到期词 ' + s.due + ' 个', desc: '今日已复习 ' + s.dailyRev + ' / ' + s.due + ' · 按 1 / 3 / 7 天间隔到期，先复习再背新词', fmode: 'review', btn: revDone ? '再复习一组' : '开始复习', tag: revDone ? '已完成' : '必做', done: revDone });
+    if (s.unseen > 0) jobs.push({ tab: 'vocab', title: '背新词 ' + s.newQuota + ' 个', desc: '今日已学 ' + s.dailyNew + ' / ' + s.newQuota + ' · 每天上限 ' + cap + ' 个，一组正好按剩余配额出题', fmode: 'new', btn: newDone ? '加练 10 张' : '开始背词', tag: newDone ? '已完成' : '必做', done: newDone });
+    jobs.push({ tab: pick[0], title: pick[1], desc: pick[2] + ' · 按星期轮换，今天轮到它（选做）', btn: '去练', tag: '选做', done: false });
+    var leadText;
+    if (s.due > 0 || s.unseen > 0) {
+      var flow = [];
+      if (s.due > 0) flow.push('复习');
+      if (s.unseen > 0) flow.push('背新词');
+      leadText = '今天 ' + jobs.length + ' 件事：' + flow.join(' → ') + ' → 1 个轮换模块（按星期轮换，已完成自动跳过），约 ' + estMin + ' 分钟。时间紧就先做词库；模块做不完明天也会轮到，不用补。';
+    } else {
+      leadText = '词库今天没有新词和复习了，只剩 1 个轮换模块（按星期轮换），约 ' + estMin + ' 分钟；其他模块在下面的折叠里，想加练再点。';
+    }
+    var rest = extras.filter(function (t) { return t !== pick; });
+    function jobHTML(j) {
+      return '<div class="todo-item' + (j.done ? ' done' : '') + '"><span class="dot"></span>' +
+        '<div class="grow"><b>' + esc(j.title) + '</b> <span class="pill ' + (j.done ? 'ok' : (j.tag === '选做' ? 'gray' : 'warn')) + '">' + esc(j.tag) + '</span>' +
+        '<div class="small muted">' + esc(j.desc) + '</div></div>' +
+        '<button class="btn ' + (j.done ? 'ghost ' : '') + 'sm" data-act="tab" data-v="' + j.tab + '"' + (j.fmode ? ' data-fmode="' + j.fmode + '"' : '') + '>' + esc(j.btn) + '</button></div>';
+    }
 
     return '' +
       '<div class="grid g2">' +
@@ -623,7 +687,14 @@
             '<div><div class="num" style="font-size:30px;font-weight:700;color:var(--blue-d);line-height:1.2">' + s.dailyRev + ' <span class="small muted" style="font-weight:400">/ ' + s.due + '</span></div>' +
             '<div class="small muted">今日复习（已复习 / 当前到期）</div></div>' +
           '</div>' +
-          '<div class="small muted" style="margin-top:8px">配额 = 剩余未学 ' + s.unseen + ' ÷ ' + esc(dText) + '。每个词按 1 → 3 → 7 天间隔复习，连续 4 次答对算掌握；答错回到第 1 步，选「模糊」不升级、1 天后再来。也可以在词库切「选择题」「拼写」刷题，答错自动进错词本。</div>' +
+          '<div class="set-checks" style="margin-top:10px">' +
+            '<span class="small muted">每天新词量</span>' +
+            [8, 12, 20].map(function (n) {
+              return '<button class="chip' + (cap === n ? ' on' : '') + '" data-act="cap" data-v="' + n + '">' + (n === 8 ? '轻量 8' : (n === 12 ? '标准 12' : '冲刺 20')) + '</button>';
+            }).join('') +
+            '<span class="small muted">每日上限，点了立即生效；觉得多就切「轻量」</span>' +
+          '</div>' +
+          '<div class="small muted" style="margin-top:8px">' + esc(quotaText(s)) + '也可以在词库切「选择题」「拼写」刷题，答错自动进错词本。</div>' +
         '</div>' +
       '</div>' +
 
@@ -651,13 +722,16 @@
       '</div>' +
 
       '<div class="card" style="margin-top:16px">' +
-        '<h2 class="sec">今天做什么</h2>' +
-        '<p class="lead">按「词库 → 路线 → 写作 → 口语 → 阅读 → 听力」的顺序给建议，已完成会自动跳过。四卷各占 25%，不要只背单词。</p>' +
-        todos.slice(0, 6).map(function (t) {
-          return '<div class="todo-item"><span class="dot"></span>' +
-            '<div class="grow"><b>' + esc(t[1]) + '</b><div class="small muted">' + esc(t[2]) + '</div></div>' +
-            '<button class="btn ghost sm" data-act="tab" data-v="' + t[0] + '"' + (t[3] ? ' data-fmode="' + t[3] + '"' : '') + '>去练</button></div>';
-        }).join('') +
+        '<div class="hm-head"><div>' +
+          '<h2 class="sec" style="margin:0 0 2px">今日任务</h2>' +
+          '<div class="small muted">' + esc(leadText) + '</div>' +
+        '</div></div>' +
+        jobs.map(jobHTML).join('') +
+        (rest.length ? '<details class="acc" style="margin-top:10px"><summary>其他模块（选做，还有 ' + rest.length + ' 项）</summary><div style="padding:6px 0 0">' +
+          rest.map(function (t) {
+            return '<div class="todo-item"><span class="dot" style="background:var(--muted)"></span><div class="grow"><b>' + esc(t[1]) + '</b><div class="small muted">' + esc(t[2]) + '</div></div>' +
+              '<button class="btn ghost sm" data-act="tab" data-v="' + t[0] + '">去练</button></div>';
+          }).join('') + '</div></details>' : '') +
       '</div>' +
 
       '<div class="card" style="margin-top:16px">' +
@@ -954,11 +1028,11 @@
       '<div class="grid g2">' +
         '<div class="tpl"><b>今日复习</b>' +
           '<div style="font-size:24px;font-weight:700;color:var(--blue-d)">' + poolDue + ' <span class="small muted" style="font-weight:400">/ 全部到期 ' + s.due + ' 个</span></div>' +
-          '<div class="small muted">当前筛选范围内到期数；今日已复习 ' + s.dailyRev + ' 个</div>' +
+          '<div class="small muted">当前筛选范围内到期数；今日已复习 ' + s.dailyRev + ' 个；每组最多 40 张，按到期先后</div>' +
           '<div style="margin-top:10px"><button class="btn sm" data-act="flash-start" data-v="review"' + (poolDue ? '' : ' disabled') + '>开始复习</button></div></div>' +
         '<div class="tpl"><b>背新词</b>' +
           '<div style="font-size:24px;font-weight:700;color:var(--blue-d)">' + s.dailyNew + ' <span class="small muted" style="font-weight:400">/ ' + s.newQuota + ' 今日配额</span></div>' +
-          '<div class="small muted">当前筛选范围内未学 ' + poolNew + ' 个；每组 20 张，超出配额算加练</div>' +
+          '<div class="small muted">当前筛选范围内未学 ' + poolNew + ' 个；一组按今日剩余配额出题' + (s.dailyNew >= s.newQuota ? '，今天的量已完成，再练每组 10 张算加练' : '') + '</div>' +
           '<div style="margin-top:10px"><button class="btn sm" data-act="flash-start" data-v="new"' + (poolNew ? '' : ' disabled') + '>背新词</button></div></div>' +
       '</div>' +
       '<div class="small muted" style="margin-top:10px">想刷得更快可以切到「选择题」（四选一）或「拼写」（看中文写英文），答错的词会自动进「错词本」。</div>' +
@@ -1013,7 +1087,9 @@
         .sort(function (a, b) { return state.vocab[a.id].due - state.vocab[b.id].due; })
         .slice(0, 40);
     } else {
-      queue = shuffle(pool.filter(function (it) { return !state.vocab[it.id]; })).slice(0, 20);
+      var left = Math.max(0, newQuota(vocabCounts()) - (ensureDaily().newDone || 0));
+      var size = left > 0 ? Math.min(20, left) : 10; // 按今日剩余配额出题；配额用完后再练每组 10 张算加练
+      queue = shuffle(pool.filter(function (it) { return !state.vocab[it.id]; })).slice(0, size);
     }
     ui.flash = { mode: mode, queue: queue, pos: 0, ok: 0, mid: 0, no: 0, combo: 0, revealed: false, total: queue.length, item: queue[0] || null, counted: {}, requeued: {} };
     renderVocabBody();
@@ -1292,7 +1368,7 @@
         return '<details class="acc"' + (bi < 2 ? ' open' : '') + '><summary>' + esc(b.name) +
           ' <span class="pill gray">' + b.items.length + '</span></summary><div class="sb">' +
           b.items.map(function (it) {
-            return '<div class="row" lang="en-GB"><div>' + esc(it[0]) + '</div><div class="muted">' + esc(it[1]) + '</div>' +
+            return '<div class="row" lang="en-GB"><div>' + esc(it[0]) + '</div><div class="muted">' + esc(it[1]) + '</div>' + sayBtn(it[0], 'sm') +
               '<button class="copy" data-act="copy" data-v="' + esc(it[0]) + '" title="复制英文">⧉</button></div>';
           }).join('') + '</div></details>';
       }).join('') + '</div>';
@@ -1350,6 +1426,7 @@
         '<div>' +
           '<h3 class="sub">Part ' + p.part + ' · ' + esc(p.kind) + ' · ' + p.min + '–' + p.max + ' 词' + (p.part === 1 ? ' · 约 12 分钟' : ' · 约 30 分钟') + '</h3>' +
           '<div class="callout">' + esc(p.scene) + '</div>' +
+          '<div style="margin-top:6px;display:flex;align-items:center;gap:6px">' + sayBtn(p.scene + ' ' + p.points.join('; ') + '.', 'sm') + '<span class="small muted">朗读题目与要点</span></div>' +
           '<ul class="task-points">' + p.points.map(function (pt, i) {
             var ck = rec.checks && rec.checks[i];
             return '<li><label class="chk"><input type="checkbox" data-act="wcheck" data-v="' + i + '" ' + (ck ? 'checked' : '') + '> ' + esc(pt) + '</label></li>';
@@ -1393,7 +1470,7 @@
       body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 1 · 约 3 分钟 · 个人情况 + 商务话题</h3>' +
         '<p class="small muted">回答长度：观点 + 1 个理由或例子（两三句）。点开看参考回答，用自己的情况替换。</p>' +
         D.speaking.part1.map(function (qa) {
-          return '<details class="acc"><summary><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a" lang="en-GB">' + esc(qa[1]) + '</div></div></details>';
+          return '<details class="acc"><summary><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a" lang="en-GB">' + esc(qa[1]) + ' ' + sayBtn(qa[1], 'sm') + '</div></div></details>';
         }).join('') + '</div>';
     } else if (ui.ssub === 'p2') {
       var f = D.speaking.part2frame;
@@ -1421,7 +1498,7 @@
           var dn = !!state.speaking['t' + i];
           var qt = 'What is important when ' + t[0].charAt(0).toLowerCase() + t[0].slice(1) + '?';
           return '<div class="topic-card ' + (dn ? 'done' : '') + '">' +
-            '<div class="t" lang="en-GB">' + esc(qt) + ' ' + sayBtn(qt, 'sm') + '</div>' +
+            '<div class="t" lang="en-GB">' + esc(qt) + ' ' + sayBtn(qt + ' ' + t[1].join('. ') + '.', 'sm') + '</div>' +
             '<ul class="b">' + t[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
             '<div class="f"><label class="chk"><input type="checkbox" data-act="sp-done" data-v="' + i + '" ' + (dn ? 'checked' : '') + '> 已练</label></div>' +
             '</div>';
@@ -1431,7 +1508,7 @@
         '<p class="small muted">两个人要讨论到结论，不能各说各的，也不能一个人讲完。下面每个情景都给出两个必须决定的问题。</p>' +
         D.speaking.part3.map(function (s) {
           return '<div class="tpl" style="margin-bottom:10px"><b>' + esc(s.title) + '</b>' +
-            '<div style="font-size:13.5px;margin:4px 0" lang="en-GB">' + esc(s.situation) + '</div>' +
+            '<div style="font-size:13.5px;margin:4px 0" lang="en-GB">' + esc(s.situation) + ' ' + sayBtn(s.situation, 'sm') + '</div>' +
             '<div class="small muted">要决定：</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">' +
             s.decide.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>';
         }).join('') +
@@ -1462,6 +1539,17 @@
     var score = 0;
     Object.keys(ex.answers).forEach(function (k) { if (ans[k] === ex.answers[k]) score++; });
 
+    var speechParts = [];
+    ex.paragraphs.forEach(function (para) {
+      var ps = '';
+      para.forEach(function (tok) {
+        if (typeof tok === 'string') ps += tok;
+        else if (tok.example) ps += ' ' + (ex.answers['0'] || 'G') + ' ';
+        else ps += ' (' + tok.gap + ') ';
+      });
+      speechParts.push(ps.replace(/\s+/g, ' ').trim());
+    });
+    var passageSpeech = speechParts.join(' ');
     var bodyHtml = ex.paragraphs.map(function (para) {
       return '<p>' + para.map(function (tok) {
         if (typeof tok === 'string') return esc(tok);
@@ -1493,6 +1581,9 @@
         '<h2 class="sec">阅读训练 · Part 2 补句填空</h2>' +
         '<p class="lead">' + esc(ex.source) + '。' + esc(ex.intro) + '</p>' +
         '<div class="callout">' + esc(ex.title) + '</div>' +
+        '<div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn ghost sm" data-act="speak" data-v="' + esc(passageSpeech) + '">🔊 朗读短文</button>' +
+          '<span class="small muted">空位读作 (8)…(12)，示例空读作 G；长文自动按句分段</span></div>' +
         '<div class="passage" style="margin-top:14px" lang="en-GB">' + bodyHtml + '</div>' +
         '<div style="margin-top:10px">' + optionsHtml + '</div>' +
         '<div style="margin-top:12px;display:flex;gap:10px;align-items:center">' +
@@ -1602,7 +1693,8 @@
     applyTitle();
     app.innerHTML = views[ui.tab]();
     if (ui.tab === 'vocab') renderVocabBody();
-    if (ui.tab === 'home') { syncVoiceUI(); syncNetUI(); }
+    syncNetUI();
+    if (ui.tab === 'home') syncVoiceUI();
     syncHash();
     onScroll();
   }
@@ -1638,6 +1730,7 @@
     if (act === 'export') { exportProgress(); return; }
     if (act === 'import') { var fi = $('ioFile'); if (fi) fi.click(); return; }
     if (act === 'goto-vocab') { ui.tab = 'vocab'; ui.vcat = 'topic'; ui.vtopic = v; ui.vmode = 'list'; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); window.scrollTo(0, 0); return; }
+    if (act === 'cap') { state.settings = state.settings || {}; state.settings.dailyCap = normDailyCap(parseInt(v, 10)); save(); render(); return; }
 
     if (ui.tab === 'vocab') {
       if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
@@ -1707,6 +1800,7 @@
         persistDraft();
         var rec1 = state.writing[ui.wpick] || { text: '', checks: {} };
         rec1.done = true; state.writing[ui.wpick] = rec1; save();
+        beep('done');
         toast('已标记完成');
         render(); return;
       }
@@ -1731,6 +1825,9 @@
         var ans = {};
         var sels = app.querySelectorAll('select[data-gap]');
         for (var i = 0; i < sels.length; i++) ans[sels[i].getAttribute('data-gap')] = sels[i].value;
+        var rans = D.reading.exercise.answers, rtot = 0, rscore = 0;
+        Object.keys(rans).forEach(function (k) { rtot++; if (ans[k] === rans[k]) rscore++; });
+        beep(rscore === rtot ? 'ok' : (rscore >= Math.ceil(rtot / 2) ? 'mid' : 'no'));
         state.reading = { ans: ans, checked: true }; ui.readingAns = ans; save(); render(); return;
       }
       if (act === 'r-reset') { state.reading = {}; ui.readingAns = {}; save(); render(); return; }
@@ -1777,7 +1874,7 @@
     var act = el.getAttribute('data-act');
     if (act === 'route-done') {
       var d = el.getAttribute('data-v');
-      if (el.checked) state.route[d] = 1; else delete state.route[d];
+      if (el.checked) { state.route[d] = 1; beep('ok'); } else delete state.route[d];
       save();
       var unit = el.closest('.unit');
       if (unit) unit.classList.toggle('done', el.checked);
@@ -1785,7 +1882,7 @@
     }
     if (act === 'sp-done') {
       var k = 't' + el.getAttribute('data-v');
-      if (el.checked) state.speaking[k] = 1; else delete state.speaking[k];
+      if (el.checked) { state.speaking[k] = 1; beep('ok'); } else delete state.speaking[k];
       save();
       var card = el.closest('.topic-card');
       if (card) card.classList.toggle('done', el.checked);
@@ -1794,7 +1891,7 @@
     if (act === 'l-done') {
       var nm = el.getAttribute('data-v');
       state.listening.sets = state.listening.sets || {};
-      if (el.checked) state.listening.sets[nm] = 1; else delete state.listening.sets[nm];
+      if (el.checked) { state.listening.sets[nm] = 1; beep('ok'); } else delete state.listening.sets[nm];
       save();
       var cnt = $('lCount');
       if (cnt) {
