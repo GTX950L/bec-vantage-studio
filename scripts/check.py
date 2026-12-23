@@ -19,6 +19,8 @@ import os
 import re
 import sys
 
+from reading_units import reading_units
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "source")
 BUNDLE = os.path.join(ROOT, "assets", "data.js")
@@ -315,6 +317,64 @@ def check_reading(reading):
     if mcq_total[0] and mcq_refs[0] / float(mcq_total[0]) > 0.20:
         errors.append("阅读 Part 3 题干点名段落占比 %.0f%%（应 ≤ 20%%）" % (mcq_refs[0] * 100.0 / mcq_total[0]))
     print("阅读：%d 套，共 %d 题；Part 3 题干点名段落 %d / %d" % (len(sets), grand, mcq_refs[0], mcq_total[0]))
+    check_reading_guides(reading)
+
+
+def check_reading_guides(reading):
+    """逐句精读门禁：每个 Part 的每一句都要有译文与考点，每道题都要有定位 / 考点 / 排除三项详解。"""
+    sets = reading.get("sets", [])
+    tot_s = tot_q = 0
+    letter_ref = re.compile(r"(?:选|选项|答案)\s*[A-D]\b|\b[A-D]\s*(?:项|选项)")
+    for st in sets:
+        sid = st.get("id")
+        for p in st.get("parts", []):
+            label = "%s/%s" % (sid, p.get("key"))
+            g = p.get("guide")
+            if not isinstance(g, dict) or not isinstance(g.get("sents"), list) or not isinstance(g.get("q"), dict):
+                errors.append("阅读 %s 缺逐句精读数据" % label)
+                continue
+            units = reading_units(p)
+            sents = g["sents"]
+            if len(sents) != len(units):
+                errors.append("阅读 %s 精读句数 %d 与正文切分句数 %d 不一致" % (label, len(sents), len(units)))
+            else:
+                for i, (rec, u) in enumerate(zip(sents, units)):
+                    if rec.get("en") != u["en"]:
+                        errors.append("阅读 %s 精读第 %d 句与正文不一致" % (label, i + 1))
+                    if rec.get("seg") != u.get("seg") or rec.get("p") != u.get("p"):
+                        errors.append("阅读 %s 精读第 %d 句段号与切分不一致" % (label, i + 1))
+                    zh = str(rec.get("zh", "")).strip()
+                    pt = str(rec.get("pt", "")).strip()
+                    if not zh or not CJK.search(zh) or len(zh) < 4:
+                        errors.append("阅读 %s 精读第 %d 句缺中文译文" % (label, i + 1))
+                    if not pt or not CJK.search(pt) or len(pt) < 15:
+                        errors.append("阅读 %s 精读第 %d 句考点说明过短" % (label, i + 1))
+                    tot_s += 1
+            if p.get("type") == "gaps":
+                want = sorted(p.get("answers", {}).keys(), key=lambda x: int(x))
+            else:
+                want = [str(it.get("n")) for it in p.get("items", [])]
+            q = g["q"]
+            extra = [k for k in q if k not in want]
+            if extra:
+                errors.append("阅读 %s 精读题号多出：%s" % (label, sorted(extra, key=lambda x: int(x))))
+            for n in want:
+                v = q.get(n)
+                if not isinstance(v, dict):
+                    errors.append("阅读 %s 第 %s 题缺精读详解" % (label, n))
+                    continue
+                for f in ("loc", "pt", "trap"):
+                    t = str(v.get(f, "")).strip()
+                    if not t:
+                        errors.append("阅读 %s 第 %s 题详解缺 %s" % (label, n, f))
+                    elif f != "loc" and (not CJK.search(t) or len(t) < 8):
+                        errors.append("阅读 %s 第 %s 题详解 %s 过短" % (label, n, f))
+                    if p.get("type") != "match" and letter_ref.search(t):
+                        errors.append("阅读 %s 第 %s 题详解 %s 引用了选项字母" % (label, n, f))
+                tot_q += 1
+    print("逐句精读：%d 套共 %d 句、%d 题详解（定位 / 考点 / 排除）" % (len(sets), tot_s, tot_q))
+    if tot_s < 900 or tot_q < 450:
+        errors.append("逐句精读覆盖不足：%d 句 / %d 题（应为 10 套全量）" % (tot_s, tot_q))
 
 
 def check_reading_layout(rd):
@@ -563,6 +623,13 @@ def main():
                 if len(data["reading"].get("sets", [])) != len(reading["sets"]):
                     errors.append("data.js 阅读套数与源不一致")
                 check_reading_layout(data["reading"])
+                gs_data = sum(len(p.get("guide", {}).get("sents", [])) for st in data["reading"]["sets"] for p in st["parts"])
+                gq_data = sum(len(p.get("guide", {}).get("q", {})) for st in data["reading"]["sets"] for p in st["parts"])
+                gs_src = sum(len(p.get("guide", {}).get("sents", [])) for st in reading["sets"] for p in st["parts"])
+                gq_src = sum(len(p.get("guide", {}).get("q", {})) for st in reading["sets"] for p in st["parts"])
+                if (gs_data, gq_data) != (gs_src, gq_src):
+                    errors.append("data.js 阅读精读数量 %d 句 / %d 题与源 %d 句 / %d 题不一致，请重跑 build_data.py" % (
+                        gs_data, gq_data, gs_src, gq_src))
                 if len(data["listening"]["sets"]) != len(listening["sets"]):
                     errors.append("data.js 听力套数与源不一致")
                 if "learning" in data:

@@ -2409,6 +2409,38 @@
     return it.why || '';
   }
   function readQNo(part, it) { return part.start + parseInt(it.n, 10) - 1; }
+  /* 逐句精读：全篇句子（译文 + 考点）与每题详解（定位 / 考点 / 排除） */
+  var GUIDE_LABELS = { match: ['线索', '考点', '排除'], gaps: ['线索', '考点', '排除'], mcq: ['定位', '考点', '排除'], cloze: ['线索', '考点', '排除'], correct: ['结构', '考点', '提醒'] };
+  function readGuideHTML(part) {
+    var g = part.guide;
+    if (!g || !g.sents || !g.sents.length) return '';
+    var out = '<div class="guide">' +
+      '<div class="guide-top"><h3 class="sub">逐句精读 · 全篇 ' + g.sents.length + ' 句</h3>' +
+      '<span class="small muted">' + ((part.type === 'gaps' || part.type === 'cloze') ? '句子按正确答案还原为完整句；' : '') + '每句给译文与考点（词汇 / 搭配 / 句法 / 逻辑 / 同义替换）</span></div>';
+    var lastKey = '';
+    for (var i = 0; i < g.sents.length; i++) {
+      var s = g.sents[i], seg = '';
+      if (s.seg && s.seg !== lastKey) { seg = '<div class="gseg">Text ' + esc(s.seg) + '</div>'; lastKey = s.seg; }
+      else if (s.p && ('p' + s.p) !== lastKey) { seg = '<div class="gseg">第 ' + s.p + ' 段</div>'; lastKey = 'p' + s.p; }
+      out += '<div class="gsent"><span class="gnum">' + (i + 1) + '</span><div class="gmain">' + seg +
+        '<div class="gen" lang="en-GB" data-gloss="1">' + esc(s.en) + '</div>' +
+        '<div class="gzh">' + esc(s.zh) + '</div>' +
+        '<div class="gpt"><span class="glab">考点</span>' + esc(s.pt) + '</div>' +
+        '</div></div>';
+    }
+    return out + '</div>';
+  }
+  function readQDetailHTML(part, n) {
+    var g = part.guide;
+    if (!g || !g.q) return '';
+    var v = g.q[String(n)];
+    if (!v) return '';
+    var lab = GUIDE_LABELS[part.type] || ['定位', '考点', '排除'];
+    return '<div class="qdet">' +
+      '<div class="qd"><span class="glab">' + lab[0] + '</span>' + esc(v.loc || '') + '</div>' +
+      '<div class="qd"><span class="glab">' + lab[1] + '</span>' + esc(v.pt || '') + '</div>' +
+      '<div class="qd"><span class="glab warn">' + lab[2] + '</span>' + esc(v.trap || '') + '</div></div>';
+  }
 
   /* ---------------- 错题本 + 成绩记录（阅读 / 听力共用） ---------------- */
   function fmtWhen(ts) {
@@ -2492,7 +2524,7 @@
         var ok = (ans[k] || '') === part.answers[k];
         return '<div class="ex"><b>(' + (part.start + parseInt(k, 10) - 1) + ') ' + esc(part.answers[k]) + '</b> ' +
           (ok ? '<span class="pill ok">正确</span>' : '<span class="pill bad">你选了 ' + esc(ans[k] || '空') + '</span>') +
-          '<div style="margin-top:4px">' + esc(part.explain[k]) + '</div></div>';
+          (part.guide && part.guide.q && part.guide.q[String(k)] ? readQDetailHTML(part, k) : '<div style="margin-top:4px">' + esc(part.explain[k]) + '</div>') + '</div>';
       }).join('');
     } else {
       inner = part.items.map(function (it) {
@@ -2503,7 +2535,7 @@
         return '<div class="ex"><b>' + (part.start + it.n - 1) + '</b> ' +
           (ok ? '<span class="pill ok">正确</span>' : '<span class="pill bad">你选了 ' + esc(mine) + '</span>') +
           (ok ? '' : ' <span class="small muted">正确答案：' + esc(right) + '</span>') +
-          '<div style="margin-top:4px">' + esc(it.why) + '</div></div>';
+          (part.guide && part.guide.q && part.guide.q[String(it.n)] ? readQDetailHTML(part, it.n) : '<div style="margin-top:4px">' + esc(it.why) + '</div>') + '</div>';
       }).join('');
     }
     return '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / ' + total + '</b>' +
@@ -2633,9 +2665,11 @@
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
           (st.checked
-            ? '<button class="btn ghost" data-act="r-reset">重做本部分</button><span class="small muted">本部分得分 ' + score + ' / ' + total + '</span>'
+            ? '<button class="btn ghost" data-act="r-reset">重做本部分</button><span class="small muted">本部分得分 ' + score + ' / ' + total + '；每题下方给出「定位 / 考点 / 排除」三项详解</span>'
             : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己做完，再对答案；答错会给出依据，并记进错题本。</span>') +
+          (part.guide ? '<button class="btn ghost sm" data-act="rguide" aria-expanded="' + (ui.rguide ? 'true' : 'false') + '">' + (ui.rguide ? '收起逐句精读' : '📖 逐句精读（全篇 ' + part.guide.sents.length + ' 句）') + '</button>' : '') +
         '</div>' + rResultHTML(part, st, ans) +
+        (ui.rguide && part.guide ? readGuideHTML(part) : '') +
       '</div>' +
       bookCardsHTML('reading') +
       '<div class="card">' +
@@ -3188,6 +3222,7 @@
     if (ui.tab === 'reading') {
       if (act === 'rset') { ui.rset = parseInt(v, 10) || 0; ui.rpart = 'p1'; render(); return; }
       if (act === 'rpart') { ui.rpart = v; render(); return; }
+      if (act === 'rguide') { ui.rguide = !ui.rguide; render(); return; }
       if (act === 'rpick') {
         var pk = el.getAttribute('data-k'), n = el.getAttribute('data-n');
         var rs = readState(pk);

@@ -1067,6 +1067,48 @@ body.vdet-on { overflow: hidden; }
 ::highlight(bec-word) { background: #ffd98a; color: inherit; }
 .ls-tx { border-radius: 4px; transition: background .12s; }
 
+/* ---------- 阅读逐句精读（全篇译文 + 考点；每题定位 / 考点 / 排除） ---------- */
+.guide {
+  margin-top: 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--tint);
+  padding: 14px 16px 6px;
+}
+.guide-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.guide-top h3 { margin: 0; }
+.gsent { display: flex; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--line); }
+.gsent:first-of-type { border-top: 0; }
+.gnum {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent-l2); color: var(--accent-d);
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.gmain { flex: 1; min-width: 0; }
+.gseg {
+  display: inline-block; font-size: 11.5px; font-weight: 700;
+  color: var(--accent-d); background: var(--accent-l);
+  border-radius: 6px; padding: 1px 6px; margin-bottom: 4px;
+}
+.gen { font-size: 15px; line-height: 1.65; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.gzh { margin-top: 4px; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+.gpt { margin-top: 4px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.glab {
+  display: inline-block; font-size: 11px; font-weight: 700; line-height: 1.55;
+  color: var(--accent-d); background: var(--accent-l);
+  border-radius: 5px; padding: 0 5px; margin-right: 6px; vertical-align: 1px;
+}
+.glab.warn { color: var(--warn); background: var(--warn-l); }
+.qdet { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.qd { font-size: 13px; line-height: 1.65; color: var(--ink-2); margin-top: 4px; overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .guide { padding: 12px 12px 4px; }
+  .gsent { gap: 8px; }
+  .gen { font-size: 14.5px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
