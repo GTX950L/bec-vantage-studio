@@ -1640,9 +1640,9 @@
     var inRange = n >= p.min && n <= p.max;
 
     return '<div class="card" style="margin-top:12px">' +
-      '<div class="paper-tabs">' + D.writing.prompts.map(function (x) {
+      '<div class="paper-tabs">' + D.writing.prompts.map(function (x, xi) {
         var dn = state.writing[x.id] && state.writing[x.id].done;
-        return '<button class="chip ' + (x.id === ui.wpick ? 'on' : '') + '" data-act="wpick" data-v="' + x.id + '">Part ' + x.part + ' ' + x.kind + (dn ? ' ✓' : '') + '</button>';
+        return '<button class="chip ' + (x.id === ui.wpick ? 'on' : '') + '" data-act="wpick" data-v="' + x.id + '">' + (xi + 1) + '. Part ' + x.part + ' ' + x.kind + (dn ? ' ✓' : '') + '</button>';
       }).join('') + '</div>' +
       '<div class="grid g2">' +
         '<div>' +
@@ -1754,7 +1754,7 @@
     return head + body;
   };
 
-  /* ---------------- 阅读训练（2 套模拟，每套 5 个 Part 45 题） ---------------- */
+  /* ---------------- 阅读训练（多套模拟，每套 5 个 Part 45 题） ---------------- */
   function readSetIdx() {
     var n = D.reading.sets.length;
     if (ui.rset == null || ui.rset < 0 || ui.rset >= n) ui.rset = 0;

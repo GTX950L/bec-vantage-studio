@@ -5,7 +5,7 @@
 数据源（全部在仓库内，不依赖任何本地抽取文件）：
   vocab.json      词库 3619 条（7 类：core / phrase / dept / job / exam / topic / theme）
   route.json      学习路线 18 课（自编讲义 + 小练）
-  reading.json    阅读模拟 2 套，每套 5 个 Part 共 45 题
+  reading.json    阅读模拟套，每套 5 个 Part 共 45 题
   listening.json  听力模拟套（自编文本，浏览器语音合成播放）
   writing.json    写作题目与范文
   speaking.json   口语三个部分

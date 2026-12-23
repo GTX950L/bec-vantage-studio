@@ -507,6 +507,28 @@
       ]
     },
     {
+      "part": 1,
+      "kind": "Email",
+      "task": "You are the office manager. From next week staff can use a new AI writing assistant. Write an email to all staff: giving the date it becomes available; saying what it must not be used for; telling them where to get help.",
+      "answer": "Subject: New writing assistant\n\nDear all,\n\nFrom Monday 3 March you can use the writing assistant for emails and short reports. Please do not put customer names or contract details into it. If you need help, ask Priya in IT.\n\nBest wishes,\nDaniel",
+      "notes": [
+        "邮件四行：Subject + Dear all + 正文 + 落款，40 词左右全部给要点。",
+        "三个要点各一句：From Monday 3 March（何时可用）→ Please do not put…（禁用范围：客户姓名与合同细节）→ ask Priya in IT（找谁帮忙）。",
+        "群发邮件用 Dear all、Best wishes；讲禁用规则用 Please do not + 动词原形，直接但不生硬。"
+      ]
+    },
+    {
+      "part": 1,
+      "kind": "Note",
+      "task": "You are the assistant to a sales manager at an electric bike company. Write a note to her: confirming the time of her meeting with a supplier; reminding her what to ask about; saying where you have left a report.",
+      "answer": "Hi Sarah,\n\nThe meeting with the bike supplier is at two o'clock on Wednesday, not Tuesday. Please remember to ask about the price of the spare batteries, and whether they can deliver before June. I've left a short report on your desk.\n\nThanks,\nBen",
+      "notes": [
+        "Note 用 Hi + 名、Thanks + 名，比 Email 更短，不用 Subject。",
+        "三个要点：会议时间（two o'clock on Wednesday, not Tuesday）→ 提醒问什么（spare batteries 的价格、六月前能否交货）→ 报告放在桌上。",
+        "提醒对方做某事用 Please remember to ask…，自然又礼貌；不要写成命令句。"
+      ]
+    },
+    {
       "part": 2,
       "kind": "Letter",
       "task": "A customer, Ms Patel, wrote to complain that her order arrived two weeks late. Write a letter to her: apologising for the delay; explaining what caused it; saying what you will do to make sure it does not happen again; offering a small compensation.",
@@ -537,6 +559,28 @@
         "建议书格式：Introduction + Current situation + Recommendations。",
         "建议用 It is recommended that… / we suggest… 句式。",
         "每条建议都回答「怎么做」和「怎么衡量」，不只是喊口号。"
+      ]
+    },
+    {
+      "part": 2,
+      "kind": "Report",
+      "task": "Your company wants to know how staff feel about working partly from home. Write a report for the management team: describing the main findings of a staff survey; explaining the two main benefits staff mentioned; giving your conclusion.",
+      "answer": "Report on Flexible Working\n\nIntroduction\nThe aim of this report is to summarise the findings of a recent survey into staff views on working partly from home.\n\nFindings\nSixty-two per cent of those who replied said they would like to work from home two days a week. Many said that they saved over an hour a day on travel and could work without interruptions. However, several younger staff said they missed learning from experienced colleagues in the office. A few managers, however, worried that some tasks take longer to explain in writing.\n\nConclusion\nIt can be concluded that most staff welcome the change, provided that one fixed day a week is kept for team meetings. If these concerns are addressed, the policy is likely to work well.",
+      "notes": [
+        "报告格式：标题 + Introduction + Findings + Conclusion，三段标题独立成行。",
+        "Findings 用数字（Sixty-two per cent）与对比（Many said… However, several…）写出两种声音，不一边倒。",
+        "Conclusion 回应调查的顾虑（fixed day for team meetings），并给出明确判断，不写建议措施。"
+      ]
+    },
+    {
+      "part": 2,
+      "kind": "Proposal",
+      "task": "Your hotel wants to attract more business guests. Write a proposal for the manager: describing the current situation; recommending two changes; explaining how success could be measured.",
+      "answer": "Proposal for Attracting More Business Guests\n\nIntroduction\nThe aim of this proposal is to suggest ways of attracting more business travellers to the hotel.\n\nCurrent situation\nAt present, only fifteen per cent of our guests are business travellers, and most of them stay only one night. The rooms have good desks, but there is no quiet room for small meetings and breakfast is not served before seven.\n\nRecommendations\nIt is recommended that we set up two small meeting rooms on the ground floor. In addition, we suggest opening a simple breakfast service from six o'clock. Success could be measured by the number of weekday bookings, which should be reviewed after six months.\n\nIt is hoped that these changes will bring a steady increase in business guests.",
+      "notes": [
+        "建议书格式：Introduction + Current situation + Recommendations，与报告只差最后一段的落点。",
+        "建议句用 It is recommended that we… / we suggest + doing，两条建议各占一句。",
+        "每条建议都落到可衡量：Success could be measured by the number of weekday bookings + six months 复核。"
       ]
     }
   ],
@@ -616,6 +660,58 @@
         "describe the current situation",
         "recommend two practical changes",
         "explain the benefits of the changes"
+      ],
+      "min": 120,
+      "max": 140
+    },
+    {
+      "id": "p7",
+      "part": 1,
+      "kind": "Email",
+      "scene": "You are the office manager of a delivery company. From next week staff can use a new AI writing assistant. Write an email to all staff.",
+      "points": [
+        "say when the assistant becomes available",
+        "explain what it must not be used for",
+        "tell staff where to get help"
+      ],
+      "min": 40,
+      "max": 50
+    },
+    {
+      "id": "p8",
+      "part": 1,
+      "kind": "Note",
+      "scene": "You are the assistant to a sales manager at an electric bike company. She is meeting a supplier on Wednesday. Write a note to her.",
+      "points": [
+        "confirm the day and time of the meeting",
+        "remind her what to ask the supplier about",
+        "say where you have left a report"
+      ],
+      "min": 40,
+      "max": 50
+    },
+    {
+      "id": "p9",
+      "part": 2,
+      "kind": "Report",
+      "scene": "Your company wants to know how staff feel about working partly from home. Write a report for the management team based on a staff survey.",
+      "points": [
+        "describe the main findings of the survey",
+        "explain the two main benefits staff mentioned",
+        "conclude whether the policy should continue"
+      ],
+      "min": 120,
+      "max": 140
+    },
+    {
+      "id": "p10",
+      "part": 2,
+      "kind": "Proposal",
+      "scene": "Your hotel wants to attract more business guests. Write a proposal for the manager.",
+      "points": [
+        "describe the current situation",
+        "recommend two changes to the hotel's services",
+        "explain how success could be measured"
       ],
       "min": 120,
       "max": 140

@@ -2166,6 +2166,3130 @@
           ]
         }
       ]
+    },
+    {
+      "id": "s5",
+      "title": "商务场景模拟 · 套五",
+      "desc": "三部分共 30 题。Part 1 三段录音（IT 部语音留言、AI 指令培训通知、客户回电）填空 12 题；Part 2 五位员工谈工作中使用 AI 助手的用途与担心（两项任务 10 题）；Part 3 客服经理 Karen 与 IT 主管 Sam 讨论为客服团队购买 AI 助手（8 题）。",
+      "parts": [
+        {
+          "key": "p1",
+          "label": "Part 1",
+          "name": "填空",
+          "type": "fill",
+          "instr": "听三段录音，在 1–12 题的空格处填入听到的词或数字。每空不超过两个词。",
+          "recordings": [
+            {
+              "title": "录音 1 · IT 部语音留言",
+              "lines": [
+                [
+                  "F",
+                  "Hello, this is Priya from the IT help desk, calling for Daniel in Marketing. Your trial account for the writing assistant has been set up, and your temporary password is in an email sent to you this morning."
+                ],
+                [
+                  "F",
+                  "The trial runs until the end of March. Before you can use the tool, please sign the data-use form on the intranet: it explains that customer names and figures must never be pasted into the assistant."
+                ],
+                [
+                  "F",
+                  "I'm also running a short session on Thursday at two o'clock in Room 6 for anyone who wants to see how the assistant works. There are fifteen places, so please book early."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 1,
+                  "before": "The writing assistant can be used on trial until",
+                  "after": ".",
+                  "ans": [
+                    "the end of March",
+                    "end of March",
+                    "31 March"
+                  ],
+                  "why": "留言说 The trial runs until the end of March，试用期到三月底。"
+                },
+                {
+                  "n": 2,
+                  "before": "Before using the tool, Daniel has to sign a",
+                  "after": ".",
+                  "ans": [
+                    "data-use form",
+                    "data use form",
+                    "data-use form on the intranet"
+                  ],
+                  "why": "随后说 please sign the data-use form on the intranet，先签数据使用同意书。"
+                },
+                {
+                  "n": 3,
+                  "before": "The session on Thursday starts at",
+                  "after": ".",
+                  "ans": [
+                    "two o'clock",
+                    "2 o'clock",
+                    "2 pm",
+                    "2pm",
+                    "2.00",
+                    "2:00"
+                  ],
+                  "why": "周四的短讲在 two o'clock 开始，地点 Room 6。"
+                },
+                {
+                  "n": 4,
+                  "before": "There are only",
+                  "after": "places at the session.",
+                  "ans": [
+                    "fifteen",
+                    "15"
+                  ],
+                  "why": "There are fifteen places, so please book early：名额只有 15 个。"
+                }
+              ]
+            },
+            {
+              "title": "录音 2 · 培训通知",
+              "lines": [
+                [
+                  "F",
+                  "This is a message for all team leaders. The workshop on writing clear instructions for AI tools has been moved from Wednesday morning to Wednesday afternoon at half past one."
+                ],
+                [
+                  "F",
+                  "It will still be held in the training room on the second floor, and you should bring a laptop, because we will practise on our own reports."
+                ],
+                [
+                  "F",
+                  "Each workshop is limited to twenty people, and a second session has been added on Friday at nine o'clock. Please ask your team members to choose one of the two dates on the booking page."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 5,
+                  "before": "The workshop has been moved to Wednesday",
+                  "after": ".",
+                  "ans": [
+                    "afternoon",
+                    "afternoon at 1.30",
+                    "afternoon at half past one"
+                  ],
+                  "why": "通知说从周三上午改到 Wednesday afternoon at half past one，即周三下午。"
+                },
+                {
+                  "n": 6,
+                  "before": "People attending the workshop should bring a",
+                  "after": ".",
+                  "ans": [
+                    "laptop",
+                    "laptop computer"
+                  ],
+                  "why": "通知要求 bring a laptop，因为要在自己的报告上练习。"
+                },
+                {
+                  "n": 7,
+                  "before": "The second workshop will be held on Friday at",
+                  "after": ".",
+                  "ans": [
+                    "nine o'clock",
+                    "9 o'clock",
+                    "9 am",
+                    "9am",
+                    "9.00",
+                    "9:00"
+                  ],
+                  "why": "新增的第二场在 Friday at nine o'clock。"
+                },
+                {
+                  "n": 8,
+                  "before": "Team members should book their place on the",
+                  "after": ".",
+                  "ans": [
+                    "booking page",
+                    "booking page online"
+                  ],
+                  "why": "最后说 choose one of the two dates on the booking page，在预约页面选日期。"
+                }
+              ]
+            },
+            {
+              "title": "录音 3 · 客户回电",
+              "lines": [
+                [
+                  "M",
+                  "Hello, this is Martin Cole returning your call about the contract draft. I'm afraid I don't want the document put into an AI tool, even our internal one, because our lawyers need to know exactly where it is stored."
+                ],
+                [
+                  "M",
+                  "If your team wants to summarise it, please work from the shared drive version and send me the summary for checking before anything goes to the client."
+                ],
+                [
+                  "M",
+                  "I'm in meetings tomorrow morning, but I can talk on Friday any time after eleven. My direct line is 602 317."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 9,
+                  "before": "Martin does not want the contract put into an",
+                  "after": ".",
+                  "ans": [
+                    "AI tool",
+                    "AI system",
+                    "AI program"
+                  ],
+                  "why": "他说 I don't want the document put into an AI tool, even our internal one。"
+                },
+                {
+                  "n": 10,
+                  "before": "Before anything goes to the client, Martin wants to check the",
+                  "after": ".",
+                  "ans": [
+                    "summary",
+                    "summary of the contract"
+                  ],
+                  "why": "他说 send me the summary for checking before anything goes to the client。"
+                },
+                {
+                  "n": 11,
+                  "before": "Martin can talk on Friday at any time after",
+                  "after": ".",
+                  "ans": [
+                    "eleven",
+                    "11",
+                    "11.00",
+                    "11:00"
+                  ],
+                  "why": "他说 I can talk on Friday any time after eleven。"
+                },
+                {
+                  "n": 12,
+                  "before": "Martin's direct line ends in",
+                  "after": ".",
+                  "ans": [
+                    "317"
+                  ],
+                  "why": "留言末尾给出直线 602 317，后三位是 317；602 是前面的局号。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p2",
+          "label": "Part 2",
+          "name": "信息匹配",
+          "type": "match",
+          "instr": "听五位说话人（A–E）的发言，完成两项任务。每项任务有 8 个选项（A–H），为每位说话人各选一项；每项任务有 3 个选项用不上。题号 13–17 为 Task One，18–22 为 Task Two。",
+          "speakers": [
+            {
+              "id": "A",
+              "gender": "F",
+              "lines": [
+                "I write most of the replies to customers who ask where their order is. Since we got the assistant, I paste the question in and it gives me a draft that I only have to adjust.",
+                "It saves me maybe an hour a day. What worries me is that one day it will put in a wrong delivery date and I'll be in too much of a hurry to notice."
+              ]
+            },
+            {
+              "id": "B",
+              "gender": "M",
+              "lines": [
+                "I'm in accounts, and I use it to check long invoices for mistakes before they go out. It's quick at adding up lines and spotting a wrong date.",
+                "My worry is different: our invoices carry the names of clients, and I'm not sure who can read what we type in."
+              ]
+            },
+            {
+              "id": "C",
+              "gender": "F",
+              "lines": [
+                "I write the weekly staff newsletter. I ask it for ideas when I'm stuck, and last week it suggested a much better title than mine.",
+                "But I don't let it write the whole thing. I'm afraid I'd get lazy and stop thinking for myself."
+              ]
+            },
+            {
+              "id": "D",
+              "gender": "M",
+              "lines": [
+                "I plan deliveries, and we work with a supplier in Spain. I use the assistant to turn my notes into Spanish in seconds, and I hardly use it for anything else.",
+                "My worry is simple: what happens if the company decides it is too expensive and takes it away next month, once we all depend on it?"
+              ]
+            },
+            {
+              "id": "E",
+              "gender": "F",
+              "lines": [
+                "I look after new staff, so I need short guides for each task. I used to spend hours on them; now I describe the steps and the assistant writes the first version.",
+                "I do wonder, though, whether all our guides will end up sounding exactly the same."
+              ]
+            }
+          ],
+          "tasks": [
+            {
+              "label": "Task One",
+              "prompt": "What do they mainly use the assistant for?",
+              "options": [
+                [
+                  "A",
+                  "drafting replies to customers"
+                ],
+                [
+                  "B",
+                  "checking figures in documents"
+                ],
+                [
+                  "C",
+                  "producing first drafts of guides"
+                ],
+                [
+                  "D",
+                  "thinking of ideas and titles"
+                ],
+                [
+                  "E",
+                  "translating messages into another language"
+                ],
+                [
+                  "F",
+                  "answering questions from new staff"
+                ],
+                [
+                  "G",
+                  "booking meetings and rooms"
+                ],
+                [
+                  "H",
+                  "writing references for former employees"
+                ]
+              ],
+              "answers": {
+                "A": "A",
+                "B": "B",
+                "C": "D",
+                "D": "E",
+                "E": "C"
+              },
+              "whys": {
+                "A": "A 说她把顾客的问题粘贴进去，助手给她一份 draft，她只需改一改——主要是起草给顾客的回复。",
+                "B": "B 在财务部，use it to check long invoices for mistakes，主要是核对单据里的数字。",
+                "C": "C 说 I ask it for ideas when I'm stuck，还帮她想标题——用来出主意、想标题。",
+                "D": "D 说 turn my notes into Spanish in seconds，几乎只用于翻译。",
+                "E": "E 说现在她描述步骤、助手写 the first version——用来生成指南初稿。"
+              }
+            },
+            {
+              "label": "Task Two",
+              "prompt": "What is their main worry about the assistant?",
+              "options": [
+                [
+                  "A",
+                  "It may show private information to the wrong people."
+                ],
+                [
+                  "B",
+                  "It may be wrong and nobody notices in time."
+                ],
+                [
+                  "C",
+                  "Staff may become too lazy to think for themselves."
+                ],
+                [
+                  "D",
+                  "Everything may end up sounding the same."
+                ],
+                [
+                  "E",
+                  "It may cost more than the time it saves."
+                ],
+                [
+                  "F",
+                  "It may be used to check how hard staff are working."
+                ],
+                [
+                  "G",
+                  "It may be withdrawn once staff depend on it."
+                ],
+                [
+                  "H",
+                  "It may be trained by people who do not know the business."
+                ]
+              ],
+              "answers": {
+                "A": "B",
+                "B": "A",
+                "C": "C",
+                "D": "G",
+                "E": "D"
+              },
+              "whys": {
+                "A": "A 担心哪天助手写错交货日期，而她自己太忙没看见（in too much of a hurry to notice）——错了没人及时发现。",
+                "B": "B 说发票上有客户名字，I'm not sure who can read what we type in——担心私人信息被不该看的人看到。",
+                "C": "C 说 I'm afraid I'd get lazy and stop thinking for myself。",
+                "D": "D 担心公司嫌贵哪天把它收走（takes it away next month, once we all depend on it）。",
+                "E": "E 担心 all our guides will end up sounding exactly the same——所有指南最后都一个腔调。"
+              }
+            }
+          ]
+        },
+        {
+          "key": "p3",
+          "label": "Part 3",
+          "name": "长对话",
+          "type": "mcq",
+          "instr": "听 Karen 和 Sam 的对话，为 23–30 题选出最佳选项。",
+          "lines": [
+            [
+              "F",
+              "Sam, thanks for coming over. I want to talk about the assistant for the customer service team. The trial you arranged finishes on Friday, doesn't it?"
+            ],
+            [
+              "M",
+              "That's right. Fourteen of the twenty agents used it for a month, and the results are interesting. The average time to answer an email fell from nine minutes to six."
+            ],
+            [
+              "F",
+              "That's a big drop. So can we go ahead and buy twenty licences?"
+            ],
+            [
+              "M",
+              "Not so fast. The time went down because the assistant writes the first draft, but the agents then spend longer checking it. Some told me they didn't trust it at first."
+            ],
+            [
+              "F",
+              "Didn't trust it? Why not?"
+            ],
+            [
+              "M",
+              "In the first week it invented delivery dates that didn't exist. It's better now, but it still happens, and if an agent sends a reply without reading it carefully, we've promised a customer something we can't do."
+            ],
+            [
+              "F",
+              "So what do you suggest? More training?"
+            ],
+            [
+              "M",
+              "Training helps, but the real question is who is responsible when a reply is wrong. My team can maintain the system, but we can't check every message. That has to be the team leader's job."
+            ],
+            [
+              "F",
+              "I accept that. What about the cost? Twenty licences at thirty pounds each is six hundred pounds a month, which is more than I hoped."
+            ],
+            [
+              "M",
+              "It is, but you're comparing it with spending nothing. Last month you took on two temporary staff to cover the busy period. If the assistant handles the simple questions, you may not need them next year, and that saves far more than six hundred a month."
+            ],
+            [
+              "F",
+              "True. The other thing the team asked about is customer data. Some of them were worried about where the messages are stored."
+            ],
+            [
+              "M",
+              "That was my main concern too. The version we trialled keeps everything on our own servers, and nothing is sent to the supplier's system. I had that confirmed in writing by their legal department."
+            ],
+            [
+              "F",
+              "Good. And what happens if we decide to stop using it?"
+            ],
+            [
+              "M",
+              "There's a three-month notice period, and they will export all your old messages so that you don't lose them. But I'd suggest we start with ten licences for the two busiest teams rather than twenty, and see how it goes."
+            ],
+            [
+              "F",
+              "Ten licences, then, for a start. I'll speak to Finance on Monday. And you'll run the training for the team leaders?"
+            ],
+            [
+              "M",
+              "Yes, one session for each team, about an hour. I'd rather do that before the licences start than after."
+            ]
+          ],
+          "items": [
+            {
+              "n": 23,
+              "q": "Why has the time needed to answer an email fallen?",
+              "opts": [
+                "Agents no longer read the emails before replying.",
+                "The assistant writes a first draft that agents still check.",
+                "The team has been given fewer emails to answer."
+              ],
+              "a": 1,
+              "why": "Sam 说 The time went down because the assistant writes the first draft, but the agents then spend longer checking it——时间省在起草，校对仍要花时间。"
+            },
+            {
+              "n": 24,
+              "q": "What problem did the assistant have in the first week?",
+              "opts": [
+                "It made up delivery dates that did not exist.",
+                "It could not understand simple questions.",
+                "It sent messages to the wrong customers."
+              ],
+              "a": 0,
+              "why": "Sam 说 In the first week it invented delivery dates that didn't exist（编造了不存在的交货日期）。"
+            },
+            {
+              "n": 25,
+              "q": "Who does Sam think should check each reply?",
+              "opts": [
+                "The IT team",
+                "The supplier",
+                "The team leader"
+              ],
+              "a": 2,
+              "why": "Sam 说 My team can maintain the system, but we can't check every message. That has to be the team leader's job。"
+            },
+            {
+              "n": 26,
+              "q": "Why does Sam think the licences are worth the cost?",
+              "opts": [
+                "The supplier has offered a lower price for twenty.",
+                "The team may not need temporary staff next year.",
+                "The price already includes the training sessions."
+              ],
+              "a": 1,
+              "why": "Sam 说如果助手处理简单问题，明年可能就不需要那两名临时工，省下的远不止每月 600 镑。"
+            },
+            {
+              "n": 27,
+              "q": "What did the supplier confirm in writing?",
+              "opts": [
+                "Customer messages stay on the company's own servers.",
+                "The price will not change for three years.",
+                "The system can be used by up to twenty agents."
+              ],
+              "a": 0,
+              "why": "Sam 说试用版本 keeps everything on our own servers, nothing is sent to the supplier's system，并由对方法务书面确认。"
+            },
+            {
+              "n": 28,
+              "q": "What does Sam suggest they do first?",
+              "opts": [
+                "Buy twenty licences as originally planned.",
+                "Wait until the busy period is over.",
+                "Start with ten licences for the two busiest teams."
+              ],
+              "a": 2,
+              "why": "Sam 建议 start with ten licences for the two busiest teams rather than twenty, and see how it goes。"
+            },
+            {
+              "n": 29,
+              "q": "What will Karen do on Monday?",
+              "opts": [
+                "Meet the supplier's legal department.",
+                "Discuss the cost with Finance.",
+                "Run the first training session."
+              ],
+              "a": 1,
+              "why": "Karen 说 I'll speak to Finance on Monday——找财务谈费用。"
+            },
+            {
+              "n": 30,
+              "q": "What does Sam prefer to do before the licences start?",
+              "opts": [
+                "Run a training session for each team.",
+                "Export all the old messages.",
+                "Recruit two temporary staff."
+              ],
+              "a": 0,
+              "why": "Sam 说 one session for each team, about an hour. I'd rather do that before the licences start than after。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "商务场景模拟 · 套六",
+      "desc": "三部分共 30 题。Part 1 三段录音（图书公司广告留言、拍摄改期通知、博主合作报价）填空 12 题；Part 2 五位观众谈竖屏短视频（什么让他们看下去、什么让他们不买，两项任务 10 题）；Part 3 品牌经理 Nadia 与导演 Leo 讨论竖屏广告的剪辑、配乐与预算（8 题）。",
+      "parts": [
+        {
+          "key": "p1",
+          "label": "Part 1",
+          "name": "填空",
+          "type": "fill",
+          "instr": "听三段录音，在 1–12 题的空格处填入听到的词或数字。每空不超过两个词。",
+          "recordings": [
+            {
+              "title": "录音 1 · 客户留言",
+              "lines": [
+                [
+                  "F",
+                  "Hi, this is Lucy Marsh from Harbour Books. We've seen your short films online, and we'd like a fifteen-second vertical advert for our summer reading list."
+                ],
+                [
+                  "F",
+                  "Our budget is eight thousand pounds, and we would need the finished film by the end of June, because our campaign starts on the first of July."
+                ],
+                [
+                  "F",
+                  "Could you send a rough idea, just one page, by Monday? And please include the cost of the actors, because our finance team always asks about that first."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 1,
+                  "before": "The customer wants a vertical advert lasting",
+                  "after": "seconds.",
+                  "ans": [
+                    "fifteen",
+                    "15"
+                  ],
+                  "why": "留言开头说 a fifteen-second vertical advert，时长 15 秒。"
+                },
+                {
+                  "n": 2,
+                  "before": "The campaign starts on",
+                  "after": ".",
+                  "ans": [
+                    "1 July",
+                    "1st July",
+                    "the first of July",
+                    "July 1",
+                    "July 1st",
+                    "1st of July",
+                    "the 1st of July"
+                  ],
+                  "why": "她说 campaign starts on the first of July，即 7 月 1 日。"
+                },
+                {
+                  "n": 3,
+                  "before": "The rough idea must fit on",
+                  "after": ".",
+                  "ans": [
+                    "one page",
+                    "a single page"
+                  ],
+                  "why": "她说 send a rough idea, just one page, by Monday——一页纸即可。"
+                },
+                {
+                  "n": 4,
+                  "before": "The budget for the advert is",
+                  "after": "pounds.",
+                  "ans": [
+                    "eight thousand",
+                    "8,000",
+                    "8000",
+                    "8 000"
+                  ],
+                  "why": "留言说 Our budget is eight thousand pounds。"
+                }
+              ]
+            },
+            {
+              "title": "录音 2 · 拍摄改期通知",
+              "lines": [
+                [
+                  "M",
+                  "Hello everyone, this is Marco from the studio. I'm afraid the shoot planned for Thursday has to be moved, because the actor who plays the shopkeeper is ill."
+                ],
+                [
+                  "M",
+                  "We now hope to film on Tuesday the twelfth of May, in the same studio, starting at nine in the morning. The costume fitter will not be needed that day."
+                ],
+                [
+                  "M",
+                  "Please note that the old market square is closed for repairs until June, so the street scenes will be shot on a set in the studio instead. If you have any questions, call me on extension 408."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 5,
+                  "before": "The shoot has been delayed because an actor is",
+                  "after": ".",
+                  "ans": [
+                    "ill",
+                    "sick",
+                    "unwell"
+                  ],
+                  "why": "通知说 the actor who plays the shopkeeper is ill，演员病了。"
+                },
+                {
+                  "n": 6,
+                  "before": "The new filming date is Tuesday",
+                  "after": ".",
+                  "ans": [
+                    "12 May",
+                    "12th May",
+                    "the twelfth of May",
+                    "May 12",
+                    "May 12th",
+                    "the 12th of May"
+                  ],
+                  "why": "改到 Tuesday the twelfth of May，即 5 月 12 日周二。"
+                },
+                {
+                  "n": 7,
+                  "before": "The street scenes will be filmed in the",
+                  "after": ".",
+                  "ans": [
+                    "studio",
+                    "studio set"
+                  ],
+                  "why": "老集市广场修到六月，街景改在 studio 里的布景拍摄。"
+                },
+                {
+                  "n": 8,
+                  "before": "Marco's extension number is",
+                  "after": ".",
+                  "ans": [
+                    "408"
+                  ],
+                  "why": "留言末尾说 call me on extension 408。"
+                }
+              ]
+            },
+            {
+              "title": "录音 3 · 合作报价留言",
+              "lines": [
+                [
+                  "F",
+                  "Hi, this is Nia from Nia Makes, returning your message about working together on the new drink. Thanks for thinking of me."
+                ],
+                [
+                  "F",
+                  "My rate for one video is twelve hundred pounds, and that includes one revision. If you want me to appear in a second video the same month, it is half price."
+                ],
+                [
+                  "F",
+                  "One thing I must be clear about: I have to mark the video as an advert, and I can't mention any other soft drink for six weeks before or after. If that's fine, let's talk on Wednesday."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 9,
+                  "before": "Nia's price for one video is",
+                  "after": "pounds.",
+                  "ans": [
+                    "twelve hundred",
+                    "1200",
+                    "1,200",
+                    "twelve hundred pounds"
+                  ],
+                  "why": "她说 My rate for one video is twelve hundred pounds。"
+                },
+                {
+                  "n": 10,
+                  "before": "The price includes one",
+                  "after": ".",
+                  "ans": [
+                    "revision",
+                    "round of changes"
+                  ],
+                  "why": "报价包含 one revision，即一次修改。"
+                },
+                {
+                  "n": 11,
+                  "before": "A second video in the same month costs",
+                  "after": ".",
+                  "ans": [
+                    "half price",
+                    "half the price",
+                    "half"
+                  ],
+                  "why": "她说 the same month it is half price。"
+                },
+                {
+                  "n": 12,
+                  "before": "Nia cannot mention another soft drink for",
+                  "after": ".",
+                  "ans": [
+                    "six weeks",
+                    "6 weeks"
+                  ],
+                  "why": "她说六周内（before or after）不能提别的软饮料。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p2",
+          "label": "Part 2",
+          "name": "信息匹配",
+          "type": "match",
+          "instr": "听五位说话人（A–E）的发言，完成两项任务。每项任务有 8 个选项（A–H），为每位说话人各选一项；每项任务有 3 个选项用不上。题号 13–17 为 Task One，18–22 为 Task Two。",
+          "speakers": [
+            {
+              "id": "A",
+              "gender": "F",
+              "lines": [
+                "If the first three seconds are just a logo and some music, I've already gone. What keeps me is somebody showing a problem I recognise — a stain on a white shirt — and starting to deal with it straight away.",
+                "Mind you, I'd never buy from a video that doesn't show the price. I don't want to click through to find out what something costs."
+              ]
+            },
+            {
+              "id": "B",
+              "gender": "M",
+              "lines": [
+                "I bought a folding bicycle after seeing a clip maybe twenty seconds long. The price was on the screen the whole time, which I liked.",
+                "What I can't stand are the ones with actors who look perfect: white kitchen, no mess. Nobody believes them."
+              ]
+            },
+            {
+              "id": "C",
+              "gender": "F",
+              "lines": [
+                "I watched a short film twice about a woman cooking for her family in a tiny kitchen. Nothing was being sold at all, so I wanted to know who had made it, and I bought their knife the same night.",
+                "On the other hand, I switch off the moment a voice starts shouting at me to buy."
+              ]
+            },
+            {
+              "id": "D",
+              "gender": "M",
+              "lines": [
+                "I watch with the sound off at work. What holds me is a silent clip that simply shows the thing working, with two lines of text and nothing more.",
+                "But if it's all music and no information, I've scrolled past before the first chorus."
+              ]
+            },
+            {
+              "id": "E",
+              "gender": "F",
+              "lines": [
+                "My friend sent me a clip of a real customer using the bag on a beach — no models, nothing set up. That's why I went to the website.",
+                "I might have ordered, too, if the photos there had matched the video; in the end I didn't, so my time was wasted."
+              ]
+            }
+          ],
+          "tasks": [
+            {
+              "label": "Task One",
+              "prompt": "What made each speaker pay attention to the video?",
+              "options": [
+                [
+                  "A",
+                  "it was recommended by someone they know"
+                ],
+                [
+                  "B",
+                  "the price was shown clearly on the screen"
+                ],
+                [
+                  "C",
+                  "it showed something working with no words"
+                ],
+                [
+                  "D",
+                  "it showed a problem they recognised from their own life"
+                ],
+                [
+                  "E",
+                  "it told a story with no product in it"
+                ],
+                [
+                  "F",
+                  "it starred a famous actor"
+                ],
+                [
+                  "G",
+                  "it was very short and had music"
+                ],
+                [
+                  "H",
+                  "it promised a large discount"
+                ]
+              ],
+              "answers": {
+                "A": "D",
+                "B": "B",
+                "C": "E",
+                "D": "C",
+                "E": "A"
+              },
+              "whys": {
+                "A": "A 说 if the first three seconds are just a logo and some music, I've already gone，能留住她的是 somebody showing a problem I recognise——眼熟的生活小麻烦。",
+                "B": "B 说 the price was on the screen the whole time, which I liked——价格全程在屏幕上，才留住了他。",
+                "C": "C 说片子 Nothing was being sold at all，她被这个没有卖东西的故事吸引，反而去查了是谁拍的。",
+                "D": "D 说 a silent clip that simply shows the thing working, with two lines of text——无声演示、两行文字。",
+                "E": "E 说是 friend sent me a clip，熟人转发才让她注意到那款包。"
+              }
+            },
+            {
+              "label": "Task Two",
+              "prompt": "What puts each speaker off buying?",
+              "options": [
+                [
+                  "A",
+                  "The price is kept hidden until the end."
+                ],
+                [
+                  "B",
+                  "The people in it talk too fast or shout."
+                ],
+                [
+                  "C",
+                  "The actors look too perfect to be real."
+                ],
+                [
+                  "D",
+                  "The clip looks just like a television advert."
+                ],
+                [
+                  "E",
+                  "There is only music and no information."
+                ],
+                [
+                  "F",
+                  "The product is shown with an ordinary customer."
+                ],
+                [
+                  "G",
+                  "The website photos do not match the video."
+                ],
+                [
+                  "H",
+                  "There is nobody to answer questions about the product."
+                ]
+              ],
+              "answers": {
+                "A": "A",
+                "B": "C",
+                "C": "B",
+                "D": "E",
+                "E": "G"
+              },
+              "whys": {
+                "A": "A 说 I'd never buy from a video that doesn't show the price，要她点进去才知道价格就不买。",
+                "B": "B 说不能忍的是 actors who look perfect: white kitchen, no mess——演员太完美就不真实。",
+                "C": "C 说只要有人冲她喊「快买」就立刻关掉——说话又快又吵。",
+                "D": "D 说 if it's all music and no information, I've scrolled past——光有音乐没信息就划走。",
+                "E": "E 说要是网站上的图片和视频对得上她也可能下单，结果没对上下单作罢。"
+              }
+            }
+          ]
+        },
+        {
+          "key": "p3",
+          "label": "Part 3",
+          "name": "长对话",
+          "type": "mcq",
+          "instr": "听 Nadia 和 Leo 的对话，为 23–30 题选出最佳选项。",
+          "lines": [
+            [
+              "F",
+              "Leo, I've seen the first cut of the vertical advert. The girl on the bike looks great, and the beach is exactly what we wanted."
+            ],
+            [
+              "M",
+              "Thanks, but I'm worried about the opening. For the first five seconds we just show the sunrise and the logo. People are going to swipe past."
+            ],
+            [
+              "F",
+              "You may be right. Our research says most viewers decide in two seconds. But the brand team insisted the logo come first."
+            ],
+            [
+              "M",
+              "I know they did. I've moved it to the end, and put a shot of someone opening the bottle in the very first second. If they don't like it, we can put a smaller logo in the corner."
+            ],
+            [
+              "F",
+              "Let's try your version. Now the music. The song you chose is twenty years old. I love it, but will we be allowed to use it?"
+            ],
+            [
+              "M",
+              "We can, for online only, for six months, but it costs four thousand pounds, which is half your budget. I'd rather use the young band from the studio next door and pay them eight hundred."
+            ],
+            [
+              "F",
+              "That's a fair point, and it helps the studio. What about the length? The brief says fifteen seconds, but this cut is thirty."
+            ],
+            [
+              "M",
+              "I've got a twenty-second version too. Honestly, the fifteen-second one loses the best shot, the one where the dog runs into the sea."
+            ],
+            [
+              "F",
+              "The dog is funny, but our audience is women aged twenty-five to forty. Will a dog sell them shampoo?"
+            ],
+            [
+              "M",
+              "The dog is what makes people share it, and sharing is how these videos travel. I'd keep the dog and cut the part where the girl talks to camera."
+            ],
+            [
+              "F",
+              "All right. Can you do that and send it to me by Wednesday? Our media agency needs it before Friday, or we miss the slot."
+            ],
+            [
+              "M",
+              "Wednesday's fine. One more thing: on the last advert we didn't put the 'ad' label on the video, and the platform took it down for a day. I've added the label to the corner this time."
+            ],
+            [
+              "F",
+              "Good catch. How are we doing with the spending? I heard the actor's fee went up."
+            ],
+            [
+              "M",
+              "It did, by three hundred pounds, because we asked her to stay an extra half day. Everything else is on budget, and I've kept two thousand back in case we need to change the music at the last minute."
+            ]
+          ],
+          "items": [
+            {
+              "n": 23,
+              "q": "What is Leo worried about in the first cut?",
+              "opts": [
+                "The actress's performance",
+                "The colour of the beach scene",
+                "The slow opening of the video"
+              ],
+              "a": 2,
+              "why": "Leo 说 I'm worried about the opening：前五秒只有日出和标志，观众会划走。"
+            },
+            {
+              "n": 24,
+              "q": "What has Leo done with the logo?",
+              "opts": [
+                "Removed it from the advert completely",
+                "Moved it to the end, with a small one in the corner if needed",
+                "Made it larger at the beginning"
+              ],
+              "a": 1,
+              "why": "Leo 说 I've moved it to the end… we can put a smaller logo in the corner。"
+            },
+            {
+              "n": 25,
+              "q": "Why does Leo not want to use the old song?",
+              "opts": [
+                "It would cost half the budget.",
+                "Young viewers do not know it.",
+                "The platform does not allow old songs."
+              ],
+              "a": 0,
+              "why": "Leo 说 the song costs four thousand pounds, which is half your budget。"
+            },
+            {
+              "n": 26,
+              "q": "What does Leo say about the dog?",
+              "opts": [
+                "It only appears in the fifteen-second version.",
+                "It should be cut so the girl can speak to camera.",
+                "It is the reason people share the video."
+              ],
+              "a": 2,
+              "why": "Leo 说 The dog is what makes people share it, and sharing is how these videos travel。"
+            },
+            {
+              "n": 27,
+              "q": "By when does Leo have to send the new version?",
+              "opts": [
+                "Friday",
+                "Wednesday",
+                "Monday"
+              ],
+              "a": 1,
+              "why": "Nadia 要求 send it to me by Wednesday，因为媒体代理周五前就要用。"
+            },
+            {
+              "n": 28,
+              "q": "What happened to the last advert?",
+              "opts": [
+                "It was taken down because the 'ad' label was missing.",
+                "It stayed online for six months.",
+                "It was twenty seconds too long."
+              ],
+              "a": 0,
+              "why": "Leo 说上次没贴 'ad' 标签，平台把视频下架了一天。"
+            },
+            {
+              "n": 29,
+              "q": "Why did the actor's fee go up?",
+              "opts": [
+                "She asked for more than the band was paid.",
+                "She brought her own dog to the shoot.",
+                "She worked an extra half day."
+              ],
+              "a": 2,
+              "why": "Leo 说 because we asked her to stay an extra half day——多拍了半天。"
+            },
+            {
+              "n": 30,
+              "q": "Why has Leo kept two thousand pounds back?",
+              "opts": [
+                "To pay the media agency",
+                "To change the music at short notice",
+                "To hire the studio next door"
+              ],
+              "a": 1,
+              "why": "Leo 说 in case we need to change the music at the last minute。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "商务场景模拟 · 套七",
+      "desc": "三部分共 30 题。Part 1 三段录音（酒店预订确认、前台外语课通知、旅行社团队留言）填空 12 题；Part 2 五位酒店员工谈参加外语课的原因与最担心的地方（两项任务 10 题）；Part 3 旅行社经理 Mei 与酒店销售经理 Oliver 商谈冰雪节团队订单（8 题）。",
+      "parts": [
+        {
+          "key": "p1",
+          "label": "Part 1",
+          "name": "填空",
+          "type": "fill",
+          "instr": "听三段录音，在 1–12 题的空格处填入听到的词或数字。每空不超过两个词。",
+          "recordings": [
+            {
+              "title": "录音 1 · 酒店预订确认",
+              "lines": [
+                [
+                  "F",
+                  "Good morning, this is Olga from the Polar View Hotel, returning your call about the group booking for the January festival. I can confirm twelve twin rooms from the tenth to the fourteenth of January."
+                ],
+                [
+                  "F",
+                  "The price is ninety pounds per room per night, including breakfast, and we will also provide a free shuttle bus to the ice park at ten and at two each day."
+                ],
+                [
+                  "F",
+                  "Please send us the full list of guest names at least ten days before arrival, and note that the outdoor pool will be closed for the whole of January."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 1,
+                  "before": "The hotel can confirm twelve",
+                  "after": "for the group.",
+                  "ans": [
+                    "twin rooms",
+                    "twin rooms from the tenth"
+                  ],
+                  "why": "Olga 说 I can confirm twelve twin rooms from the tenth to the fourteenth of January。"
+                },
+                {
+                  "n": 2,
+                  "before": "The price of each room includes",
+                  "after": ".",
+                  "ans": [
+                    "breakfast"
+                  ],
+                  "why": "她说 ninety pounds per room per night, including breakfast。"
+                },
+                {
+                  "n": 3,
+                  "before": "The free shuttle bus leaves at ten o'clock and at",
+                  "after": ".",
+                  "ans": [
+                    "two",
+                    "two o'clock",
+                    "2 o'clock",
+                    "2 pm",
+                    "2pm",
+                    "2.00",
+                    "2:00",
+                    "14:00"
+                  ],
+                  "why": "免费班车 at ten and at two each day，即 10 点和 2 点。"
+                },
+                {
+                  "n": 4,
+                  "before": "The hotel needs the list of guest names at least",
+                  "after": "before arrival.",
+                  "ans": [
+                    "ten days",
+                    "10 days"
+                  ],
+                  "why": "她说 send us the full list of guest names at least ten days before arrival。"
+                }
+              ]
+            },
+            {
+              "title": "录音 2 · 前台通知",
+              "lines": [
+                [
+                  "M",
+                  "This is a notice for all front desk staff. From next week the hotel will run a one-hour language class every Thursday at half past four, in the small meeting room on the ground floor."
+                ],
+                [
+                  "M",
+                  "The class is free, but you must sign up with Ms Wang at the front desk by Tuesday, because there are only twelve places."
+                ],
+                [
+                  "M",
+                  "The class is aimed at staff who meet foreign guests, especially in reception and the restaurant. If you already speak some Japanese or Korean, please tell Ms Wang, because she may ask you to help with the simpler questions."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 5,
+                  "before": "The language class takes place every Thursday at",
+                  "after": ".",
+                  "ans": [
+                    "half past four",
+                    "4.30",
+                    "4:30",
+                    "4.30 pm",
+                    "4:30 pm",
+                    "four thirty",
+                    "4 30"
+                  ],
+                  "why": "通知说 every Thursday at half past four，即 4 点半。"
+                },
+                {
+                  "n": 6,
+                  "before": "Staff must sign up with Ms Wang by",
+                  "after": ".",
+                  "ans": [
+                    "Tuesday"
+                  ],
+                  "why": "报名截止到 Tuesday，因为只有 12 个名额。"
+                },
+                {
+                  "n": 7,
+                  "before": "There are only",
+                  "after": "places in the class.",
+                  "ans": [
+                    "twelve",
+                    "12"
+                  ],
+                  "why": "only twelve places，名额 12 个。"
+                },
+                {
+                  "n": 8,
+                  "before": "The class is mainly aimed at staff in reception and the",
+                  "after": ".",
+                  "ans": [
+                    "restaurant"
+                  ],
+                  "why": "通知说 especially in reception and the restaurant。"
+                }
+              ]
+            },
+            {
+              "title": "录音 3 · 旅行社留言",
+              "lines": [
+                [
+                  "F",
+                  "Hello, this is Mei Lin from Northern Lights Travel. We'd like to book twenty-five places on your guided city walk for a group of older visitors from Singapore."
+                ],
+                [
+                  "F",
+                  "I need to know whether the walk is suitable for people who cannot walk quickly, and how long it takes from start to finish. The group would prefer a morning, ideally before ten o'clock."
+                ],
+                [
+                  "F",
+                  "Could you also tell me the name of the guide and whether the price includes entrance to the old church? You can email me, or call my mobile before six this evening."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 9,
+                  "before": "The group of older visitors is from",
+                  "after": ".",
+                  "ans": [
+                    "Singapore"
+                  ],
+                  "why": "留言开头说 a group of older visitors from Singapore。"
+                },
+                {
+                  "n": 10,
+                  "before": "Mei Lin needs to know how long the walk takes from",
+                  "after": ".",
+                  "ans": [
+                    "start to finish",
+                    "start to end"
+                  ],
+                  "why": "她说 how long it takes from start to finish——从头到尾要多久。"
+                },
+                {
+                  "n": 11,
+                  "before": "The group would prefer a morning before",
+                  "after": ".",
+                  "ans": [
+                    "ten o'clock",
+                    "10 o'clock",
+                    "ten",
+                    "10",
+                    "10 am",
+                    "10am",
+                    "10.00",
+                    "10:00"
+                  ],
+                  "why": "她说 a morning, ideally before ten o'clock。"
+                },
+                {
+                  "n": 12,
+                  "before": "Mei Lin asks whether the price includes entrance to the",
+                  "after": ".",
+                  "ans": [
+                    "old church",
+                    "church"
+                  ],
+                  "why": "她问 whether the price includes entrance to the old church。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p2",
+          "label": "Part 2",
+          "name": "信息匹配",
+          "type": "match",
+          "instr": "听五位说话人（A–E）的发言，完成两项任务。每项任务有 8 个选项（A–H），为每位说话人各选一项；每项任务有 3 个选项用不上。题号 13–17 为 Task One，18–22 为 Task Two。",
+          "speakers": [
+            {
+              "id": "A",
+              "gender": "F",
+              "lines": [
+                "I work on reception, and last winter I had to call a colleague every time a Korean guest asked about the ski bus. I joined the class because I was tired of not being able to answer a simple question myself.",
+                "I'm not afraid of the words. What I'm afraid of is pronouncing them and nobody understanding me."
+              ]
+            },
+            {
+              "id": "B",
+              "gender": "M",
+              "lines": [
+                "To be honest, I signed up because my manager asked me to. But once I started, I found I enjoyed it. I'm fifty-two and I haven't studied anything since school.",
+                "At my age the words just don't stay in my head. I write them on cards and look at them on the bus."
+              ]
+            },
+            {
+              "id": "C",
+              "gender": "F",
+              "lines": [
+                "I'm in the restaurant. The class is at half past four, which is the end of my shift, so it costs me nothing to stay on. That's the only reason I could do it.",
+                "But the class is right at the end of my shift. I'll be fine for the first twenty minutes; I'm worried I'll be too tired to take anything in by the end."
+              ]
+            },
+            {
+              "id": "D",
+              "gender": "M",
+              "lines": [
+                "My cousin married into a Japanese family, and at family dinners I could never say more than hello. So I'm learning for myself, not really for the hotel.",
+                "What I find hard is that polite Japanese is completely different from the words you learn first. With a guest there seem to be three versions of everything."
+              ]
+            },
+            {
+              "id": "E",
+              "gender": "F",
+              "lines": [
+                "I want to move to the reservations desk next year, and they told me that anyone who can take bookings in Japanese will be considered. So it's really for my next job.",
+                "Our guests speak quickly. I can read a phrase in a textbook, but understanding what someone says at normal speed, that's going to be difficult."
+              ]
+            }
+          ],
+          "tasks": [
+            {
+              "label": "Task One",
+              "prompt": "Why did each speaker decide to join the language class?",
+              "options": [
+                [
+                  "A",
+                  "a manager suggested it"
+                ],
+                [
+                  "B",
+                  "to help guests without asking colleagues"
+                ],
+                [
+                  "C",
+                  "because it takes place at a convenient time"
+                ],
+                [
+                  "D",
+                  "for personal and family reasons"
+                ],
+                [
+                  "E",
+                  "to be considered for a different job"
+                ],
+                [
+                  "F",
+                  "because the hotel pays extra to staff who finish it"
+                ],
+                [
+                  "G",
+                  "to make friends with staff from other departments"
+                ],
+                [
+                  "H",
+                  "because the teacher is a native speaker"
+                ]
+              ],
+              "answers": {
+                "A": "B",
+                "B": "A",
+                "C": "C",
+                "D": "D",
+                "E": "E"
+              },
+              "whys": {
+                "A": "A 说以前每次韩国客人问滑雪班车都得叫同事，I was tired of not being able to answer a simple question myself——想不靠别人就能回答客人。",
+                "B": "B 说 I signed up because my manager asked me to——是经理让报的。",
+                "C": "C 说课在 4 点半、正好是下班时间，I could do it 只因时间方便。",
+                "D": "D 说表亲嫁进了日本家庭，家庭聚餐时想说几句，所以是为自己和家人学。",
+                "E": "E 说想调去预订部，能接日语预订的人会被考虑——为了换岗位。"
+              }
+            },
+            {
+              "label": "Task Two",
+              "prompt": "What do they expect to find most difficult?",
+              "options": [
+                [
+                  "A",
+                  "finding time between shifts"
+                ],
+                [
+                  "B",
+                  "remembering new words at their age"
+                ],
+                [
+                  "C",
+                  "speaking so that native speakers understand them"
+                ],
+                [
+                  "D",
+                  "writing in the new alphabet"
+                ],
+                [
+                  "E",
+                  "understanding guests who speak quickly"
+                ],
+                [
+                  "F",
+                  "staying alert after a long shift"
+                ],
+                [
+                  "G",
+                  "learning polite forms that differ from simple words"
+                ],
+                [
+                  "H",
+                  "taking part in front of colleagues"
+                ]
+              ],
+              "answers": {
+                "A": "C",
+                "B": "B",
+                "C": "F",
+                "D": "G",
+                "E": "E"
+              },
+              "whys": {
+                "A": "A 说怕的是 pronouncing them and nobody understanding me——发音别人听不懂。",
+                "B": "B 说 At my age the words just don't stay in my head——年纪大记不住词。",
+                "C": "C 担心上到最后 too tired to take anything in——下班后精力跟不上。",
+                "D": "D 说敬语和最初学的普通说法完全不同，guest 面前什么都分三种说法——敬语难。",
+                "E": "E 说客人说话快，正常语速听不懂。"
+              }
+            }
+          ]
+        },
+        {
+          "key": "p3",
+          "label": "Part 3",
+          "name": "长对话",
+          "type": "mcq",
+          "instr": "听 Mei 和 Oliver 的对话，为 23–30 题选出最佳选项。",
+          "lines": [
+            [
+              "F",
+              "Oliver, I've got a group of thirty from Singapore who want to see the ice festival in January. Your hotel was recommended to me, so I need some numbers."
+            ],
+            [
+              "M",
+              "Good to hear. As you know, January is our busiest month, and the festival opens on the fifth. For which dates are you looking?"
+            ],
+            [
+              "F",
+              "They arrive on the eighth and leave on the twelfth, four nights. How many twin rooms can you hold for me until the end of October?"
+            ],
+            [
+              "M",
+              "Until the end of October I can hold fifteen twin rooms. After that, I can only hold them for a week at a time. And I should say that a group of thirty usually needs one more room for the tour leader."
+            ],
+            [
+              "F",
+              "Of course, that makes sixteen. What's the rate for a group?"
+            ],
+            [
+              "M",
+              "The standard rate is a hundred pounds per room per night, but for fifteen rooms or more we charge ninety. Breakfast is included; dinner is twenty-five pounds per person."
+            ],
+            [
+              "F",
+              "Is the shuttle to the ice park still free for groups?"
+            ],
+            [
+              "M",
+              "It's free for groups who stay three nights or more, at ten, two and six. But in January the roads can be icy; last year two trips were cancelled and we had to pay for taxis. I'll be honest, that could happen again."
+            ],
+            [
+              "F",
+              "I'd rather know now. What about the visit to the ice sculptures? Can you arrange tickets?"
+            ],
+            [
+              "M",
+              "We can book tickets for you, but we are not the show's agent, so you would pay the same price as on the website. The advantage is that you won't have to queue at the ticket office."
+            ],
+            [
+              "F",
+              "Fine. My visitors are mostly over sixty, and some can't walk far."
+            ],
+            [
+              "M",
+              "Then I'd suggest the afternoon entrance, when the carving is finished and the lights are on. It's warmer then too — around minus ten instead of minus twenty in the morning. And there are wheelchairs at the gate if you ask the day before."
+            ],
+            [
+              "F",
+              "That's helpful. What about payment?"
+            ],
+            [
+              "M",
+              "A deposit of twenty per cent by the first of November, and the balance on arrival. You can pay the balance by bank transfer or by card; we don't accept cheques from overseas now."
+            ],
+            [
+              "F",
+              "Understood. I'll confirm the numbers next week."
+            ]
+          ],
+          "items": [
+            {
+              "n": 23,
+              "q": "What does Oliver say about holding rooms?",
+              "opts": [
+                "He can hold fifteen rooms until the end of October, and after that only one week at a time.",
+                "He can hold any number of rooms until the middle of January.",
+                "He cannot hold rooms for January at all."
+              ],
+              "a": 0,
+              "why": "Oliver 说 Until the end of October I can hold fifteen twin rooms. After that, I can only hold them for a week at a time。"
+            },
+            {
+              "n": 24,
+              "q": "Why does the group need sixteen rooms?",
+              "opts": [
+                "Because dinner is included in the price.",
+                "Because some guests want single rooms.",
+                "Because the tour leader needs an extra room."
+              ],
+              "a": 2,
+              "why": "Oliver 说 a group of thirty usually needs one more room for the tour leader，Mei 接着算 that makes sixteen。"
+            },
+            {
+              "n": 25,
+              "q": "What does Oliver say about the shuttle bus?",
+              "opts": [
+                "It is free for longer stays, but ice can cause cancellations.",
+                "It costs twenty-five pounds per person.",
+                "It runs only in the morning."
+              ],
+              "a": 0,
+              "why": "Oliver 说住三晚以上免费，但一月路面结冰，去年有两次班车取消、只能赔出租车。"
+            },
+            {
+              "n": 26,
+              "q": "What is the advantage of booking ice-show tickets through the hotel?",
+              "opts": [
+                "They are cheaper than on the website.",
+                "The group will not have to queue at the ticket office.",
+                "The hotel is the show's official agent."
+              ],
+              "a": 1,
+              "why": "Oliver 说明不是代理、票价与官网一样，The advantage is that you won't have to queue。"
+            },
+            {
+              "n": 27,
+              "q": "Why does Oliver recommend the afternoon entrance?",
+              "opts": [
+                "It is quieter than the morning.",
+                "The wheelchairs are only available then.",
+                "The carving is finished, the lights are on and it is warmer."
+              ],
+              "a": 2,
+              "why": "Oliver 说下午场 carving is finished, lights are on，而且 around minus ten instead of minus twenty in the morning。"
+            },
+            {
+              "n": 28,
+              "q": "What must Mei do to get wheelchairs?",
+              "opts": [
+                "Ask for them one day in advance.",
+                "Pay for them at the gate.",
+                "Hire them in the city centre."
+              ],
+              "a": 0,
+              "why": "Oliver 说 there are wheelchairs at the gate if you ask the day before。"
+            },
+            {
+              "n": 29,
+              "q": "How will the group pay the balance?",
+              "opts": [
+                "By cheque from overseas",
+                "On arrival, by bank transfer or card",
+                "By the first of November, in cash"
+              ],
+              "a": 1,
+              "why": "Oliver 说 the balance on arrival，可 bank transfer 或 card，不收海外支票；首付两成是 11 月 1 日之前。"
+            },
+            {
+              "n": 30,
+              "q": "What will happen next week?",
+              "opts": [
+                "The group will arrive at the hotel.",
+                "Oliver will send the tickets by email.",
+                "Mei will confirm the final numbers."
+              ],
+              "a": 2,
+              "why": "Mei 最后说 I'll confirm the numbers next week。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "商务场景模拟 · 套八",
+      "desc": "三部分共 30 题。Part 1 三段录音（顾客来电催货、新药盒测试通知、客服热线时间调整）填空 12 题；Part 2 五位年长顾客与照护者谈新设计的益处与建议（两项任务 10 题）；Part 3 产品经理 Hannah 与设计师 Owen 讨论新药盒的印刷、瓶盖与成本（8 题）。",
+      "parts": [
+        {
+          "key": "p1",
+          "label": "Part 1",
+          "name": "填空",
+          "type": "fill",
+          "instr": "听三段录音，在 1–12 题的空格处填入听到的词或数字。每空不超过两个词。",
+          "recordings": [
+            {
+              "title": "录音 1 · 客户来电",
+              "lines": [
+                [
+                  "F",
+                  "Hello, this is Mrs Hemming. I ordered six boxes of the large-print tea bags for my father on the twelfth, and they still haven't come."
+                ],
+                [
+                  "F",
+                  "The order number is 73 490. I don't mind waiting a few more days, but my father has run out, so I'd be grateful if you could send them by express post."
+                ],
+                [
+                  "F",
+                  "I'd also like to change the invoice address: please send it to my office at 14 Bridge Street, not to my home address."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 1,
+                  "before": "Mrs Hemming ordered six boxes of",
+                  "after": "for her father.",
+                  "ans": [
+                    "tea bags",
+                    "large-print tea bags"
+                  ],
+                  "why": "Mrs Hemming 说 I ordered six boxes of the large-print tea bags for my father。"
+                },
+                {
+                  "n": 2,
+                  "before": "The order number is",
+                  "after": ".",
+                  "ans": [
+                    "73 490",
+                    "73490",
+                    "73,490",
+                    "73-490"
+                  ],
+                  "why": "来电人报了 order number 73 490。"
+                },
+                {
+                  "n": 3,
+                  "before": "Mrs Hemming wants the boxes sent by",
+                  "after": ".",
+                  "ans": [
+                    "express post",
+                    "express mail",
+                    "express delivery"
+                  ],
+                  "why": "她说父亲的那盒已经喝完了，请 send them by express post。"
+                },
+                {
+                  "n": 4,
+                  "before": "The invoice should now go to her",
+                  "after": "in Bridge Street.",
+                  "ans": [
+                    "office",
+                    "office address"
+                  ],
+                  "why": "她要改发票地址，寄到 14 Bridge Street 的办公室。"
+                }
+              ]
+            },
+            {
+              "title": "录音 2 · 产品测试通知",
+              "lines": [
+                [
+                  "M",
+                  "This is a message for the design team. On Thursday morning we will test the new medicine bottle with ten volunteers from the residents' club, and we need two people to take notes."
+                ],
+                [
+                  "M",
+                  "The test takes about an hour and starts at ten o'clock in the activity room. We will ask each volunteer to open the bottle three times, once with each of the new caps."
+                ],
+                [
+                  "M",
+                  "Please wear your staff badge, and don't tell the volunteers which cap we expect them to like, because that would spoil the results. If you can help, email me, not the office."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 5,
+                  "before": "The ten volunteers are from the",
+                  "after": ".",
+                  "ans": [
+                    "residents' club",
+                    "residents club",
+                    "residents' association"
+                  ],
+                  "why": "通知说 ten volunteers from the residents' club。"
+                },
+                {
+                  "n": 6,
+                  "before": "The test starts at ten o'clock in the",
+                  "after": ".",
+                  "ans": [
+                    "activity room"
+                  ],
+                  "why": "测试 10 点在 activity room 开始。"
+                },
+                {
+                  "n": 7,
+                  "before": "Each volunteer will open the bottle",
+                  "after": ".",
+                  "ans": [
+                    "three times",
+                    "3 times"
+                  ],
+                  "why": "每位志愿者要开瓶 three times，每款新盖子一次。"
+                },
+                {
+                  "n": 8,
+                  "before": "The whole test will take about",
+                  "after": ".",
+                  "ans": [
+                    "an hour",
+                    "one hour",
+                    "60 minutes"
+                  ],
+                  "why": "通知说 The test takes about an hour。"
+                }
+              ]
+            },
+            {
+              "title": "录音 3 · 客服热线留言",
+              "lines": [
+                [
+                  "M",
+                  "Thank you for calling our helpline. From the first of next month our free phone line will open an hour later, at nine instead of eight, and it will stay open until six as before."
+                ],
+                [
+                  "M",
+                  "The line will also be open on Saturday mornings from nine until one, for customers who cannot call during the week."
+                ],
+                [
+                  "M",
+                  "If you need a replacement bottle cap, please press two, and have your order number ready. Our website address is given at the end of this message."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 9,
+                  "before": "From next month the phone line will open at",
+                  "after": ".",
+                  "ans": [
+                    "nine",
+                    "9",
+                    "9.00",
+                    "9:00",
+                    "nine o'clock",
+                    "9 o'clock"
+                  ],
+                  "why": "留言说开线时间推迟一小时，at nine instead of eight。"
+                },
+                {
+                  "n": 10,
+                  "before": "On Saturday mornings the line stays open until",
+                  "after": ".",
+                  "ans": [
+                    "one",
+                    "one o'clock",
+                    "1",
+                    "1 pm",
+                    "1pm",
+                    "1.00",
+                    "1:00",
+                    "13:00"
+                  ],
+                  "why": "周六上午 from nine until one，到 1 点。"
+                },
+                {
+                  "n": 11,
+                  "before": "For a replacement bottle cap, callers should press",
+                  "after": ".",
+                  "ans": [
+                    "two",
+                    "2"
+                  ],
+                  "why": "留言说 need a replacement bottle cap, please press two。"
+                },
+                {
+                  "n": 12,
+                  "before": "Callers should have their",
+                  "after": "ready.",
+                  "ans": [
+                    "order number",
+                    "order numbers"
+                  ],
+                  "why": "留言提醒 have your order number ready。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p2",
+          "label": "Part 2",
+          "name": "信息匹配",
+          "type": "match",
+          "instr": "听五位说话人（A–E）的发言，完成两项任务。每项任务有 8 个选项（A–H），为每位说话人各选一项；每项任务有 3 个选项用不上。题号 13–17 为 Task One，18–22 为 Task Two。",
+          "speakers": [
+            {
+              "id": "A",
+              "gender": "F",
+              "lines": [
+                "My hands are not what they were, and the thing I can't do any more is open a bottle with a twist cap. This one has a small lever, and I can open it in one press. I don't care how it looks.",
+                "The only thing I'd change is the cap itself — it's still a bit wide. The cap could be smaller so it fits in my handbag."
+              ]
+            },
+            {
+              "id": "B",
+              "gender": "M",
+              "lines": [
+                "I take four different tablets, and the worst part was remembering whether I had taken them. The new box has a printed line for each day, so I can see at a glance. That's the bit that helps.",
+                "What I'd like is for the box itself to be much smaller, so it fits in my coat pocket when I go out."
+              ]
+            },
+            {
+              "id": "C",
+              "gender": "F",
+              "lines": [
+                "I look after my mother, who has trouble seeing. What works for her is the black print on the white lid — she can read the days without her glasses. I can see it from across the table.",
+                "My suggestion is about price. At twelve pounds it is too much for what it is, and she is on a pension."
+              ]
+            },
+            {
+              "id": "D",
+              "gender": "M",
+              "lines": [
+                "I have bad wrists, so the large handle on the kettle is the reason I bought it. It pours without any pain at all.",
+                "The noise is a problem, though: it wakes my wife when I make tea at five in the morning. I'd make it quieter."
+              ]
+            },
+            {
+              "id": "E",
+              "gender": "F",
+              "lines": [
+                "I bought the phone for my father. He presses one button and it calls me, and he can hear me because it is loud. He uses it every day.",
+                "It is too easy to knock off the table, though. It has fallen twice already, and the second time the screen cracked."
+              ]
+            }
+          ],
+          "tasks": [
+            {
+              "label": "Task One",
+              "prompt": "Which feature of the product do they find most useful?",
+              "options": [
+                [
+                  "A",
+                  "a bigger handle"
+                ],
+                [
+                  "B",
+                  "a single button for calling someone"
+                ],
+                [
+                  "C",
+                  "a cap that opens with one press"
+                ],
+                [
+                  "D",
+                  "a louder ringtone"
+                ],
+                [
+                  "E",
+                  "a printed line for each day"
+                ],
+                [
+                  "F",
+                  "print that is easy to see"
+                ],
+                [
+                  "G",
+                  "a small size that fits in a pocket"
+                ],
+                [
+                  "H",
+                  "a battery that lasts a week"
+                ]
+              ],
+              "answers": {
+                "A": "C",
+                "B": "E",
+                "C": "F",
+                "D": "A",
+                "E": "B"
+              },
+              "whys": {
+                "A": "A 说手没以前灵活了，拧不开瓶盖，这个有 a small lever，一按就开——最有用的是「一按即开」。",
+                "B": "B 说四种药常忘了吃没吃，新盒子 has a printed line for each day——每天一行印好的格子最有用。",
+                "C": "C 说母亲视力不好，最管用的是 the black print on the white lid，不戴眼镜也能看清。",
+                "D": "D 说手腕不好，买它是因为 the large handle on the kettle——大把手最好用。",
+                "E": "E 说父亲按一个键就能打给她，而且声音大听得见——最有用的是「一键呼叫」。"
+              }
+            },
+            {
+              "label": "Task Two",
+              "prompt": "What change would they suggest?",
+              "options": [
+                [
+                  "A",
+                  "It should make less noise."
+                ],
+                [
+                  "B",
+                  "It should not be so easy to knock over."
+                ],
+                [
+                  "C",
+                  "It should cost less."
+                ],
+                [
+                  "D",
+                  "It should be sold in larger packs."
+                ],
+                [
+                  "E",
+                  "The cap should be smaller."
+                ],
+                [
+                  "F",
+                  "It should be available in more colours."
+                ],
+                [
+                  "G",
+                  "It should be small enough to carry in a pocket."
+                ],
+                [
+                  "H",
+                  "It should come with a longer cable."
+                ]
+              ],
+              "answers": {
+                "A": "E",
+                "B": "G",
+                "C": "C",
+                "D": "A",
+                "E": "B"
+              },
+              "whys": {
+                "A": "A 说 The cap could be smaller so it fits in my handbag——盖子还能小一点。",
+                "B": "B 希望盒子本身小一些，能放进口袋（fits in my coat pocket）。",
+                "C": "C 的意见是价格：十二镑太贵，母亲靠养老金生活。",
+                "D": "D 嫌烧水壶太吵，I'd make it quieter。",
+                "E": "E 说手机太容易掉下桌子，已经摔了两次——别那么容易倒。"
+              }
+            }
+          ]
+        },
+        {
+          "key": "p3",
+          "label": "Part 3",
+          "name": "长对话",
+          "type": "mcq",
+          "instr": "听 Hannah 和 Owen 的对话，为 23–30 题选出最佳选项。",
+          "lines": [
+            [
+              "F",
+              "Owen, the first samples of the new medicine box have come back from the factory, and I'd like your opinion before we show them to the buyers."
+            ],
+            [
+              "M",
+              "I've had them on my desk all morning. The size is good, and the white lid with black letters works. But the factory has printed the days in the wrong order for the way people take the tablets."
+            ],
+            [
+              "F",
+              "What do you mean? It's a simple line, Monday to Sunday."
+            ],
+            [
+              "M",
+              "It is, but look at the sample: Sunday is at the top. For people who take a tablet when they get up, Sunday should come first only if today is Sunday. Otherwise you start in the middle of the line."
+            ],
+            [
+              "F",
+              "That's easily changed. What about the opening?"
+            ],
+            [
+              "M",
+              "That's the part I'm really worried about. We spent six months on the lever, and the volunteers loved it, but the factory says it will cost an extra twelve pence per box to produce."
+            ],
+            [
+              "F",
+              "Twelve pence doesn't sound much."
+            ],
+            [
+              "M",
+              "On one box it doesn't. But we plan to sell two million boxes in the first year, and the supermarkets have already said they will not pay more than the price of the old box. So the twelve pence comes straight off our profit."
+            ],
+            [
+              "F",
+              "Could we use the lever only on the larger size, and keep the old cap on the small one?"
+            ],
+            [
+              "M",
+              "I thought of that. The people who need the lever most are the ones who buy the large size because they take several types of tablet. It seems a sensible split to me."
+            ],
+            [
+              "F",
+              "Right. And the lettering? Some chemists said the days should be in two languages."
+            ],
+            [
+              "M",
+              "The law doesn't require that here. But in the trial, the volunteers over seventy-five sometimes forgot the second line: the box was upside down and they didn't turn it round. So any extra text would have to go on the lid, not the side."
+            ],
+            [
+              "F",
+              "Then let's keep one language for now, and add a small arrow saying 'this side up'."
+            ],
+            [
+              "M",
+              "Good idea. And I'd like to show the samples to the residents' club again before the launch — the first test showed us things we would never have guessed."
+            ],
+            [
+              "F",
+              "Agreed. I'll book the room for next Thursday."
+            ]
+          ],
+          "items": [
+            {
+              "n": 23,
+              "q": "What does Owen say about the size and the lid of the sample?",
+              "opts": [
+                "The size is too large for the big box.",
+                "The lid should be in a different colour.",
+                "Both the size and the lid are good."
+              ],
+              "a": 2,
+              "why": "Owen 说 The size is good, and the white lid with black letters works。"
+            },
+            {
+              "n": 24,
+              "q": "What is wrong with the printing on the sample?",
+              "opts": [
+                "Sunday is printed at the top of the line.",
+                "The days are printed in two languages.",
+                "The letters are too small to read."
+              ],
+              "a": 0,
+              "why": "Owen 指出 look at the sample: Sunday is at the top，对早晨吃药的人来说，顺序不合用。"
+            },
+            {
+              "n": 25,
+              "q": "What does the factory say about the lever?",
+              "opts": [
+                "It will take six months to manufacture.",
+                "It will add twelve pence to the cost of each box.",
+                "It cannot be made in the large size."
+              ],
+              "a": 1,
+              "why": "Owen 说厂里说 the lever will cost an extra twelve pence per box to produce。"
+            },
+            {
+              "n": 26,
+              "q": "Why is the lever a problem for profit?",
+              "opts": [
+                "The volunteers did not like it in the end.",
+                "It needs a more expensive kind of plastic.",
+                "The supermarkets will not accept a higher selling price."
+              ],
+              "a": 2,
+              "why": "Owen 说超市已表态不会比旧盒子出更高的价，所以那十二便士 straight off our profit。"
+            },
+            {
+              "n": 27,
+              "q": "What does Owen think of using the lever only on the large size?",
+              "opts": [
+                "It makes sense because those buyers need it most.",
+                "It would confuse older customers.",
+                "It would cost more than using it on both sizes."
+              ],
+              "a": 0,
+              "why": "Owen 说最需要杠杆盖的正是买大号的顾客（they take several types of tablet），It seems a sensible split to me。"
+            },
+            {
+              "n": 28,
+              "q": "What happened to some volunteers in the trial?",
+              "opts": [
+                "They could not read the second line.",
+                "Some did not turn the box the right way up.",
+                "They objected to having two languages."
+              ],
+              "a": 1,
+              "why": "Owen 说七十五岁以上的志愿者有时忘了第二行：the box was upside down and they didn't turn it round。"
+            },
+            {
+              "n": 29,
+              "q": "What have they decided about the lettering?",
+              "opts": [
+                "Print the days in two languages.",
+                "Put the days on the side of the box.",
+                "Keep one language and add a 'this side up' arrow."
+              ],
+              "a": 2,
+              "why": "Hannah 提议 keep one language for now, and add a small arrow saying 'this side up'。"
+            },
+            {
+              "n": 30,
+              "q": "Why does Owen want to show the samples to the residents' club again?",
+              "opts": [
+                "The first test revealed things they could not have predicted.",
+                "He wants them to see the new arrow on the lid.",
+                "He needs their permission before the factory starts."
+              ],
+              "a": 0,
+              "why": "Owen 说 the first test showed us things we would never have guessed——再测一次能发现意想不到的问题。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "title": "商务场景模拟 · 套九",
+      "desc": "三部分共 30 题。Part 1 三段录音（车队经理留言、维修厂回电、能源审计通知）填空 12 题；Part 2 五位员工谈公司的节能做法与效果（两项任务 10 题）；Part 3 运营经理 Nina 与车队主管 Carl 复盘电动货车三个月试用（8 题）。",
+      "parts": [
+        {
+          "key": "p1",
+          "label": "Part 1",
+          "name": "填空",
+          "type": "fill",
+          "instr": "听三段录音，在 1–12 题的空格处填入听到的词或数字。每空不超过两个词。",
+          "recordings": [
+            {
+              "title": "录音 1 · 车队经理留言",
+              "lines": [
+                [
+                  "M",
+                  "Morning, everyone, this is Ray from the transport office. The two new electric vans arrive on Monday, and you can collect a charging card from reception before your first shift."
+                ],
+                [
+                  "M",
+                  "The vans will be kept in bays 14 and 15, next to the loading dock, and the chargers will be switched on from Tuesday. Please don't park diesel vans in those bays, even for a few minutes."
+                ],
+                [
+                  "M",
+                  "Training on the new vans takes forty minutes and will be given on Wednesday at seven in the morning, before the early deliveries. If you haven't booked, speak to me by Friday."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 1,
+                  "before": "The two new electric vans arrive on",
+                  "after": ".",
+                  "ans": [
+                    "Monday"
+                  ],
+                  "why": "留言开头说 The two new electric vans arrive on Monday。"
+                },
+                {
+                  "n": 2,
+                  "before": "Drivers can collect a charging card from",
+                  "after": ".",
+                  "ans": [
+                    "reception"
+                  ],
+                  "why": "留言说 collect a charging card from reception before your first shift。"
+                },
+                {
+                  "n": 3,
+                  "before": "The new vans will be kept in bays 14 and",
+                  "after": ".",
+                  "ans": [
+                    "15",
+                    "fifteen"
+                  ],
+                  "why": "新货车停在 bays 14 and 15，靠近装卸台。"
+                },
+                {
+                  "n": 4,
+                  "before": "The training on the new vans takes",
+                  "after": ".",
+                  "ans": [
+                    "forty minutes",
+                    "40 minutes",
+                    "forty minutes to forty five"
+                  ],
+                  "why": "留言说 Training on the new vans takes forty minutes。"
+                }
+              ]
+            },
+            {
+              "title": "录音 2 · 维修厂回电",
+              "lines": [
+                [
+                  "F",
+                  "Hello, this is Dawn from Eastside Motors returning your call about van 7. The brakes are fine, but the lock on the rear door is broken, and we can fit a new one on Thursday."
+                ],
+                [
+                  "F",
+                  "The total cost will be three hundred and forty pounds, including the parts and the labour. We can have the van ready by four o'clock if we receive it before nine."
+                ],
+                [
+                  "F",
+                  "One more thing: the van's annual inspection is due in August, so it may be easier to book that now while you are on the phone."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 5,
+                  "before": "Van 7 needs a new lock on the",
+                  "after": "door.",
+                  "ans": [
+                    "rear",
+                    "back",
+                    "rear back"
+                  ],
+                  "why": "Dawn 说 the lock on the rear door is broken, 后门锁坏了。"
+                },
+                {
+                  "n": 6,
+                  "before": "The total cost will be",
+                  "after": "pounds.",
+                  "ans": [
+                    "three hundred and forty",
+                    "340",
+                    "£340",
+                    "3 4 0"
+                  ],
+                  "why": "Dawn 说 three hundred and forty pounds, including parts and labour。"
+                },
+                {
+                  "n": 7,
+                  "before": "The van can be ready by",
+                  "after": "if it arrives before nine.",
+                  "ans": [
+                    "four o'clock",
+                    "4 o'clock",
+                    "four",
+                    "4",
+                    "4 pm",
+                    "4pm",
+                    "16:00",
+                    "4.00"
+                  ],
+                  "why": "她说 We can have the van ready by four o'clock。"
+                },
+                {
+                  "n": 8,
+                  "before": "The van's annual inspection is due in",
+                  "after": ".",
+                  "ans": [
+                    "August"
+                  ],
+                  "why": "最后提醒 annual inspection is due in August。"
+                }
+              ]
+            },
+            {
+              "title": "录音 3 · 能源审计通知",
+              "lines": [
+                [
+                  "F",
+                  "This is a message for the site managers at all three factories. The energy auditor will visit on Thursday the twenty-first, and she will start with the warehouse."
+                ],
+                [
+                  "F",
+                  "Please have the electricity bills for the past twelve months ready, and a list of the machines that run at night. She does not need to see the wage records."
+                ],
+                [
+                  "F",
+                  "The visit will take the whole morning, and she will give a short talk to staff at two o'clock in the canteen. Everyone is welcome."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 9,
+                  "before": "The energy auditor will start with the",
+                  "after": ".",
+                  "ans": [
+                    "warehouse"
+                  ],
+                  "why": "通知说 she will start with the warehouse。"
+                },
+                {
+                  "n": 10,
+                  "before": "Managers need the electricity bills for the last",
+                  "after": ".",
+                  "ans": [
+                    "twelve months",
+                    "12 months"
+                  ],
+                  "why": "要准备 past twelve months 的电费单。"
+                },
+                {
+                  "n": 11,
+                  "before": "The auditor does not need to see the",
+                  "after": ".",
+                  "ans": [
+                    "wage records",
+                    "wages records",
+                    "wage record"
+                  ],
+                  "why": "通知明确说 She does not need to see the wage records。"
+                },
+                {
+                  "n": 12,
+                  "before": "Staff are invited to a talk at two o'clock in the",
+                  "after": ".",
+                  "ans": [
+                    "canteen"
+                  ],
+                  "why": "短讲在 canteen，两点开始，欢迎大家参加。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p2",
+          "label": "Part 2",
+          "name": "信息匹配",
+          "type": "match",
+          "instr": "听五位说话人（A–E）的发言，完成两项任务。每项任务有 8 个选项（A–H），为每位说话人各选一项；每项任务有 3 个选项用不上。题号 13–17 为 Task One，18–22 为 Task Two。",
+          "speakers": [
+            {
+              "id": "A",
+              "gender": "F",
+              "lines": [
+                "The thing that made a real difference in our office was switching the heating down two degrees and moving the desks away from the windows. The union suggested it, not the managers.",
+                "I thought we would all freeze, but nobody complained after the first week."
+              ]
+            },
+            {
+              "id": "B",
+              "gender": "M",
+              "lines": [
+                "We put timers on the loading-bay lights. Before, they stayed on all night because nobody wanted to walk back to switch them off.",
+                "The timers cost less than a hundred pounds, and last month the warehouse bill fell by a tenth."
+              ]
+            },
+            {
+              "id": "C",
+              "gender": "F",
+              "lines": [
+                "The biggest change was the compressors. The engineers found two leaks nobody knew about.",
+                "Repairing them cost almost nothing, and they saved more than the new machines we looked at two years ago."
+              ]
+            },
+            {
+              "id": "D",
+              "gender": "M",
+              "lines": [
+                "The electric pool bikes are free to borrow for the trip to the other site, and the charging point is right outside the depot.",
+                "I use them two or three times a week, and so does everyone else — there are often none left in the rack."
+              ]
+            },
+            {
+              "id": "E",
+              "gender": "F",
+              "lines": [
+                "In the kitchen we used to fill the urns to the top and pour half away. Now we boil only the water we need.",
+                "It was the cook's idea, and the managers agreed to try it — but they are waiting for three months of figures before they make it a rule."
+              ]
+            }
+          ],
+          "tasks": [
+            {
+              "label": "Task One",
+              "prompt": "Which measure do they say has worked best?",
+              "options": [
+                [
+                  "A",
+                  "putting the lights on timers"
+                ],
+                [
+                  "B",
+                  "boiling only the water that is needed"
+                ],
+                [
+                  "C",
+                  "lowering the heating and moving desks"
+                ],
+                [
+                  "D",
+                  "installing new solar panels"
+                ],
+                [
+                  "E",
+                  "borrowing electric bikes for short trips"
+                ],
+                [
+                  "F",
+                  "repairing leaks in the compressors"
+                ],
+                [
+                  "G",
+                  "printing on both sides of the paper"
+                ],
+                [
+                  "H",
+                  "turning off computers at lunchtime"
+                ]
+              ],
+              "answers": {
+                "A": "C",
+                "B": "A",
+                "C": "F",
+                "D": "E",
+                "E": "B"
+              },
+              "whys": {
+                "A": "A 说最起作用的是 switching the heating down two degrees and moving the desks away from the windows。",
+                "B": "B 说给装卸区灯装了定时器（timers on the loading-bay lights），上月仓库电费降了一成。",
+                "C": "C 说 change 最大的是空压机：工程师发现两处没人知道的漏气。",
+                "D": "D 说的是免费借用的 electric pool bikes，充电点就在仓库门口。",
+                "E": "E 说厨房现在只烧需要的水，不再把茶水桶灌满再倒掉一半。"
+              }
+            },
+            {
+              "label": "Task Two",
+              "prompt": "What do they say about the measure?",
+              "options": [
+                [
+                  "A",
+                  "It saved more than buying new machines would have."
+                ],
+                [
+                  "B",
+                  "It cost almost nothing and nobody objected."
+                ],
+                [
+                  "C",
+                  "It came from the staff rather than the managers."
+                ],
+                [
+                  "D",
+                  "It is still being watched before it becomes a rule."
+                ],
+                [
+                  "E",
+                  "It cost less than expected and cut the bill by a tenth."
+                ],
+                [
+                  "F",
+                  "It is used far more often than anyone expected."
+                ],
+                [
+                  "G",
+                  "It has not saved any money so far."
+                ],
+                [
+                  "H",
+                  "It caused complaints until it was changed."
+                ]
+              ],
+              "answers": {
+                "A": "C",
+                "B": "E",
+                "C": "A",
+                "D": "F",
+                "E": "D"
+              },
+              "whys": {
+                "A": "A 说 The union suggested it, not the managers——是工会（员工一方）提的，不是管理层。",
+                "B": "B 说定时器花了不到一百镑，上月账单降了一成。",
+                "C": "C 说修漏气几乎不花钱，却比两年前看的新机器省得多。",
+                "D": "D 说自己一周骑两三次，别人也是——often none left in the rack，用的人比预想的多。",
+                "E": "E 说经理同意先试，但要等三个月的数据才定为规矩（before they make it a rule）。"
+              }
+            }
+          ]
+        },
+        {
+          "key": "p3",
+          "label": "Part 3",
+          "name": "长对话",
+          "type": "mcq",
+          "instr": "听 Nina 和 Carl 的对话，为 23–30 题选出最佳选项。",
+          "lines": [
+            [
+              "F",
+              "Carl, the three-month electric van trial ended on Friday. Before I report to the board, give me the honest picture, not the sales version."
+            ],
+            [
+              "M",
+              "All right. The vans are quiet, the drivers like them, and fuel costs were down by about sixty per cent per vehicle. But there are two problems, and both are about time."
+            ],
+            [
+              "F",
+              "Go on."
+            ],
+            [
+              "M",
+              "The first is charging. Our two vans share one charger, and a full charge takes six hours. If one van comes back late, the other goes out late, and that is before the cold weather makes the batteries slower."
+            ],
+            [
+              "F",
+              "So what would you do?"
+            ],
+            [
+              "M",
+              "If we buy four more vans, we must install a second charger, otherwise two of the four will be off the road every afternoon. That is about eight thousand pounds."
+            ],
+            [
+              "F",
+              "And the second problem?"
+            ],
+            [
+              "M",
+              "The routes. On the school runs the vans are fine, because each van comes back to the depot at midday for two hours. But on the long deliveries to Cambridge we had to stop at a public charger, and the driver lost forty minutes waiting for a lorry driver to move out of the way."
+            ],
+            [
+              "F",
+              "So for long routes diesel is still better?"
+            ],
+            [
+              "M",
+              "For now, yes. The reports show the electric van uses almost twice as much battery on the motorway as in town. So I'd keep the diesel vans for Cambridge and use electric ones inside the city."
+            ],
+            [
+              "F",
+              "That sounds sensible. What about the drivers themselves? I heard some wouldn't touch the new vans at first."
+            ],
+            [
+              "M",
+              "Two of them were nervous about the silence — they said if they couldn't hear the van, how would they know it was working? After a week they were fighting over the keys. But one driver still refuses."
+            ],
+            [
+              "F",
+              "One refusal out of twelve? We can manage that. And the maintenance?"
+            ],
+            [
+              "M",
+              "There is very little. No oil, no exhaust pipe. The only surprise was a set of tyres at sixteen thousand miles, because the vans are heavier than the diesels."
+            ],
+            [
+              "F",
+              "Then I will recommend buying the four vans, with the charger. Can you have the full figures on my desk by Monday?"
+            ]
+          ],
+          "items": [
+            {
+              "n": 23,
+              "q": "What does Carl say about fuel costs in the trial?",
+              "opts": [
+                "They fell because the routes were made shorter.",
+                "They were about sixty per cent lower per vehicle.",
+                "They fell only in the city centre."
+              ],
+              "a": 1,
+              "why": "Carl 说 fuel costs were down by about sixty per cent per vehicle。"
+            },
+            {
+              "n": 24,
+              "q": "What is the first problem with the vans?",
+              "opts": [
+                "The drivers do not like the silence.",
+                "The batteries are too heavy for the vans.",
+                "The two vans share one charger, so charging slows the schedule."
+              ],
+              "a": 2,
+              "why": "Carl 说 Our two vans share one charger, and a full charge takes six hours；一辆晚回，另一辆就晚出。"
+            },
+            {
+              "n": 25,
+              "q": "What would happen if they bought four more vans without a second charger?",
+              "opts": [
+                "Two of the four would be off the road every afternoon.",
+                "The electricity bill would double.",
+                "The vans would have to use a public station."
+              ],
+              "a": 0,
+              "why": "Carl 说 if we buy four more vans, we must install a second charger, otherwise two of the four will be off the road every afternoon。"
+            },
+            {
+              "n": 26,
+              "q": "What happened on the long delivery to Cambridge?",
+              "opts": [
+                "The van broke down on the motorway.",
+                "The driver had to pay for the public charger himself.",
+                "The driver waited forty minutes at a public charger."
+              ],
+              "a": 2,
+              "why": "Carl 说 the driver lost forty minutes waiting for a lorry driver to move out of the way。"
+            },
+            {
+              "n": 27,
+              "q": "What does Carl recommend for the long routes?",
+              "opts": [
+                "Buying bigger batteries for the two existing vans.",
+                "Keeping diesel vans for Cambridge and using electric ones in the city.",
+                "Hiring extra diesel vans for the winter."
+              ],
+              "a": 1,
+              "why": "Carl 说 I'd keep the diesel vans for Cambridge and use electric ones inside the city，因为电动货车在高速上耗电几乎是市区的两倍。"
+            },
+            {
+              "n": 28,
+              "q": "How did the drivers feel about the new vans after a week?",
+              "opts": [
+                "Most wanted to drive them, but one still refused.",
+                "Most still refused to drive them.",
+                "All of them preferred the old diesel vans."
+              ],
+              "a": 0,
+              "why": "Carl 说 After a week they were fighting over the keys. But one driver still refuses。"
+            },
+            {
+              "n": 29,
+              "q": "What was the only unexpected maintenance cost?",
+              "opts": [
+                "Oil changes",
+                "A new exhaust pipe",
+                "Tyres wearing out sooner than expected"
+              ],
+              "a": 2,
+              "why": "Carl 说唯一的意外是 the tyres at sixteen thousand miles, because the vans are heavier than the diesels。"
+            },
+            {
+              "n": 30,
+              "q": "What will happen on Monday?",
+              "opts": [
+                "Nina will order the vans immediately.",
+                "Nina will recommend the purchase, and Carl will bring the full figures.",
+                "The drivers will vote on the plan."
+              ],
+              "a": 1,
+              "why": "Nina 说 I will recommend buying the four vans, with the charger，并要 Carl 周一前把完整数据放到她桌上。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "title": "商务场景模拟 · 套十",
+      "desc": "三部分共 30 题。Part 1 三段录音（志愿者协调员留言、球迷区场地通知、比赛日交通留言）填空 12 题；Part 2 五位员工谈赛事期间的弹性工作安排（两项任务 10 题）；Part 3 球迷区负责人 Sarah 与安保联络人 Andrew 商定半决赛当晚的人流、售酒与天气预案（8 题）。",
+      "parts": [
+        {
+          "key": "p1",
+          "label": "Part 1",
+          "name": "填空",
+          "type": "fill",
+          "instr": "听三段录音，在 1–12 题的空格处填入听到的词或数字。每空不超过两个词。",
+          "recordings": [
+            {
+              "title": "录音 1 · 志愿者协调员留言",
+              "lines": [
+                [
+                  "F",
+                  "Hi, this is Grace from the volunteer office. Thanks for signing up for the fan zone. Your first shift is on Saturday the fourteenth, from four o'clock until ten in the evening."
+                ],
+                [
+                  "F",
+                  "Please come to the volunteers' tent by the north gate twenty minutes early, so that we can give you a radio and a jacket. Don't bring your own food: a hot meal is provided halfway through each shift."
+                ],
+                [
+                  "F",
+                  "If you can't come, tell your team leader at least a day before, not on the day itself. We have fifty volunteers for each match, and every place matters."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 1,
+                  "before": "The first shift is on Saturday the",
+                  "after": ".",
+                  "ans": [
+                    "fourteenth",
+                    "14th",
+                    "14"
+                  ],
+                  "why": "留言说 Your first shift is on Saturday the fourteenth。"
+                },
+                {
+                  "n": 2,
+                  "before": "New volunteers should go to the tent by the",
+                  "after": ".",
+                  "ans": [
+                    "north gate"
+                  ],
+                  "why": "集合地点是 by the north gate 的志愿者帐篷。"
+                },
+                {
+                  "n": 3,
+                  "before": "Volunteers should arrive",
+                  "after": "early to collect a radio and a jacket.",
+                  "ans": [
+                    "twenty minutes",
+                    "20 minutes"
+                  ],
+                  "why": "留言要求集合时提前二十分钟（twenty minutes early）到帐篷领对讲机和外套。"
+                },
+                {
+                  "n": 4,
+                  "before": "There are fifty volunteers for each",
+                  "after": ".",
+                  "ans": [
+                    "match",
+                    "game"
+                  ],
+                  "why": "留言说有五十名志愿者 for each match，每个位置都重要。"
+                }
+              ]
+            },
+            {
+              "title": "录音 2 · 场地通知",
+              "lines": [
+                [
+                  "M",
+                  "This is a message for stallholders at the riverside fan zone. The site will open at midday on match days, two hours before the first kick-off, and all stalls must be ready by then."
+                ],
+                [
+                  "M",
+                  "Please note there is no parking on the riverside any more. Delivery vans can use the car park behind the museum between seven and eleven in the morning, and they must leave before midday."
+                ],
+                [
+                  "M",
+                  "A meeting for all stallholders will be held on Thursday at five o'clock in the Corn Exchange. If you cannot attend, send another person from your business."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 5,
+                  "before": "The fan zone site opens at midday, two hours before",
+                  "after": ".",
+                  "ans": [
+                    "kick-off",
+                    "kickoff",
+                    "the kick-off",
+                    "the first kick-off",
+                    "the first kickoff"
+                  ],
+                  "why": "通知说 midday on match days, two hours before the first kick-off。"
+                },
+                {
+                  "n": 6,
+                  "before": "Delivery vans can park behind the",
+                  "after": "between seven and eleven.",
+                  "ans": [
+                    "museum"
+                  ],
+                  "why": "送货面包车可以停在 the car park behind the museum，7 点到 11 点之间。"
+                },
+                {
+                  "n": 7,
+                  "before": "The meeting for stallholders is on Thursday at",
+                  "after": ".",
+                  "ans": [
+                    "five o'clock",
+                    "five",
+                    "5",
+                    "5 pm",
+                    "5pm",
+                    "5.00",
+                    "5:00",
+                    "17:00"
+                  ],
+                  "why": "摊主会议在周四 five o'clock，地点 Corn Exchange。"
+                },
+                {
+                  "n": 8,
+                  "before": "Those who cannot attend should send someone else from their",
+                  "after": ".",
+                  "ans": [
+                    "business",
+                    "company",
+                    "firm"
+                  ],
+                  "why": "来不了就 send another person from your business。"
+                }
+              ]
+            },
+            {
+              "title": "录音 3 · 交通通知留言",
+              "lines": [
+                [
+                  "F",
+                  "This is a message for ticket holders travelling to the stadium on match nights. The metro will run every four minutes until half past midnight, and the last bus from the station leaves at one."
+                ],
+                [
+                  "F",
+                  "People with a match ticket travel free on all city buses and metro trains on the day of the match. Show your ticket at the barrier; you don't need to buy a travel card."
+                ],
+                [
+                  "F",
+                  "Please note that the road between the station and the river will be closed to cars from five o'clock on match days, so drivers should use the ring road instead."
+                ]
+              ],
+              "items": [
+                {
+                  "n": 9,
+                  "before": "On match nights the metro runs every",
+                  "after": "until half past midnight.",
+                  "ans": [
+                    "four minutes",
+                    "4 minutes"
+                  ],
+                  "why": "留言说 The metro will run every four minutes until half past midnight。"
+                },
+                {
+                  "n": 10,
+                  "before": "The last bus from the station leaves at",
+                  "after": ".",
+                  "ans": [
+                    "one",
+                    "1",
+                    "one o'clock",
+                    "1 o'clock",
+                    "1 am",
+                    "1am",
+                    "1.00",
+                    "1:00"
+                  ],
+                  "why": "the last bus from the station leaves at one。"
+                },
+                {
+                  "n": 11,
+                  "before": "On the day of the match, ticket holders can travel for",
+                  "after": "on buses and metro trains.",
+                  "ans": [
+                    "free",
+                    "nothing"
+                  ],
+                  "why": "持球票者在比赛当天 city buses and metro trains 免费乘坐。"
+                },
+                {
+                  "n": 12,
+                  "before": "The station road is closed to cars from",
+                  "after": "on match days.",
+                  "ans": [
+                    "five o'clock",
+                    "five",
+                    "5",
+                    "5 pm",
+                    "5pm",
+                    "5.00",
+                    "5:00",
+                    "17:00",
+                    "half past"
+                  ],
+                  "why": "比赛日 the road between the station and the river 从 five o'clock 起禁止汽车通行。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p2",
+          "label": "Part 2",
+          "name": "信息匹配",
+          "type": "match",
+          "instr": "听五位说话人（A–E）的发言，完成两项任务。每项任务有 8 个选项（A–H），为每位说话人各选一项；每项任务有 3 个选项用不上。题号 13–17 为 Task One，18–22 为 Task Two。",
+          "speakers": [
+            {
+              "id": "A",
+              "gender": "F",
+              "lines": [
+                "Our team looks after the fan zone's social media. During the tournament my manager let me start at six and finish at two, so I can be home when my children come back from school.",
+                "I still do the same hours, just earlier. It's the same amount of work, only the clock is different."
+              ]
+            },
+            {
+              "id": "B",
+              "gender": "M",
+              "lines": [
+                "I'm in security, so I can't change my hours at all — someone has to be on the gate. But they are giving us a day off in lieu for every Sunday we work.",
+                "That suits me better than money. I'd rather have the time with my family in July."
+              ]
+            },
+            {
+              "id": "C",
+              "gender": "F",
+              "lines": [
+                "Last month I asked to work from home on match days because the trains are impossible. The answer was yes, three days out of five, as long as I come in on the other two.",
+                "If it were up to me I'd stay at home all five days, but we need to be there for the team meetings."
+              ]
+            },
+            {
+              "id": "D",
+              "gender": "M",
+              "lines": [
+                "I'm on the phones, and they've moved us all onto a rota where we can choose four long days instead of five normal ones. Three people in my team do it.",
+                "I'm not sure I want ten-hour days. My back isn't as young as it was, and by the fourth one I'd be no use to anyone."
+              ]
+            },
+            {
+              "id": "E",
+              "gender": "F",
+              "lines": [
+                "My sister works in the ticket office, and they've asked for volunteers for a job-share with someone who only wants mornings. She is going to do afternoons.",
+                "She has worked there for six years, but she has never done an afternoon shift before, so she is a bit nervous."
+              ]
+            }
+          ],
+          "tasks": [
+            {
+              "label": "Task One",
+              "prompt": "Which arrangement has each speaker been given?",
+              "options": [
+                [
+                  "A",
+                  "taking a day off instead of extra pay"
+                ],
+                [
+                  "B",
+                  "sharing a job with another employee"
+                ],
+                [
+                  "C",
+                  "working four longer days"
+                ],
+                [
+                  "D",
+                  "working from home for part of the week"
+                ],
+                [
+                  "E",
+                  "working earlier hours"
+                ],
+                [
+                  "F",
+                  "moving to another department"
+                ],
+                [
+                  "G",
+                  "giving up part of their salary"
+                ],
+                [
+                  "H",
+                  "working only at weekends"
+                ]
+              ],
+              "answers": {
+                "A": "E",
+                "B": "A",
+                "C": "D",
+                "D": "C",
+                "E": "B"
+              },
+              "whys": {
+                "A": "A 说经理让她 start at six and finish at two——上班时间提前。",
+                "B": "B 说每上一个周日就给一天调休（a day off in lieu），而且他更喜欢调休而不是拿钱。",
+                "C": "C 说获准 three days out of five 在家办公，另外两天到岗。",
+                "D": "D 说他们组改成了 rota，可以选 four long days instead of five normal ones。",
+                "E": "E 说姐姐要去 ticket office 和一个只要上午班的人 job-share，她做下午班。"
+              }
+            },
+            {
+              "label": "Task Two",
+              "prompt": "What do they say about the arrangement?",
+              "options": [
+                [
+                  "A",
+                  "They would not want such long days themselves."
+                ],
+                [
+                  "B",
+                  "It will be the first time they have worked at that time of day."
+                ],
+                [
+                  "C",
+                  "They do the same hours, just at a different time."
+                ],
+                [
+                  "D",
+                  "They prefer it to being paid extra for the weekend."
+                ],
+                [
+                  "E",
+                  "They would rather work from home all week if they could."
+                ],
+                [
+                  "F",
+                  "They would like the whole team to be offered the same."
+                ],
+                [
+                  "G",
+                  "It will finish when the tournament ends next month."
+                ],
+                [
+                  "H",
+                  "They have asked to stop doing it after the tournament."
+                ]
+              ],
+              "answers": {
+                "A": "C",
+                "B": "D",
+                "C": "E",
+                "D": "A",
+                "E": "B"
+              },
+              "whys": {
+                "A": "A 说 I still do the same hours, just earlier——工时一样，只是时段提前。",
+                "B": "B 说 That suits me better than money——比起拿钱，他更愿意要调休。",
+                "C": "C 说 If it were up to me I'd stay at home all five days——能的话她想整周在家。",
+                "D": "D 说 I'm not sure I want ten-hour days——他自己不想要这么长的工作日。",
+                "E": "E 说姐姐在票务处干了六年，但 never done an afternoon shift before——头一回上下午班。"
+              }
+            }
+          ]
+        },
+        {
+          "key": "p3",
+          "label": "Part 3",
+          "name": "长对话",
+          "type": "mcq",
+          "instr": "听 Sarah 和 Andrew 的对话，为 23–30 题选出最佳选项。",
+          "lines": [
+            [
+              "F",
+              "Andrew, the semi-final on Wednesday is the big one. The police estimate eighteen thousand people will come to the square, and our licence allows twelve."
+            ],
+            [
+              "M",
+              "Then we need a plan for the other six thousand. Last time the gates were left open and people stood on the steps of the town hall, which the fire officer was not happy about."
+            ],
+            [
+              "F",
+              "I remember. I'd like to close the square when it reaches twelve thousand and send the rest to the overflow site by the station. But who decides when to close?"
+            ],
+            [
+              "M",
+              "That has to be decided by whoever is on the gate, not by us in the office. We should put one person on each gate with a clicker and a radio, and bring the numbers together every fifteen minutes."
+            ],
+            [
+              "F",
+              "All right. What about the big screen? It's old, and last year it went black for ten minutes."
+            ],
+            [
+              "M",
+              "The supplier has promised to send their own engineer for the semi-final and the final. He will be on site from two o'clock, and he is bringing a spare screen, not just spare parts."
+            ],
+            [
+              "F",
+              "Good. Now the bars. The police want all alcohol sales to stop at half-time in the second half. That's quite early."
+            ],
+            [
+              "M",
+              "It's what they insisted on, and I think they are right: most trouble starts when people have been drinking for three hours. But the café can stay open till the end; it's only the bars."
+            ],
+            [
+              "F",
+              "What about the shopkeepers? Several said last time that nobody could get to their doors after nine."
+            ],
+            [
+              "M",
+              "We've agreed that the barriers will leave a two-metre passage along both sides of the square, so people can still reach the shops. I'll walk the route with the traders' association on Tuesday."
+            ],
+            [
+              "F",
+              "And the weather? It's supposed to rain on Wednesday."
+            ],
+            [
+              "M",
+              "The forecast says heavy rain from about eight. We'll open the covered area behind the stage for people who want shelter, and I've asked the first aid team to bring extra blankets. Wet feet cause more trouble than most people think."
+            ],
+            [
+              "F",
+              "Should we close the children's area if it's wet?"
+            ],
+            [
+              "M",
+              "No, the children's area has a roof. But if the wind gets up, the bouncy castle shouldn't be used. I'll check with the operator on the morning."
+            ],
+            [
+              "F",
+              "Right, I'll put all this in a brief and send it round on Monday. Can you check the gate figures on Tuesday as well?"
+            ]
+          ],
+          "items": [
+            {
+              "n": 23,
+              "q": "What is the police estimate for the crowd?",
+              "opts": [
+                "Eighteen thousand people will come to the square.",
+                "Twelve thousand people will come to the square.",
+                "Six thousand people will come to the square."
+              ],
+              "a": 0,
+              "why": "Sarah 说 The police estimate eighteen thousand people will come to the square, and our licence allows twelve。"
+            },
+            {
+              "n": 24,
+              "q": "What went wrong last time?",
+              "opts": [
+                "The big screen went black for ten minutes.",
+                "The barriers in the square fell down.",
+                "People stood on the town hall steps, which annoyed the fire officer."
+              ],
+              "a": 2,
+              "why": "Andrew 说上次大门没关，people stood on the steps of the town hall, which the fire officer was not happy about。"
+            },
+            {
+              "n": 25,
+              "q": "Who will decide when to close the square?",
+              "opts": [
+                "Sarah and Andrew, in the office",
+                "The person standing at the gate",
+                "The police commander"
+              ],
+              "a": 1,
+              "why": "Andrew 说 That has to be decided by whoever is on the gate, not by us in the office。"
+            },
+            {
+              "n": 26,
+              "q": "What has the screen supplier promised?",
+              "opts": [
+                "To send an engineer and bring a spare screen.",
+                "To install a completely new screen before Wednesday.",
+                "To repair the old screen free of charge for a year."
+              ],
+              "a": 0,
+              "why": "Andrew 说 the supplier will send their own engineer from two o'clock, and he is bringing a spare screen。"
+            },
+            {
+              "n": 27,
+              "q": "When do the police want alcohol sales to stop?",
+              "opts": [
+                "At the beginning of the match",
+                "Ten minutes before the end",
+                "At half-time in the second half"
+              ],
+              "a": 2,
+              "why": "Sarah 说 The police want all alcohol sales to stop at half-time in the second half。"
+            },
+            {
+              "n": 28,
+              "q": "What has been agreed with the shopkeepers?",
+              "opts": [
+                "They will close their doors at nine o'clock.",
+                "The barriers will leave a passage on both sides of the square.",
+                "They will move their stalls to the station."
+              ],
+              "a": 1,
+              "why": "Andrew 说 the barriers will leave a two-metre passage along both sides of the square, so people can still reach the shops。"
+            },
+            {
+              "n": 29,
+              "q": "Why have extra blankets been requested?",
+              "opts": [
+                "Heavy rain is expected during the evening.",
+                "The temperature will fall below zero at night.",
+                "The first aid team has run out of supplies."
+              ],
+              "a": 0,
+              "why": "Andrew 说 The forecast says heavy rain from about eight，所以请急救队带 extra blankets。"
+            },
+            {
+              "n": 30,
+              "q": "What may have to change if the wind gets stronger?",
+              "opts": [
+                "The children's area will be closed.",
+                "The covered area will be opened.",
+                "The bouncy castle will not be used."
+              ],
+              "a": 2,
+              "why": "Andrew 说 the children's area has a roof，但 if the wind gets up, the bouncy castle shouldn't be used。"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

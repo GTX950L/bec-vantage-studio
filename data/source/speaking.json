@@ -417,6 +417,30 @@
         "what changes could make staff happier in their jobs",
         "how managers should find out why people are leaving"
       ]
+    },
+    {
+      "title": "AI assistant for all staff",
+      "situation": "Your company is thinking of giving every employee an AI writing assistant. You have been asked to discuss the plan together.",
+      "decide": [
+        "what rules should be made about how the assistant is used",
+        "how the company should train staff to use it well"
+      ]
+    },
+    {
+      "title": "Electric delivery vans",
+      "situation": "Your company is considering replacing its diesel delivery vans with electric ones. You have been asked to discuss the idea.",
+      "decide": [
+        "what the company should think about before buying electric vans",
+        "how the drivers could be encouraged to use them"
+      ]
+    },
+    {
+      "title": "Volunteers for a sports event",
+      "situation": "Your company has been asked to provide volunteers for the fan zone at a big sports event this summer. You have been asked to discuss how to take part.",
+      "decide": [
+        "whether the company should take part, and why",
+        "how the volunteers' normal work could be covered while they are away"
+      ]
     }
   ],
   "part3frame": [
