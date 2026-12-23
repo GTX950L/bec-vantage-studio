@@ -9,11 +9,13 @@
   2. 写作范文：词数落在 40–50 / 120–140 区间
   3. 阅读：每套 5 个 Part 共 45 题，每个答案 / 解析齐全且选项合法
   4. 学习路线：18 课，每课有讲义、例句与小练，小练答案合法
-  5. 听力：每套 3 个部分 30 题，答案 / 解析齐全
+  5. 听力：每套 3 个部分 30 题，答案 / 解析齐全；文本篇幅、P1 答案词数与数字读法、P2 答案字母分布、P3 正确项长度偏差
+  5b. 阅读 / 听力进阶词表：每套 ≥4 条，词条不在本站词库且出现在对应正文
   6. 口语：Part 2 话题数 > 0 且每题 3 条思路点拨；Part 3 每个情景 2 个待决定问题 + 10 轮 A/B 示范对话 + 3 条互动动作；评分维度 4 项且各带练习提示
   7. assets/data.js 存在、格式正确、与数据源一致
   8. 禁词门禁：data/、页面与文档（README / NOTICE 等）中不得出现本地路径或第三方来源字样
 """
+import collections
 import json
 import os
 import re
@@ -543,6 +545,152 @@ def check_listening(listening):
         print("听力 %s：3 部分 %d 题" % (st.get("id"), total))
 
 
+def _l_words(s):
+    return len(re.findall(r"[A-Za-z0-9']+", s))
+
+
+def _l_set_text(st):
+    out = []
+    for p in st["parts"]:
+        if p["type"] == "fill":
+            for r in p["recordings"]:
+                out += [t for _, t in r["lines"]]
+        elif p["type"] == "match":
+            for s in p["speakers"]:
+                out += s["lines"]
+        else:
+            out += [t for _, t in p["lines"]]
+    return " ".join(out)
+
+
+def _r_set_text(st):
+    def flat(x):
+        if isinstance(x, str):
+            return x
+        if isinstance(x, list):
+            return " ".join(flat(v) for v in x)
+        return ""
+    out = []
+    for p in st["parts"]:
+        t = p["type"]
+        if t == "match":
+            out += [x["body"] for x in p["texts"]] + [it["text"] for it in p["items"]]
+        elif t == "gaps":
+            out.append(flat(p["paragraphs"]))
+            out += [o[1] for o in p["options"]]
+        elif t in ("mcq", "cloze"):
+            out.append(flat(p["body"]))
+            for it in p["items"]:
+                if "q" in it:
+                    out.append(it["q"])
+                if "opts" in it:
+                    out += it["opts"]
+        elif t == "correct":
+            out += [it["text"] for it in p["items"]]
+    return " ".join(out)
+
+
+def _glossary_ok(w, text):
+    low = text.lower()
+    parts = [x for x in re.split(r"[\s]+", w.lower()) if x]
+    for tok in parts:
+        stem = tok[:max(4, len(tok) - 2)]
+        if stem not in low:
+            return False
+    return True
+
+
+def check_listening_quality(listening):
+    """听力命题质量门禁：篇幅、P1 答案词数/数字读法、P2 字母均衡、P3 正确项长度偏差。"""
+    letters = "ABCDEFGH"
+    allc = collections.Counter()
+    t1 = collections.Counter()
+    t2 = collections.Counter()
+    longest_total = 0
+    for st in listening.get("sets", []):
+        parts = {p["key"]: p for p in st["parts"]}
+        p1, p2, p3 = parts["p1"], parts["p2"], parts["p3"]
+        w1 = sum(_l_words(t) for r in p1["recordings"] for _, t in r["lines"])
+        w2 = sum(_l_words(t) for s in p2["speakers"] for t in s["lines"])
+        w3 = sum(_l_words(t) for _, t in p3["lines"])
+        tot = w1 + w2 + w3
+        if not (350 <= w1 <= 480):
+            errors.append("听力 %s Part 1 共 %d 词，超出 350–480" % (st["id"], w1))
+        if not (280 <= w2 <= 390):
+            errors.append("听力 %s Part 2 共 %d 词，超出 280–390" % (st["id"], w2))
+        if not (460 <= w3 <= 620):
+            errors.append("听力 %s Part 3 共 %d 词，超出 460–620" % (st["id"], w3))
+        if not (1150 <= tot <= 1450):
+            errors.append("听力 %s 全套管 %d 词，超出 1150–1450" % (st["id"], tot))
+        # Part 1
+        cans = []
+        for r in p1["recordings"]:
+            joined = " ".join(t for _, t in r["lines"])
+            if re.search(r"\b\d{5,}\b|\b\d+-\d+\b|\b0\d+\b", joined):
+                errors.append("听力 %s 录音含数字串（会读成基数词或减号）：%s" % (st["id"], r["title"]))
+            for it in r["items"]:
+                a = it["ans"][0]
+                cans.append(a.lower())
+                if len(a.split()) > 2:
+                    errors.append("听力 %s 第 %s 题规范答案超过两个词：%s" % (st["id"], it["n"], a))
+                if re.search(r"\d{3,}|\d+-\d+|\d+ \d+|^0\d", a) and a in joined:
+                    errors.append("听力 %s 第 %s 题数字答案仍以阿拉伯数字写在录音文本里：%s" % (st["id"], it["n"], a))
+        dup = [k for k, v in collections.Counter(cans).items() if v > 1]
+        if dup:
+            errors.append("听力 %s Part 1 同套答案重复：%s" % (st["id"], dup))
+        # Part 2
+        for ti, tk in enumerate(p2["tasks"]):
+            for spk in [s["id"] for s in p2["speakers"]]:
+                a = tk["answers"].get(spk)
+                allc[a] += 1
+                (t1 if ti == 0 else t2)[a] += 1
+        # Part 3
+        nl = 0
+        for it in p3["items"]:
+            if len(it["opts"]) != 3:
+                errors.append("听力 %s 选择 %s 不是三选一" % (st["id"], it["n"]))
+            L = [len(o.split()) for o in it["opts"]]
+            if L[it["a"]] == max(L) and L.count(max(L)) == 1:
+                nl += 1
+                longest_total += 1
+        if nl > 4:
+            errors.append("听力 %s Part 3 正确项唯一最长 %d 题（应 ≤ 4）" % (st["id"], nl))
+    for ch in letters:
+        if not (8 <= allc[ch] <= 17):
+            errors.append("听力 Part 2 答案 %s 共 %d 次（应 8–17）" % (ch, allc[ch]))
+        if t1[ch] < 3 or t2[ch] < 3:
+            errors.append("听力 Part 2 答案 %s 分任务过少：Task One %d / Task Two %d" % (ch, t1[ch], t2[ch]))
+    if longest_total > 28:
+        errors.append("听力 Part 3 正确项唯一最长 %d / 80 题（应 ≤ 35%%）" % longest_total)
+    print("听力 Part 2 答案分布：%s；Part 3 正确项唯一最长 %d / 80" % (
+        "/".join("%s%d" % (c, allc[c]) for c in letters), longest_total))
+
+
+def check_glossaries(reading, listening, vocab):
+    vw = set(str(v.get("en", "")).lower().strip() for v in vocab)
+    for label, sets, textfn in (("阅读", reading.get("sets", []), _r_set_text),
+                                ("听力", listening.get("sets", []), _l_set_text)):
+        total = 0
+        for st in sets:
+            gl = st.get("glossary")
+            if not isinstance(gl, list) or len(gl) < 4:
+                errors.append("%s %s 进阶词表不足 4 条" % (label, st.get("id")))
+                continue
+            txt = textfn(st)
+            for g in gl:
+                w = str(g.get("w", "")).strip()
+                zh = str(g.get("zh", "")).strip()
+                if not w or len(zh) < 2 or not re.search(r"[\u4e00-\u9fff]", zh):
+                    errors.append("%s %s 进阶词条缺词或释义：%s" % (label, st.get("id"), g))
+                    continue
+                if w.lower() in vw:
+                    errors.append("%s %s 进阶词 %s 已在词库内（不算超纲）" % (label, st.get("id"), w))
+                if not _glossary_ok(w, txt):
+                    errors.append("%s %s 进阶词 %s 未在正文出现" % (label, st.get("id"), w))
+                total += 1
+        print("%s进阶词：%d 条（均不在词库且正文出现）" % (label, total))
+
+
 def main():
     vocab = load(os.path.join(SRC, "vocab.json"))
     cats = check_vocab(vocab)
@@ -563,6 +711,8 @@ def main():
     check_route(route)
     listening = load(os.path.join(SRC, "listening.json"))
     check_listening(listening)
+    check_listening_quality(listening)
+    check_glossaries(reading, listening, vocab)
 
     speaking = load(os.path.join(SRC, "speaking.json"))
     if not speaking.get("part2"):

@@ -49,6 +49,9 @@
     lset: 0,
     lshow: false,
     lrate: 1,
+    rguide: false,
+    rgloss: false,
+    lgloss: false,
     rbsel: 'p2:0',
     prepHi: -1,
     ioMsg: ''
@@ -2541,6 +2544,14 @@
     return '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / ' + total + '</b>' +
       ' · 正确率 ' + Math.round(score / total * 100) + '%<div class="explain" style="margin-top:6px">' + inner + '</div></div>';
   }
+  function glossHTML(list, title) {
+    if (!list || !list.length) return '';
+    return '<div class="note" style="margin-top:8px"><b>' + esc(title) + '</b>' +
+      ' <span class="small muted">超出本站词库的进阶词，不要求拼写；先结合上下文猜义，再看释义。</span>' +
+      '<div style="margin-top:6px"><table class="tbl small"><tbody>' + list.map(function (g) {
+        return '<tr><td style="width:190px"><b lang="en-GB">' + esc(g.w) + '</b></td><td>' + esc(g.zh) + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+  }
   function rHeadHTML(set, part) {
     var setChips = D.reading.sets.map(function (s, si) {
       var sp = (state.reading.sets[s.id] && state.reading.sets[s.id].parts) || {};
@@ -2556,7 +2567,9 @@
       return '<button class="chip ' + (p.key === part.key ? 'on' : '') + '" data-act="rpart" data-v="' + p.key + '">' +
         esc(p.label + ' ' + p.name) + (ps.checked ? ' · ' + sc + '/' + tot : '') + '</button>';
     }).join('');
-    return '<div class="vocab-bar">' + setChips + '</div><div class="vocab-bar" style="margin-top:6px">' + partChips + '</div>';
+    return '<div class="vocab-bar">' + setChips + '</div><div class="vocab-bar" style="margin-top:6px">' + partChips +
+      ((set.glossary && set.glossary.length) ? '<button class="chip ' + (ui.rgloss ? 'on' : '') + '" data-act="rgloss">' + (ui.rgloss ? '收起本套进阶词' : '本套进阶词（' + set.glossary.length + '）') + '</button>' : '') +
+      '</div>' + ((ui.rgloss && set.glossary) ? glossHTML(set.glossary, '本套进阶词（超纲）') : '');
   }
   views.reading = function () {
     var set = readSet();
@@ -2660,7 +2673,7 @@
           '<span class="small muted">整卷 60 分钟：五个部分一起计时，按考试节奏做</span>' +
         '</div>' +
         '<div class="small muted" style="margin-top:6px">说明：本页短文、人物、公司与数据均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
-        '<div class="small muted" style="margin-top:4px">划词查词：选中或双击短文里的英文词，可看本机词库释义、听发音、加入错词本（不联网；未收录会提示）。</div>' +
+        '<div class="small muted" style="margin-top:4px">划词查词：选中或双击短文里的英文词，可看本机词库释义、听发音、加入错词本（不联网；未收录会提示）。每套另附 5 个贴合主题的进阶词（超纲，不要求拼写），可在上方「本套进阶词」查看。</div>' +
         (part.title ? '<div class="callout">' + esc(part.title) + '</div>' : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
@@ -2893,7 +2906,7 @@
     return '' +
       '<div class="card">' +
         '<h2 class="sec">听力模拟 · 40 分钟 30 题</h2>' +
-        '<p class="lead">三部分：填空 12 题、信息匹配 10 题（两项任务，每项 5 位说话人配 8 个选项 A–H，其中 3 个用不上）、长对话选择 8 题；正式考试约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（每位说话人分配不同音色，播放时下方会显示正在播放谁），每套录音连播约 10 分钟，可按考试流程反复听练节奏。</p>' +
+        '<p class="lead">三部分：填空 12 题、信息匹配 10 题（两项任务，每项 5 位说话人配 8 个选项 A–H，其中 3 个用不上）、长对话选择 8 题；正式考试约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（每位说话人分配不同音色，播放时下方会显示正在播放谁），每套录音连播约 8–9 分钟，可按考试流程反复听练节奏。每套含 5–6 个超出词库的主题进阶词（超纲，不要求拼写），可点「本套进阶词」查看。</p>' +
         '<div class="small muted" style="margin-top:4px">说明：录音文本、人名、公司与数字均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
         '<div class="vocab-bar">' + setChips + '</div>' +
         '<div class="small muted" style="margin-top:6px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 信息匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
@@ -2906,7 +2919,7 @@
           '<button class="btn sm" data-act="etimer" data-v="ls-start">' + etLabel('ls') + '</button>' +
           '<button class="btn ghost sm" data-act="etimer" data-v="ls-reset">重置</button>' +
           '<button class="btn sm" data-act="l-play" data-k="' + ui.lset + '|full|all" data-lab="▶ 整套连播（三部分）">▶ 整套连播（三部分）</button>' +
-          '<span class="small muted">每套约 10 分钟音频（整套连播一次听完）；正式考试整套 40 分钟，可反复播放</span>' +
+          '<span class="small muted">每套约 8–9 分钟音频（整套连播一次听完）；正式考试约 30 分钟录音（多段播放两遍）+ 10 分钟转涂，可反复播放</span>' +
         '</div>' +
         '<div class="vocab-bar">' + partChips + '</div>' +
         '<div class="vocab-bar" style="margin-top:6px">' +
@@ -2915,11 +2928,13 @@
             return '<button class="chip ' + (rate === r[0] ? 'on' : '') + '" data-act="l-rate" data-v="' + r[0] + '">' + r[1] + '</button>';
           }).join('') +
           '<span style="flex:1"></span>' +
+          ((set.glossary && set.glossary.length) ? '<button class="chip ' + (ui.lgloss ? 'on' : '') + '" data-act="lgloss">' + (ui.lgloss ? '收起进阶词' : '本套进阶词（' + set.glossary.length + '）') + '</button>' : '') +
           '<button class="chip ' + (ui.lshow ? 'on' : '') + '" data-act="l-show">' + (ui.lshow ? '隐藏原文' : '原文对照') + '</button>' +
           '<label class="chk"><input type="checkbox" data-act="l-done" data-v="' + esc(set.id) + '" ' + (lst.done ? 'checked' : '') + '> 本套已练完</label>' +
         '</div>' +
         '<p class="small muted" style="margin:8px 0 0">' + esc(part.instr) + '</p>' +
         '<div id="lNow" class="l-now" aria-live="polite"></div>' +
+        ((ui.lgloss && set.glossary) ? glossHTML(set.glossary, '本套进阶词（超纲）') : '') +
         (ui.lshow ? '<div class="small muted" style="margin-top:6px">原文对照：点句子从该句读；双击或选中英文词可查释义（本机词库，不联网）。</div>' + listenScriptHTML(part) : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
@@ -3223,6 +3238,7 @@
       if (act === 'rset') { ui.rset = parseInt(v, 10) || 0; ui.rpart = 'p1'; render(); return; }
       if (act === 'rpart') { ui.rpart = v; render(); return; }
       if (act === 'rguide') { ui.rguide = !ui.rguide; render(); return; }
+      if (act === 'rgloss') { ui.rgloss = !ui.rgloss; render(); return; }
       if (act === 'rpick') {
         var pk = el.getAttribute('data-k'), n = el.getAttribute('data-n');
         var rs = readState(pk);
@@ -3286,6 +3302,7 @@
       if (act === 'l-part') { ui.lpart = v; stopListen(); render(); return; }
       if (act === 'l-rate') { ui.lrate = parseFloat(v); stopListen(); render(); return; }
       if (act === 'l-show') { ui.lshow = !ui.lshow; render(); return; }
+      if (act === 'lgloss') { ui.lgloss = !ui.lgloss; render(); return; }
       if (act === 'l-play') {
         var set = listenSet(), part = null, p;
         var kk = el.getAttribute('data-k') || '', kseg = kk.split('|'), suffix = kseg[2] || 'all';

@@ -63,15 +63,23 @@
               "lines": [
                 [
                   "F",
-                  "Hello, this is Rachel Payne from Morgan and Hall. I'm calling about the order we placed last week."
+                  "Hello, this is Rachel Payne from Morgan and Hall. I'm calling about the order we placed last week. The reference number is four eight two one nine."
                 ],
                 [
                   "F",
-                  "The reference number is 48219. We asked for twenty desks in oak, but the delivery note says twelve desks arrived in white."
+                  "We asked for twenty desks in oak, but the delivery note says twelve desks arrived in white. There is also a discrepancy between the invoice and the delivery note, so I'd like both checked before you send anything else."
                 ],
                 [
                   "F",
-                  "Could you call me back on extension 202 before five o'clock? Our office closes at half past three on Fridays, so it is best to try my mobile."
+                  "To be honest, the whole consignment looks as if it was packed in a hurry: two boxes were open and the instruction leaflets were missing."
+                ],
+                [
+                  "F",
+                  "Could you call me back on extension two oh two before five o'clock? Our office closes at half past three on Fridays, so it is best to try my mobile if you can't get through."
+                ],
+                [
+                  "F",
+                  "I'd also like to know whether you can collect the wrong desks at the same time as the replacement delivery, because they are blocking our storage room."
                 ]
               ],
               "items": [
@@ -129,7 +137,7 @@
                 ],
                 [
                   "M",
-                  "It will be held in the Bramley Room on the second floor, not the main hall as I said on Monday."
+                  "It will be held in the Bramley Room on the second floor, not the main hall as I said on Monday. Please take the stairs by reception, because the lift is still out of order."
                 ],
                 [
                   "M",
@@ -137,7 +145,11 @@
                 ],
                 [
                   "M",
-                  "The workshop is limited to fifteen people, so if you haven't signed up yet, email the training team today."
+                  "If you have dealt with a difficult return recently, bring a short note of what happened; we will use a couple of these as examples. The trainer has asked us to keep the notes anonymous, so please leave out customer names."
+                ],
+                [
+                  "M",
+                  "The workshop is limited to fifteen people, so if you haven't signed up yet, email the training team today. Anyone who has already booked but cannot attend should also let us know, because there is a waiting list."
                 ]
               ],
               "items": [
@@ -197,15 +209,15 @@
                 ],
                 [
                   "M",
-                  "Our stand is number 318, and we'll be in Hall 4 instead of Hall 2. The company car will pick us up at twenty to seven on Tuesday morning."
+                  "Our stand is number three one eight, and we'll be in Hall 4 instead of Hall 2. The company car will pick us up at twenty to seven on Tuesday morning, so please be in the reception car park by a quarter past six; there won't be time to go back if you forget anything."
                 ],
                 [
                   "M",
-                  "I've ordered two vehicles, so we'll have plenty of space. Don't forget to bring the insurance certificate for the stand; the organisers charge a fee if you can't show it on arrival."
+                  "I've ordered two vehicles, so we'll have plenty of space for the display units and the printed brochures. Don't forget to bring the insurance certificate for the stand; the organisers charge a fee if you can't show it on arrival, and they are quite strict about it."
                 ],
                 [
                   "M",
-                  "I've also moved the client dinner to Wednesday evening, because the first day finishes late."
+                  "I've also moved the client dinner to Wednesday evening, because the first day finishes late. The restaurant has asked us to confirm numbers by Monday, so let me know if you are bringing anyone."
                 ]
               ],
               "items": [
@@ -264,8 +276,8 @@
               "gender": "F",
               "lines": [
                 "I've run my own design studio for three years, and I signed up for the finance course hoping it would help me price projects properly.",
-                "The tutor was very knowledgeable, but most of the material was about large companies with teams of accountants.",
-                "I did learn one useful thing, though: how to forecast cash several months ahead."
+                "The tutor was very knowledgeable, but most of the material was about large companies with teams of accountants. The cash-flow model we built was only provisional, yet I have adapted it for our own quarterly figures.",
+                "I did learn one useful thing, though: how to forecast cash several months ahead. That alone has made tendering for bigger jobs far less risky."
               ]
             },
             {
@@ -273,8 +285,8 @@
               "gender": "M",
               "lines": [
                 "I went on the leadership course because I'd just been made a manager.",
-                "The best part was the practical exercises. We had to give feedback to each other on video.",
-                "Seeing myself on screen was painful, but I've changed the way I run meetings."
+                "The best part was the practical exercises. Our facilitator made us take turns chairing meetings, and we had to give feedback to each other on video.",
+                "Seeing myself on screen was painful, but I've changed the way I run meetings. I prepare an agenda now, and I keep to it."
               ]
             },
             {
@@ -282,8 +294,8 @@
               "gender": "F",
               "lines": [
                 "My company sent me on the presentation skills course before a big conference.",
-                "I already felt confident presenting, so I chose the advanced level.",
-                "The trouble was, the group was too big and there was hardly any time to practise. I'd have preferred smaller groups."
+                "I already felt confident presenting, so I chose the advanced level. The trainer encouraged us to record ourselves on our phones and watch the playback.",
+                "The trouble was, the group was too big and there was hardly any time to practise. I'd have preferred smaller groups, where you can actually get individual feedback."
               ]
             },
             {
@@ -291,7 +303,7 @@
               "gender": "M",
               "lines": [
                 "I booked a negotiation course because we are renegotiating our supplier contracts this year, and it ran over two days in a hotel.",
-                "The content was fine, but the hotel was in the middle of nowhere, and the food was awful.",
+                "The content was fine, but the hotel was in the middle of nowhere, and the food was awful. The conference room was also badly ventilated, which made the afternoons hard going.",
                 "Still, I managed to get a discount on a new contract with one of our suppliers the week after, so it paid for itself."
               ]
             },
@@ -300,7 +312,7 @@
               "gender": "F",
               "lines": [
                 "I took an online time-management course because I couldn't spare time away from the office.",
-                "The materials are available for six months, which suits me.",
+                "The materials are available for six months, which suits me. I also liked being able to revisit the modules at weekends, although the deadlines were tighter than I had expected.",
                 "What surprised me is how much I've cut down on unnecessary emails since I stopped checking my inbox every hour."
               ]
             }
@@ -312,43 +324,43 @@
               "options": [
                 [
                   "A",
-                  "to prepare for a more senior position"
-                ],
-                [
-                  "B",
                   "to prepare for an important presentation"
                 ],
                 [
-                  "C",
-                  "to improve how they ran their own business"
-                ],
-                [
-                  "D",
-                  "to get better terms from suppliers"
-                ],
-                [
-                  "E",
-                  "to gain a qualification their employer required"
-                ],
-                [
-                  "F",
-                  "to study without taking time away from work"
-                ],
-                [
-                  "G",
+                  "B",
                   "to meet people working in the same industry"
                 ],
                 [
-                  "H",
+                  "C",
                   "to reduce the number of hours they worked each week"
+                ],
+                [
+                  "D",
+                  "to gain a qualification their employer required"
+                ],
+                [
+                  "E",
+                  "to prepare for a more senior position"
+                ],
+                [
+                  "F",
+                  "to improve how they ran their own business"
+                ],
+                [
+                  "G",
+                  "to study without taking time away from work"
+                ],
+                [
+                  "H",
+                  "to get better terms from suppliers"
                 ]
               ],
               "answers": {
-                "A": "C",
-                "B": "A",
-                "C": "B",
-                "D": "D",
-                "E": "F"
+                "A": "F",
+                "B": "E",
+                "C": "A",
+                "D": "H",
+                "E": "G"
               },
               "whys": {
                 "A": "A 自己开设计工作室，报名财务课是想学会给项目合理定价（help me price projects properly），即改进自己的经营。",
@@ -364,31 +376,31 @@
               "options": [
                 [
                   "A",
-                  "It was designed for much larger companies than theirs."
-                ],
-                [
-                  "B",
-                  "It made them change the way they ran meetings."
-                ],
-                [
-                  "C",
                   "There was too little opportunity to practise."
                 ],
                 [
-                  "D",
+                  "B",
                   "It was more expensive than they had expected."
                 ],
                 [
-                  "E",
-                  "It paid for itself very quickly."
+                  "C",
+                  "It was taught by someone with little experience."
                 ],
                 [
-                  "F",
+                  "D",
                   "It led them to spend less time on email."
                 ],
                 [
+                  "E",
+                  "It was designed for much larger companies than theirs."
+                ],
+                [
+                  "F",
+                  "It made them change the way they ran meetings."
+                ],
+                [
                   "G",
-                  "It was taught by someone with little experience."
+                  "It paid for itself very quickly."
                 ],
                 [
                   "H",
@@ -396,11 +408,11 @@
                 ]
               ],
               "answers": {
-                "A": "A",
-                "B": "B",
-                "C": "C",
-                "D": "E",
-                "E": "F"
+                "A": "E",
+                "B": "F",
+                "C": "A",
+                "D": "G",
+                "E": "D"
               },
               "whys": {
                 "A": "A 说大部分内容讲的是有会计师团队的大公司（large companies with teams of accountants）。",
@@ -428,12 +440,16 @@
               "I know. I phoned the printer yesterday. They say the delay is because we changed the design twice. They can deliver on the 14th, which is cutting it fine, but still before the launch date."
             ],
             [
+              "M",
+              "If they miss that slot, we'll have to pay for air freight, so I'm chasing them again this afternoon."
+            ],
+            [
               "F",
-              "Fine. What about the samples for the press event? We planned to give each journalist a gift box."
+              "Fine. What about the samples for the press event? We planned to give each journalist a complimentary gift box."
             ],
             [
               "M",
-              "We've had 80 confirmations, and the venue only holds 100, so I've ordered 100 boxes. That leaves a few spare in case someone brings a colleague."
+              "We've had 80 confirmations, and the venue only holds 100, so I've ordered 100 boxes. That leaves a few spare in case someone brings a colleague. Each box will have two miniature bottles and a card describing the new formulation."
             ],
             [
               "F",
@@ -444,6 +460,10 @@
               "Actually the research shows people are willing to pay up to twenty-two pounds for a product described as natural. But at fifteen we'd barely cover costs after the packaging fiasco, so I'd suggest we keep eighteen and offer a smaller trial size at nine pounds instead."
             ],
             [
+              "M",
+              "The trial size also gives customers an easy way to try the formulation without committing to the full price."
+            ],
+            [
               "F",
               "That could work for the online shop. What about the supermarkets? They wanted a special offer for the first month."
             ],
@@ -452,32 +472,44 @@
               "They've agreed to a launch discount of ten per cent, provided we pay for the shelf advertising, which comes to three thousand pounds."
             ],
             [
+              "M",
+              "Their buyer made it clear that, without the advertising, they would put us on the bottom shelf next to the own-brand creams."
+            ],
+            [
               "F",
               "Let's check whether the advertising pays for itself. Last year the first-month offer brought in nearly three times that. But the supermarkets paid for shelf space themselves then."
             ],
             [
               "M",
-              "True. I'd rather spend the money on social media. The influencer campaign reached two hundred thousand people for half the cost."
+              "True. I'd rather spend the money on social media. The influencer campaign reached two hundred thousand people for half the cost. If it performs well, we could run a second wave around the bank holiday."
             ],
             [
               "F",
-              "OK, let's offer them the discount but say no to the shelf fee. Now, staff training: customer services need to be ready for questions about the ingredients."
+              "OK, let's offer them the discount but say no to the shelf fee. Now, staff training: customer services need to be ready for questions about the ingredients. Some customers will certainly ask whether the cream is suitable for sensitive skin."
             ],
             [
               "M",
-              "The supplier is sending a trainer next Tuesday for a two-hour session. I'd like everyone to attend, including the warehouse team."
+              "The supplier is sending a trainer next Tuesday for a two-hour session. I'd like everyone to attend, including the warehouse team. The trainer will bring samples so people can test the texture themselves."
             ],
             [
               "F",
-              "They finish at three, so book the session for four o'clock and they can come."
+              "They finish at three, so book the session for four o'clock and they can come. Make sure the trainer also covers what we can and cannot claim about the formulation; the last thing we need is a complaint about misleading claims."
             ],
             [
               "M",
-              "And one last thing: the free samples for the magazine advertisement. The magazine goes to print on the 9th, so they need them by Friday. I'll courier them myself if necessary."
+              "Agreed. And one last thing: the free samples for the magazine advertisement. The magazine goes to print on the 9th, so they need them by Friday. I'll courier them myself if necessary."
             ],
             [
               "F",
-              "Please do. Right, I'll send the meeting notes to everyone this afternoon."
+              "Please do. While we're on the packaging, has the supplier confirmed that the outer box is recyclable? The sustainability team want to mention it in the press release."
+            ],
+            [
+              "M",
+              "They have, but the leaflet inside is still plastic-wrapped, so we can't use the word 'plastic-free' yet. I've asked for a quote on a paper band instead."
+            ],
+            [
+              "F",
+              "Good thinking. Right, I'll send the meeting notes to everyone this afternoon."
             ]
           ],
           "items": [
@@ -507,8 +539,8 @@
               "n": 25,
               "q": "What does Tom suggest about the price of the hand cream?",
               "opts": [
-                "Lowering it to fifteen pounds.",
-                "Raising it to twenty-two pounds.",
+                "Lowering it to fifteen pounds, as the finance director originally wanted.",
+                "Raising it to twenty-two pounds, the most people said they would pay.",
                 "Keeping it at eighteen pounds and adding a cheaper trial size."
               ],
               "a": 2,
@@ -571,6 +603,32 @@
             }
           ]
         }
+      ],
+      "glossary": [
+        {
+          "w": "discrepancy",
+          "zh": "不一致；差异（账目、单据等对不上）"
+        },
+        {
+          "w": "provisional",
+          "zh": "临时的；暂定的"
+        },
+        {
+          "w": "facilitator",
+          "zh": "（培训、会议）引导人；协调员"
+        },
+        {
+          "w": "complimentary",
+          "zh": "免费赠送的"
+        },
+        {
+          "w": "formulation",
+          "zh": "（产品的）配方；配制"
+        },
+        {
+          "w": "sustainability",
+          "zh": "可持续性"
+        }
       ]
     },
     {
@@ -590,19 +648,19 @@
               "lines": [
                 [
                   "F",
-                  "Hello, this is Helen Marsh. I'm calling about the advertisement for the sales assistant position at your Nottingham branch."
+                  "Hello, this is Helen Marsh. I'm calling about the advertisement for the sales assistant position at your Nottingham branch. I saw it on your website last week."
                 ],
                 [
                   "F",
-                  "I've worked in a bookshop for two years, but I'm looking for a job with more responsibility."
+                  "I've worked in a bookshop for two years, but I'm looking for a job with more responsibility. I already deal with customer orders and take payments, so I'm used to working under pressure."
                 ],
                 [
                   "F",
-                  "I've got the invitation letter here. It says the interview is on Thursday at half past two, but the person I spoke to last week told me Tuesday morning. Could you confirm which one is correct?"
+                  "I've got the invitation letter here. It says the interview is on Thursday at half past two, but the person I spoke to last week told me Tuesday morning. Could you confirm which one is correct? I don't want to take the wrong day off."
                 ],
                 [
                   "F",
-                  "The letter also asks me to bring a copy of my qualifications, so I'll have those ready. Is there anything else I need?"
+                  "The letter also asks me to bring a copy of my qualifications, so I'll have those ready. Is there anything else I need? I can bring references as well if that would help."
                 ],
                 [
                   "F",
@@ -658,15 +716,15 @@
                 ],
                 [
                   "M",
-                  "As you know, we are moving to the new office on the third floor of the Riverside building next month."
+                  "As you know, we are moving to the new office on the third floor of the Riverside building next month. The building work is nearly finished, and the facilities team have already started testing the air conditioning."
                 ],
                 [
                   "M",
-                  "The move will take place on the fifteenth of June, and the office will be closed for the whole day. Please take your laptops home on the Friday before."
+                  "The move will take place on the fifteenth of June, and the office will be closed for the whole day. Please take your laptops home on the Friday before, so that you can work remotely if the movers are delayed. Anything you need on the first morning should be packed in your own bag."
                 ],
                 [
                   "M",
-                  "One more thing: the new building has a staff car park, but spaces must be booked by midday on the previous day."
+                  "One more thing: the new building has a staff car park, but spaces must be booked by midday on the previous day. There are only twenty spaces for forty staff, so I'd suggest using the tram if you can."
                 ]
               ],
               "items": [
@@ -723,15 +781,15 @@
                 ],
                 [
                   "M",
-                  "The invoice says we ordered four hundred boxes, but we only received three hundred and fifty. Could you send a revised invoice?"
+                  "The invoice says we ordered four hundred boxes, but we only received three hundred and fifty. Could you send a revised invoice? The missing fifty were not on the delivery vehicle at all, so we assume they were never dispatched."
                 ],
                 [
                   "M",
-                  "Also, the price on the invoice is sixty pence per box, but our contract says fifty-five pence, so the total needs to be corrected."
+                  "Also, the price on the invoice is sixty pence per box, but our contract says fifty-five pence, so the total needs to be corrected. This is the second discrepancy in two months, and our finance team has asked me to flag it."
                 ],
                 [
                   "M",
-                  "We need the corrected invoice by the end of the month so that we can pay it in the next payment run. Please send it to the accounts address on our website, not to my personal email."
+                  "We need the corrected invoice by the end of the month so that we can pay it in the next payment run. Please send it to the accounts address on our website, not to my personal email, because I'll be on leave next week."
                 ]
               ],
               "items": [
@@ -791,7 +849,8 @@
               "gender": "F",
               "lines": [
                 "I work in the sales team, and since last year we've been allowed to work from home two days a week.",
-                "It saves me nearly an hour each way on the train. The only trouble is that my internet at home isn't reliable, so I've had to pay for a faster connection myself."
+                "It saves me nearly an hour each way on the train. The company offered a small allowance for office equipment, but nothing towards the broadband.",
+                "The only trouble is that my internet at home isn't reliable, so I've had to pay for a faster connection myself."
               ]
             },
             {
@@ -799,7 +858,8 @@
               "gender": "M",
               "lines": [
                 "I manage the IT support team. When the new policy started, I was worried that we wouldn't work well together.",
-                "So we agreed that everyone must be online between ten and three, and we have a short video call every morning."
+                "So we agreed that everyone must be online between ten and three, and we have a short video call every morning.",
+                "We've also tried to streamline handovers with a shared log, so that nobody has to repeat a problem twice."
               ]
             },
             {
@@ -807,7 +867,8 @@
               "gender": "F",
               "lines": [
                 "I came back from maternity leave in March, and my manager let me change my hours.",
-                "I now work from eight until two, four days a week, so I can pick up my daughter from nursery."
+                "I now work from eight until two, four days a week, so I can pick up my daughter from nursery.",
+                "My job-share partner covers Thursday and Friday, which took some organising, but it works well for both of us."
               ]
             },
             {
@@ -815,7 +876,8 @@
               "gender": "M",
               "lines": [
                 "I'm an engineer at the production plant, so I can't work from home. Someone has to be on the shop floor.",
-                "Instead, the company let me start at seven and finish at three, which means I miss the worst of the traffic."
+                "Instead, the company let me start at seven and finish at three, which means I miss the worst of the traffic.",
+                "The early start took a few weeks to get used to, but I now get more done before the first meeting of the day."
               ]
             },
             {
@@ -823,7 +885,8 @@
               "gender": "F",
               "lines": [
                 "Actually our company has just done the opposite. The directors decided that everyone should be in the office at least three days a week.",
-                "They say new staff learn much faster when they sit next to experienced colleagues."
+                "They say new staff learn much faster when they sit next to experienced colleagues and hear how problems are solved on the spot.",
+                "They also argue that informal conversations cannot be replicated on screen, and some people who joined during lockdown had never met their mentor face to face."
               ]
             }
           ],
@@ -834,43 +897,43 @@
               "options": [
                 [
                   "A",
-                  "working from home for part of the week"
-                ],
-                [
-                  "B",
-                  "an earlier start and finish time"
-                ],
-                [
-                  "C",
-                  "shorter working hours"
-                ],
-                [
-                  "D",
-                  "more days in the office than at home"
-                ],
-                [
-                  "E",
                   "fixed hours when the whole team must be online"
                 ],
                 [
-                  "F",
+                  "B",
                   "a four-day week with no reduction in pay"
                 ],
                 [
+                  "C",
+                  "an earlier start and finish time"
+                ],
+                [
+                  "D",
+                  "shorter working hours"
+                ],
+                [
+                  "E",
+                  "working from home for part of the week"
+                ],
+                [
+                  "F",
+                  "more days in the office than at home"
+                ],
+                [
                   "G",
-                  "a choice of office or home on any day"
+                  "paid travel to the office"
                 ],
                 [
                   "H",
-                  "paid travel to the office"
+                  "a choice of office or home on any day"
                 ]
               ],
               "answers": {
-                "A": "A",
-                "B": "E",
-                "C": "C",
-                "D": "B",
-                "E": "D"
+                "A": "E",
+                "B": "A",
+                "C": "D",
+                "D": "C",
+                "E": "F"
               },
               "whys": {
                 "A": "A 说去年起允许每周在家办公两天（work from home two days a week）。",
@@ -886,7 +949,7 @@
               "options": [
                 [
                   "A",
-                  "It has cost them money personally."
+                  "It has made them work longer hours."
                 ],
                 [
                   "B",
@@ -894,35 +957,35 @@
                 ],
                 [
                   "C",
-                  "It allows them to collect their child."
-                ],
-                [
-                  "D",
                   "It is thought to help new staff learn faster."
                 ],
                 [
-                  "E",
-                  "It avoids the worst part of the journey to work."
-                ],
-                [
-                  "F",
-                  "It has made them work longer hours."
-                ],
-                [
-                  "G",
+                  "D",
                   "It required the team to agree how to stay in touch."
                 ],
                 [
-                  "H",
+                  "E",
                   "It gives them more time to spend with clients."
+                ],
+                [
+                  "F",
+                  "It allows them to collect their child."
+                ],
+                [
+                  "G",
+                  "It has cost them money personally."
+                ],
+                [
+                  "H",
+                  "It avoids the worst part of the journey to work."
                 ]
               ],
               "answers": {
-                "A": "A",
-                "B": "G",
-                "C": "C",
-                "D": "E",
-                "E": "D"
+                "A": "G",
+                "B": "D",
+                "C": "F",
+                "D": "H",
+                "E": "C"
               },
               "whys": {
                 "A": "A 说家里网络不稳，只好自己花钱装了更快的宽带（pay for a faster connection myself）。",
@@ -947,7 +1010,7 @@
             ],
             [
               "M",
-              "Yes. Colin is retiring in September, so we need someone in place by August at the latest to give him time to hand over."
+              "Yes. Colin is retiring in September, so we need someone in place by August at the latest to give him time to hand over. He has agreed to stay on part-time for a month if we need him to."
             ],
             [
               "F",
@@ -958,12 +1021,24 @@
               "Not much at all, just a handful. The trade magazine gave us about twenty. But in the end the two strongest people came through a recruitment agency, even though their fee is high."
             ],
             [
+              "M",
+              "The agency has promised to re-advertise for free if neither of their candidates is appointed."
+            ],
+            [
+              "F",
+              "Let's review the advertisement next time; we need to learn from this. Do we know why the website version failed?"
+            ],
+            [
+              "M",
+              "The post was only live for two weeks and the salary range wasn't shown, so people probably assumed it was too junior. The agency understood the brief much better."
+            ],
+            [
               "F",
               "And how many did you interview? I heard over sixty people applied."
             ],
             [
               "M",
-              "Over sixty applied, but most didn't have the right experience. We shortlisted five, and I interviewed three of them on Monday."
+              "Over sixty applied, but most didn't have the right experience. We shortlisted five, and I interviewed three of them on Monday. Two of the shortlisted candidates withdrew before the interviews, which was disappointing."
             ],
             [
               "F",
@@ -971,7 +1046,7 @@
             ],
             [
               "M",
-              "The first was a woman who'd doubled sales in her area in two years. Great numbers. But she's never managed a team, and this job needs someone who can lead eight people."
+              "The first was a woman who'd doubled sales in her area in two years. Great numbers. But she's never managed a team, and this job needs someone who can lead eight people. She was also rather vague about how she would handle an underperforming salesperson."
             ],
             [
               "F",
@@ -979,7 +1054,7 @@
             ],
             [
               "M",
-              "The second candidate was stronger on management, with four years as a team leader. But he lives in Bristol and would have to move. He asked whether we'd pay his relocation costs, which I thought was a bit early to bring up."
+              "The second candidate was stronger on management, with four years as a team leader. But he lives in Bristol and would have to move. He asked whether we'd pay his relocation costs, which I thought was a bit early to bring up. His presentation skills were excellent, though."
             ],
             [
               "F",
@@ -987,7 +1062,7 @@
             ],
             [
               "M",
-              "She was the best by far. She knows our competitors and already sells to the same customers. The problem is she has a three-month notice period, so she couldn't join until October."
+              "She was the best by far. She knows our competitors and already sells to the same customers. The problem is she has a three-month notice period, so she couldn't join until October. Her current employer is unlikely to release her early, because she leads their biggest account."
             ],
             [
               "F",
@@ -995,7 +1070,7 @@
             ],
             [
               "M",
-              "I wouldn't go over forty-four. But I'd offer a car allowance and a bonus of up to six thousand if targets are met."
+              "I wouldn't go over forty-four. But I'd offer a car allowance and a bonus of up to six thousand if targets are met. The remuneration on offer is already more generous than most of our competitors', which may help with the third candidate."
             ],
             [
               "F",
@@ -1003,11 +1078,15 @@
             ],
             [
               "M",
-              "The board wants to meet the shortlisted people. I'd suggest each of them gives a ten-minute presentation to the sales team first, then the board can see how they handle questions."
+              "The board wants to meet the shortlisted people. I'd suggest each of them gives a ten-minute presentation to the sales team first, then the board can see how they handle questions. That also gives the team a chance to meet them informally before anyone is appointed."
             ],
             [
               "F",
-              "Let's do that. I'll send the invitations today."
+              "Let's do that. I'll send the invitations today. And could you ask the agency to confirm that the third candidate is still interested before we go any further?"
+            ],
+            [
+              "M",
+              "Of course. I'll email them this afternoon."
             ]
           ],
           "items": [
@@ -1082,8 +1161,8 @@
               "q": "What pay package does Mark suggest?",
               "opts": [
                 "A basic salary of £44,000 plus a car allowance and a bonus.",
-                "A basic salary above the budget of £44,000.",
-                "The same basic salary with no extra benefits."
+                "A basic salary above the agreed budget of £44,000, without any allowance.",
+                "The same basic salary as the budget allows, with no extra benefits or bonus."
               ],
               "a": 0,
               "why": "Mark 说不超过 44,000（四万四），但给车补和最高 6,000 的业绩奖金。"
@@ -1092,7 +1171,7 @@
               "n": 30,
               "q": "What will happen next?",
               "opts": [
-                "The candidates will be offered the job by the board.",
+                "The candidates will be offered the job by the board at its next meeting.",
                 "The candidates will give a short talk to the sales team.",
                 "The candidates will take a written test."
               ],
@@ -1100,6 +1179,28 @@
               "why": "Mark 建议先让候选人各做十分钟陈述给销售团队（a ten-minute presentation to the sales team），董事会再提问。"
             }
           ]
+        }
+      ],
+      "glossary": [
+        {
+          "w": "discrepancy",
+          "zh": "不一致；差异（账目、单据等对不上）"
+        },
+        {
+          "w": "streamline",
+          "zh": "简化（流程）；使更高效"
+        },
+        {
+          "w": "replicate",
+          "zh": "复制；再现"
+        },
+        {
+          "w": "remuneration",
+          "zh": "薪酬；报酬"
+        },
+        {
+          "w": "relocation costs",
+          "zh": "搬迁费用"
         }
       ]
     },
@@ -1120,19 +1221,23 @@
               "lines": [
                 [
                   "F",
-                  "Hello, this is Maria Santos from Delgado Interiors. I'm calling about order number 72-406, which arrived this morning."
+                  "Hello, this is Maria Santos from Delgado Interiors. I'm calling about order number seven two, four oh six, which arrived this morning."
                 ],
                 [
                   "F",
-                  "Two of the glass table tops are broken, and one chair is missing from the delivery."
+                  "Two of the glass table tops are broken, and one chair is missing from the delivery. The crate was marked fragile, but it looks as if it was dropped somewhere in transit."
                 ],
                 [
                   "F",
-                  "I'd rather have replacements than a refund, because I need them for a client's office next week. Could you send them by express delivery before Friday?"
+                  "I'd rather have replacements than a refund, because I need them for a client's office next week. Could you send them by express delivery before Friday? If they can't arrive by then, please let me know today so I can warn the client."
                 ],
                 [
                   "F",
-                  "Also, please send the missing chair to our new address, 24 Bridge Lane, not the warehouse address on the order form."
+                  "Also, please send the missing chair to our new address, 24 Bridge Lane, not the warehouse address on the order form. Our warehouse team has moved to a different site and no longer accepts deliveries."
+                ],
+                [
+                  "F",
+                  "Could you email me the tracking number as soon as the replacements are dispatched? Thank you."
                 ]
               ],
               "items": [
@@ -1186,15 +1291,15 @@
                 ],
                 [
                   "M",
-                  "When you hear the alarm, please leave your desks and walk to the car park behind the building. Do not use the main entrance, because the fire brigade will be arriving there."
+                  "When you hear the alarm, please leave your desks and walk to the car park behind the building. Do not use the main entrance, because the fire brigade will be arriving there. Please leave by the side door near the canteen and keep to the marked route."
                 ],
                 [
                   "M",
-                  "The whole drill should take about twenty minutes, so you can go straight back to work afterwards."
+                  "The whole drill should take about twenty minutes, so you can go straight back to work afterwards. The fire officers will check that every floor has been cleared, so please don't return early, even if you are in a hurry."
                 ],
                 [
                   "M",
-                  "If you are visiting another site that morning, report to reception on your return so that your manager knows you are safe."
+                  "If you are visiting another site that morning, report to reception on your return so that your manager knows you are safe. Anyone who works from home that day should email their team leader instead."
                 ]
               ],
               "items": [
@@ -1255,15 +1360,19 @@
                 ],
                 [
                   "M",
-                  "The airline has changed your flight, so you'll now leave at seven fifteen on Monday morning instead of eight o'clock. Check-in opens at six."
+                  "The airline has changed your flight, so you'll now leave at seven fifteen on Monday morning instead of eight o'clock. Check-in opens at six. I've already reserved a seat by the window, and your ticket will be in your inbox this evening."
                 ],
                 [
                   "M",
-                  "I've booked you into the Park Hotel, which is five minutes from the airport, and I've asked them to keep a quiet room on a high floor as you requested."
+                  "I've booked you into the Park Hotel, which is five minutes from the airport, and I've asked them to keep a quiet room on a high floor as you requested. Breakfast is included, and the hotel has a shuttle bus every half hour."
                 ],
                 [
                   "M",
-                  "The meeting with the German client has been moved from Tuesday afternoon to Wednesday morning, so you'll have a free afternoon on Tuesday. I'll email the new schedule this evening."
+                  "The meeting with the German client has been moved from Tuesday afternoon to Wednesday morning, so you'll have a free afternoon on Tuesday. I've booked you on a city tour if you'd like one; just confirm by tomorrow."
+                ],
+                [
+                  "M",
+                  "I'll email the new schedule this evening."
                 ]
               ],
               "items": [
@@ -1324,7 +1433,7 @@
               "lines": [
                 "Our office used to print almost everything.",
                 "Last year we brought in a rule that only managers can print in colour, and we moved all our invoices online.",
-                "Paper costs have fallen by half, and the postage bill is down too."
+                "Paper costs have fallen by half, and the postage bill is down too. A few managers complained at first, but most people now read documents on screen."
               ]
             },
             {
@@ -1333,7 +1442,7 @@
               "lines": [
                 "We had three floors in the city centre and only about sixty staff, so half the desks were empty.",
                 "The company decided to move everyone onto two floors and rent out the third.",
-                "The rent we get now more than pays for the move itself."
+                "The rent we get now more than pays for the move itself. The new tenant has signed a five-year lease, so the saving is secure for some time."
               ]
             },
             {
@@ -1342,7 +1451,7 @@
               "lines": [
                 "At first we bought all our packaging from a local supplier.",
                 "Then the purchasing manager found a company abroad that could deliver the same quality for thirty per cent less.",
-                "We were worried about delays, but deliveries have actually been on time."
+                "We were worried about delays, but deliveries have actually been on time. Our quality team checked the first batch against our specification before we agreed to switch."
               ]
             },
             {
@@ -1351,7 +1460,7 @@
               "lines": [
                 "I work in the factory, and our biggest saving came from changing the shift pattern.",
                 "Instead of paying overtime at weekends, we now run a longer afternoon shift on weekdays.",
-                "The machines are stopped only once a day now instead of twice, so we get more out of them."
+                "The machines are stopped only once a day now instead of twice, so we get more out of them. It has also cut our maintenance costs, because they are started up less often."
               ]
             },
             {
@@ -1360,7 +1469,7 @@
               "lines": [
                 "In my team we used to fly to every regional meeting.",
                 "Now most of them are held by video link.",
-                "We only travel when we need to sign a contract with a new client."
+                "We only travel when we need to sign a contract with a new client. The downside is that new team members take longer to build relationships with colleagues in other regions."
               ]
             }
           ],
@@ -1371,43 +1480,43 @@
               "options": [
                 [
                   "A",
-                  "It has reduced the number of business trips."
-                ],
-                [
-                  "B",
                   "It has cut spending on paper and postage."
                 ],
                 [
-                  "C",
-                  "It has rented out space it no longer needs."
-                ],
-                [
-                  "D",
+                  "B",
                   "It has reduced overtime payments."
                 ],
                 [
-                  "E",
+                  "C",
+                  "It has reduced the number of business trips."
+                ],
+                [
+                  "D",
                   "It has bought materials from a cheaper supplier."
                 ],
                 [
-                  "F",
+                  "E",
                   "It has stopped using an expensive agency."
                 ],
                 [
+                  "F",
+                  "It has rented out space it no longer needs."
+                ],
+                [
                   "G",
-                  "It has reduced the number of staff it employs."
+                  "It has started charging staff for parking."
                 ],
                 [
                   "H",
-                  "It has started charging staff for parking."
+                  "It has reduced the number of staff it employs."
                 ]
               ],
               "answers": {
-                "A": "B",
-                "B": "C",
-                "C": "E",
-                "D": "D",
-                "E": "A"
+                "A": "A",
+                "B": "F",
+                "C": "D",
+                "D": "B",
+                "E": "C"
               },
               "whys": {
                 "A": "A 说限制彩色打印、发票改线上，纸张成本减半、邮费也降了。",
@@ -1431,19 +1540,19 @@
                 ],
                 [
                   "C",
-                  "It has made better use of the equipment."
-                ],
-                [
-                  "D",
-                  "Colleagues now attend regional meetings mainly online."
-                ],
-                [
-                  "E",
                   "It has affected both the cost of paper and of postage."
                 ],
                 [
-                  "F",
+                  "D",
+                  "It has made better use of the equipment."
+                ],
+                [
+                  "E",
                   "It has made the teams less productive."
+                ],
+                [
+                  "F",
+                  "It has required extra training for staff."
                 ],
                 [
                   "G",
@@ -1451,15 +1560,15 @@
                 ],
                 [
                   "H",
-                  "It has required extra training for staff."
+                  "Colleagues now attend regional meetings mainly online."
                 ]
               ],
               "answers": {
-                "A": "E",
+                "A": "C",
                 "B": "B",
                 "C": "A",
-                "D": "C",
-                "E": "D"
+                "D": "D",
+                "E": "H"
               },
               "whys": {
                 "A": "A 说纸张成本减半，邮费也降了（the postage bill is down too），两项都受影响。",
@@ -1492,7 +1601,7 @@
             ],
             [
               "M",
-              "The total is twelve thousand pounds, and the stand itself has come to seven thousand two hundred. That leaves just under five thousand for everything else."
+              "The total is twelve thousand pounds, and the stand itself has come to seven thousand two hundred. That leaves just under five thousand for everything else. We've already paid a deposit of two thousand, and the rest is due in early March."
             ],
             [
               "F",
@@ -1504,7 +1613,15 @@
             ],
             [
               "F",
-              "Then order two thousand. Now, who's going to be on the stand? We'll need six people."
+              "Then order two thousand. And ask the designer to keep the layout simple, with larger text, because people read brochures from a distance at these events."
+            ],
+            [
+              "M",
+              "I'll send her the new text today. I've also asked about a small sign above the stand with our logo, but the organisers charge extra for any signage."
+            ],
+            [
+              "F",
+              "Let's see how much is left after the printing. Now, who's going to be on the stand? We'll need six people."
             ],
             [
               "M",
@@ -1516,15 +1633,15 @@
             ],
             [
               "M",
-              "Let me check. If he is, we could ask someone from the service team instead."
+              "Let me check. If he is, we could ask someone from the service team instead. The service team have also offered to record a few short videos showing the machines in use, which we could play on the screen behind the stand."
             ],
             [
               "F",
-              "All right. And I don't want paper enquiry forms on the stand this year. They never get entered into the system. Can we use the app to scan visitors' badges?"
+              "That would attract attention. But I don't want paper enquiry forms on the stand this year. They never get entered into the system. Can we use the app to scan visitors' badges?"
             ],
             [
               "M",
-              "Already arranged. Every member of staff will have it on their phone, so the leads go straight to the sales team."
+              "Already arranged. Every member of staff will have it on their phone, so the leads go straight to the sales team. The app also lets us add a short note after each conversation."
             ],
             [
               "F",
@@ -1540,7 +1657,15 @@
             ],
             [
               "M",
-              "No, the samples fit into two large cases, and I can take those in my car."
+              "No, the samples fit into two large cases, and I can take those in my car. The machines were shipped to the exhibition centre last week from our warehouse, so they should already be waiting for us."
+            ],
+            [
+              "F",
+              "Let's confirm that with the organisers tomorrow. And make sure the stand is ready by Wednesday afternoon."
+            ],
+            [
+              "M",
+              "I'll ring them first thing in the morning."
             ]
           ],
           "items": [
@@ -1548,8 +1673,8 @@
               "n": 23,
               "q": "What has changed about the company's stand this year?",
               "opts": [
-                "It is smaller than last time.",
-                "It is in a different hall.",
+                "It is smaller than it was at the last exhibition in Hamburg.",
+                "It is in a completely different hall with much less space.",
                 "It has moved away from the main entrance."
               ],
               "a": 2,
@@ -1615,7 +1740,7 @@
               "q": "What does Ben say about the demonstration machines?",
               "opts": [
                 "They will be sent by van.",
-                "They will be borrowed from the organiser.",
+                "They will be borrowed from the organiser for the whole of the show.",
                 "They fit into two cases and go in his car."
               ],
               "a": 2,
@@ -1633,6 +1758,28 @@
               "why": "Sophie 说 I think Raj is on holiday that week，可能要换服务部的人。"
             }
           ]
+        }
+      ],
+      "glossary": [
+        {
+          "w": "fragile",
+          "zh": "易碎的"
+        },
+        {
+          "w": "in transit",
+          "zh": "在运输途中"
+        },
+        {
+          "w": "specification",
+          "zh": "规格；规格要求"
+        },
+        {
+          "w": "signage",
+          "zh": "标识牌；招牌（集合名词）"
+        },
+        {
+          "w": "lease",
+          "zh": "租约；租赁合同"
         }
       ]
     },
@@ -1657,15 +1804,15 @@
                 ],
                 [
                   "F",
-                  "I've checked your order, and you're right: the machine was delivered with the wrong filter. We can either send the correct filter free of charge or give you a full refund."
+                  "I've checked your order, and you're right: the machine was delivered with the wrong filter. We can either send the correct filter free of charge or give you a full refund. The machine itself appears to be working normally, so a replacement filter should solve the problem."
                 ],
                 [
                   "F",
-                  "If you'd like the replacement, it will arrive within three working days. If you prefer a refund, please return the machine in its original box, and we'll pay the postage."
+                  "If you'd like the replacement, it will arrive within three working days. As a goodwill gesture, we'll also include a spare filter. If you prefer a refund, please return the machine in its original box, and we'll pay the postage. Please keep the receipt inside the box, as our returns team will need it to process the refund."
                 ],
                 [
                   "F",
-                  "You can reach me on 0771 4250 between nine and five, Monday to Friday."
+                  "You can reach me on oh seven seven one, four two five oh between nine and five, Monday to Friday. If I'm away from my desk, please leave a message and I'll call you back the same day."
                 ]
               ],
               "items": [
@@ -1721,15 +1868,15 @@
                 ],
                 [
                   "M",
-                  "The system goes live on Monday the fourth, and everyone must have a login before then."
+                  "The system goes live on Monday the fourth, and everyone must have a login before then. Your login details will be sent to your work email on Wednesday, so please check that you can sign in before the training session."
                 ],
                 [
                   "M",
-                  "Training sessions will be held in the small conference room. Each session lasts ninety minutes, and you only need to attend one."
+                  "Training sessions will be held in the small conference room. Each session lasts ninety minutes, and you only need to attend one. There are three sessions on Tuesday and two on Thursday, but places are limited, so book early."
                 ],
                 [
                   "M",
-                  "Please bring your laptop, and make sure you know your staff number, because you'll need it to register."
+                  "Please bring your laptop, and make sure you know your staff number, because you'll need it to register. If you have forgotten it, ask your line manager or the HR team before Friday."
                 ]
               ],
               "items": [
@@ -1785,15 +1932,15 @@
                 ],
                 [
                   "M",
-                  "Could we meet on Friday afternoon instead? Say two o'clock, in the boardroom on the first floor."
+                  "Could we meet on Friday afternoon instead? Say two o'clock, in the boardroom on the first floor. I realise that's short notice, so if Friday doesn't work, Monday morning would also be possible."
                 ],
                 [
                   "M",
-                  "I've invited two of our suppliers to join us, so the meeting may take about two hours rather than one."
+                  "I've invited two of our suppliers to join us, so the meeting may take about two hours rather than one. One of them is flying in from Manchester in the morning, which is why I'd rather start after lunch."
                 ],
                 [
                   "M",
-                  "I'll send the agenda by email tomorrow, and I'd be grateful if you could bring the sales figures for last quarter."
+                  "I'll send the agenda by email tomorrow, and I'd be grateful if you could bring the sales figures for last quarter. If you need a projector for your presentation, let me know and I'll book one."
                 ]
               ],
               "items": [
@@ -1859,7 +2006,7 @@
               "lines": [
                 "On my first morning I was given a mentor, a colleague who showed me how everything worked.",
                 "We had lunch together every day that week, and I could ask her anything without feeling stupid.",
-                "It made a huge difference to how quickly I settled in."
+                "She also arranged for me to spend an hour with the finance team, so I understood how invoices were processed. It made a huge difference to how quickly I settled in."
               ]
             },
             {
@@ -1868,7 +2015,7 @@
               "lines": [
                 "I joined on a Monday, and I didn't get a computer until Thursday.",
                 "Nobody's fault really. The IT team had a backlog.",
-                "So I spent the first few days reading files and sitting with colleagues. It was a frustrating start."
+                "So I spent the first few days reading files and sitting with colleagues. It was a frustrating start, although by the end of the week I had probably read every folder on the shared drive."
               ]
             },
             {
@@ -1877,7 +2024,7 @@
               "lines": [
                 "I work in insurance sales. On my third day my manager asked me to visit a client with him, and I thought I would just watch.",
                 "But he introduced me as the new account manager, and the client started asking me questions about the policy.",
-                "I was completely unprepared."
+                "I was completely unprepared, and I could feel myself going red. Afterwards my manager went through the questions I hadn't been able to answer, which was more useful than any induction session."
               ]
             },
             {
@@ -1886,7 +2033,7 @@
               "lines": [
                 "The best thing about my company was that everything was written down.",
                 "There was a handbook for every process, and the training was well organised.",
-                "I knew what was expected of me from the first day."
+                "I knew what was expected of me from the first day. There was even a checklist for ordering stationery, which sounds dull but saved me a lot of time."
               ]
             },
             {
@@ -1895,7 +2042,7 @@
               "lines": [
                 "I was worried that they would give me nothing important until I'd been there for months.",
                 "Actually, by my second day I was working on a small client project by myself.",
-                "I had to ask a lot of questions, but I learned more in that week than on a whole course."
+                "I had to ask a lot of questions, but I learned more in that week than on a whole course. My manager checked my work every afternoon to make sure I wasn't struggling."
               ]
             }
           ],
@@ -1906,43 +2053,43 @@
               "options": [
                 [
                   "A",
-                  "They were given their own project sooner than expected."
-                ],
-                [
-                  "B",
                   "They were given one person they could ask for help."
                 ],
                 [
+                  "B",
+                  "They were given a higher salary than agreed."
+                ],
+                [
                   "C",
-                  "They found written guidance for every process."
-                ],
-                [
-                  "D",
-                  "They could not do their normal work for several days."
-                ],
-                [
-                  "E",
                   "They found themselves answering a client's questions."
                 ],
                 [
-                  "F",
+                  "D",
+                  "They found written guidance for every process."
+                ],
+                [
+                  "E",
                   "They were asked to train a new colleague."
                 ],
                 [
+                  "F",
+                  "They could not do their normal work for several days."
+                ],
+                [
                   "G",
-                  "They were sent to a different office."
+                  "They were given their own project sooner than expected."
                 ],
                 [
                   "H",
-                  "They were given a higher salary than agreed."
+                  "They were sent to a different office."
                 ]
               ],
               "answers": {
-                "A": "B",
-                "B": "D",
-                "C": "E",
-                "D": "C",
-                "E": "A"
+                "A": "A",
+                "B": "F",
+                "C": "C",
+                "D": "D",
+                "E": "G"
               },
               "whys": {
                 "A": "A 说第一天上午就被安排了一位导师（a mentor），有问题都找她。",
@@ -1958,43 +2105,43 @@
               "options": [
                 [
                   "A",
-                  "They felt unprepared for what they were asked to do."
-                ],
-                [
-                  "B",
-                  "They found the start frustrating."
-                ],
-                [
-                  "C",
                   "They found it easy to ask a colleague for advice."
                 ],
                 [
-                  "D",
+                  "B",
                   "They knew what was expected of them from the start."
                 ],
                 [
+                  "C",
+                  "They felt unprepared for what they were asked to do."
+                ],
+                [
+                  "D",
+                  "They were given too much responsibility too soon."
+                ],
+                [
                   "E",
-                  "They learned more in a week than on a course."
+                  "They found the start frustrating."
                 ],
                 [
                   "F",
-                  "They were surprised by how friendly the managers were."
-                ],
-                [
-                  "G",
                   "They decided to look for another job."
                 ],
                 [
+                  "G",
+                  "They were surprised by how friendly the managers were."
+                ],
+                [
                   "H",
-                  "They were given too much responsibility too soon."
+                  "They learned more in a week than on a course."
                 ]
               ],
               "answers": {
-                "A": "C",
-                "B": "B",
-                "C": "A",
-                "D": "D",
-                "E": "E"
+                "A": "A",
+                "B": "E",
+                "C": "C",
+                "D": "B",
+                "E": "H"
               },
               "whys": {
                 "A": "A 说 I could ask her anything without feeling stupid（问什么都不会觉得丢脸）。",
@@ -2019,11 +2166,11 @@
             ],
             [
               "M",
-              "Yes. The board has asked every department to cut its budget by ten per cent. Sales and production have already agreed, so I'm afraid marketing will have to do the same."
+              "Yes. The board has asked every department to cut its budget by ten per cent. Sales and production have already agreed, so I'm afraid marketing will have to do the same. The board meets again at the end of the month, so we need a plan before then."
             ],
             [
               "F",
-              "Ten per cent is a lot. We've already stopped advertising in newspapers. If we cut further, I suppose the trade fairs are the next place to look."
+              "Ten per cent is a lot. We've already stopped advertising in newspapers, and we've halved the number of printed catalogues. If we cut further, I suppose the trade fairs are the next place to look."
             ],
             [
               "M",
@@ -2031,7 +2178,7 @@
             ],
             [
               "F",
-              "The research is how we learned that our customers find the website confusing. If we put it off another year, we'll be making decisions without information."
+              "The research is how we learned that our customers find the website confusing. If we put it off another year, we'll be making decisions without information. The last change we made without research cost us a lot of money."
             ],
             [
               "M",
@@ -2039,7 +2186,7 @@
             ],
             [
               "F",
-              "That's the one area I'd protect above all. Online orders have gone up by fifteen per cent since we started the campaign. If you cut that, we could lose far more than we save."
+              "That's the one area I'd protect above all. Online orders have gone up by fifteen per cent since we started the campaign. If you cut that, we could lose far more than we save. We now spend more on search ads than on any magazine."
             ],
             [
               "M",
@@ -2047,7 +2194,7 @@
             ],
             [
               "F",
-              "Keep the two largest, the one in Berlin and the one in Paris. They bring us most of our new contacts. We can drop the other two."
+              "Keep the two largest, the one in Berlin and the one in Paris. They bring us most of our new contacts. We can drop the other two; the smaller fairs mainly attract visitors who are not ready to buy."
             ],
             [
               "M",
@@ -2055,7 +2202,7 @@
             ],
             [
               "F",
-              "The designers are essential; we're already turning down work. But I can manage without an assistant for another year."
+              "The designers are essential; we're already turning down work. But I can manage without an assistant for another year. I could also reduce the fee we pay the copywriting agency, since most of their work is now done in-house."
             ],
             [
               "M",
@@ -2063,7 +2210,7 @@
             ],
             [
               "F",
-              "They can watch the main talks online this year. Sending four people would cost over six thousand pounds; buying online tickets is about a thousand."
+              "They can watch the main talks online this year. Sending four people would cost over six thousand pounds; buying online tickets is about a thousand. They will miss the informal meetings in the evenings, but I think that's acceptable for one year."
             ],
             [
               "M",
@@ -2072,6 +2219,22 @@
             [
               "F",
               "I'll have it on your desk by Thursday morning."
+            ],
+            [
+              "M",
+              "One more thing before you go: the agency contract has a three-month notice period, so tell me by Friday if you want to reduce their fee."
+            ],
+            [
+              "F",
+              "I will. I'll ask them to quote for a smaller package first. And should I cancel the two smaller fairs now, or wait until the board has approved the plan?"
+            ],
+            [
+              "M",
+              "Wait until the board meets; the organisers may offer a discount if we book early for next year. Thanks. And if the sales figures improve in the summer, we can look at the research budget again."
+            ],
+            [
+              "F",
+              "I'd appreciate that. I'll include a short note about it in the plan."
             ]
           ],
           "items": [
@@ -2125,7 +2288,7 @@
               "opts": [
                 "They are more essential than the new assistant.",
                 "They can be replaced by an agency.",
-                "They can wait until the following year."
+                "They can wait until the following year, when sales may have improved."
               ],
               "a": 0,
               "why": "她说 The designers are essential（已经在推掉生意了），但助理可以再等一年。"
@@ -2134,9 +2297,9 @@
               "n": 28,
               "q": "How does Claire suggest saving money on the conference?",
               "opts": [
-                "Sending only one person.",
+                "Sending only one person to the conference instead of the whole team.",
                 "Buying online tickets instead of travelling.",
-                "Skipping the conference completely."
+                "Skipping the conference completely and buying the recordings later."
               ],
               "a": 1,
               "why": "她说今年可以线上听主要演讲，买线上票约一千英镑，派人去要六千多。"
@@ -2165,6 +2328,28 @@
             }
           ]
         }
+      ],
+      "glossary": [
+        {
+          "w": "goodwill gesture",
+          "zh": "表示善意的补偿；示好之举"
+        },
+        {
+          "w": "short notice",
+          "zh": "临时通知；很晚才通知"
+        },
+        {
+          "w": "backlog",
+          "zh": "积压（的工作、订单）"
+        },
+        {
+          "w": "copywriting",
+          "zh": "文案写作"
+        },
+        {
+          "w": "settle in",
+          "zh": "适应（新环境、新工作）"
+        }
       ]
     },
     {
@@ -2184,28 +2369,26 @@
               "lines": [
                 [
                   "F",
-                  "Hello, this is Priya from the IT help desk, calling for Daniel in Marketing. Your trial account for the writing assistant has been set up, and your temporary password is in an email sent to you this morning."
+                  "Hello, this is Priya from the IT help desk, calling for Daniel in Marketing. Your trial account for the writing assistant has been set up, and your temporary password is in an email sent to you this morning. The account will lock if you enter the password incorrectly three times, so please copy and paste it."
                 ],
                 [
                   "F",
-                  "The trial runs until the end of March. Before you can use the tool, please sign the data-use form on the intranet: it explains that customer names and figures must never be pasted into the assistant."
+                  "The trial runs until the end of March. Before you can use the tool, please sign the data-use form on the intranet: it explains that customer names and figures must never be pasted into the assistant. The form takes about two minutes to complete."
                 ],
                 [
                   "F",
-                  "I'm also running a short session on Thursday at two o'clock in Room 6 for anyone who wants to see how the assistant works. There are fifteen places, so please book early."
+                  "I'm also running a short session on Thursday at two o'clock in Room 6 for anyone who wants to see how the assistant works. There are fifteen places, so please book early. If you can't make that session, the recording will be posted on the intranet the following day."
                 ]
               ],
               "items": [
                 {
                   "n": 1,
-                  "before": "The writing assistant can be used on trial until",
-                  "after": ".",
+                  "before": "The writing assistant can be used on trial until the",
+                  "after": "of March.",
                   "ans": [
-                    "the end of March",
-                    "end of March",
-                    "31 March"
+                    "end"
                   ],
-                  "why": "留言说 The trial runs until the end of March，试用期到三月底。"
+                  "why": "留言说 The trial runs until the end of March，试用期到三月底；空格前已有 the，填 end 即可。"
                 },
                 {
                   "n": 2,
@@ -2253,11 +2436,11 @@
                 ],
                 [
                   "F",
-                  "It will still be held in the training room on the second floor, and you should bring a laptop, because we will practise on our own reports."
+                  "It will still be held in the training room on the second floor, and you should bring a laptop, because we will practise on our own reports. Please don't bring confidential client documents; we'll use the sample reports in the shared folder."
                 ],
                 [
                   "F",
-                  "Each workshop is limited to twenty people, and a second session has been added on Friday at nine o'clock. Please ask your team members to choose one of the two dates on the booking page."
+                  "Each workshop is limited to twenty people, and a second session has been added on Friday at nine o'clock. Please ask your team members to choose one of the two dates on the booking page. Team leaders are welcome to attend either session as well."
                 ]
               ],
               "items": [
@@ -2317,11 +2500,11 @@
                 ],
                 [
                   "M",
-                  "If your team wants to summarise it, please work from the shared drive version and send me the summary for checking before anything goes to the client."
+                  "If your team wants to summarise it, please work from the shared drive version and send me the summary for checking before anything goes to the client. I'd also like the summary to show which clauses have been changed since the last version."
                 ],
                 [
                   "M",
-                  "I'm in meetings tomorrow morning, but I can talk on Friday any time after eleven. My direct line is 602 317."
+                  "I'm in meetings tomorrow morning, but I can talk on Friday any time after eleven. My direct line is six oh two, three one seven. If I'm not there, my assistant can put you through to my mobile."
                 ]
               ],
               "items": [
@@ -2365,7 +2548,7 @@
                   "ans": [
                     "317"
                   ],
-                  "why": "留言末尾给出直线 602 317，后三位是 317；602 是前面的局号。"
+                  "why": "留言末尾给出直线 six oh two, three one seven，后三位是 317；602 是前面的局号。"
                 }
               ]
             }
@@ -2383,7 +2566,8 @@
               "gender": "F",
               "lines": [
                 "I write most of the replies to customers who ask where their order is. Since we got the assistant, I paste the question in and it gives me a draft that I only have to adjust.",
-                "It saves me maybe an hour a day. What worries me is that one day it will put in a wrong delivery date and I'll be in too much of a hurry to notice."
+                "It saves me maybe an hour a day. I also keep the original email open beside the draft, so I can compare the details before I send it.",
+                "What worries me is that one day it will put in a wrong delivery date and I'll be in too much of a hurry to notice."
               ]
             },
             {
@@ -2391,6 +2575,7 @@
               "gender": "M",
               "lines": [
                 "I'm in accounts, and I use it to check long invoices for mistakes before they go out. It's quick at adding up lines and spotting a wrong date.",
+                "Its accuracy has improved since the trial, but it still produces the occasional inaccurate figure, so I check anything that looks unusual.",
                 "My worry is different: our invoices carry the names of clients, and I'm not sure who can read what we type in."
               ]
             },
@@ -2399,7 +2584,7 @@
               "gender": "F",
               "lines": [
                 "I write the weekly staff newsletter. I ask it for ideas when I'm stuck, and last week it suggested a much better title than mine.",
-                "But I don't let it write the whole thing. I'm afraid I'd get lazy and stop thinking for myself."
+                "But I don't let it write the whole thing, and I never paste in anything confidential. I'm afraid I'd get lazy and stop thinking for myself."
               ]
             },
             {
@@ -2407,6 +2592,7 @@
               "gender": "M",
               "lines": [
                 "I plan deliveries, and we work with a supplier in Spain. I use the assistant to turn my notes into Spanish in seconds, and I hardly use it for anything else.",
+                "It is not perfect on technical terms; I still check the Spanish with a colleague from the Madrid office before anything is sent.",
                 "My worry is simple: what happens if the company decides it is too expensive and takes it away next month, once we all depend on it?"
               ]
             },
@@ -2415,7 +2601,7 @@
               "gender": "F",
               "lines": [
                 "I look after new staff, so I need short guides for each task. I used to spend hours on them; now I describe the steps and the assistant writes the first version.",
-                "I do wonder, though, whether all our guides will end up sounding exactly the same."
+                "I do wonder, though, whether all our guides will end up sounding exactly the same, and whether anyone will notice a mistake before a new colleague follows the wrong instructions."
               ]
             }
           ],
@@ -2426,11 +2612,11 @@
               "options": [
                 [
                   "A",
-                  "drafting replies to customers"
+                  "checking figures in documents"
                 ],
                 [
                   "B",
-                  "checking figures in documents"
+                  "translating messages into another language"
                 ],
                 [
                   "C",
@@ -2438,30 +2624,30 @@
                 ],
                 [
                   "D",
-                  "thinking of ideas and titles"
-                ],
-                [
-                  "E",
-                  "translating messages into another language"
-                ],
-                [
-                  "F",
                   "answering questions from new staff"
                 ],
                 [
-                  "G",
+                  "E",
+                  "writing references for former employees"
+                ],
+                [
+                  "F",
                   "booking meetings and rooms"
                 ],
                 [
+                  "G",
+                  "thinking of ideas and titles"
+                ],
+                [
                   "H",
-                  "writing references for former employees"
+                  "drafting replies to customers"
                 ]
               ],
               "answers": {
-                "A": "A",
-                "B": "B",
-                "C": "D",
-                "D": "E",
+                "A": "H",
+                "B": "A",
+                "C": "G",
+                "D": "B",
                 "E": "C"
               },
               "whys": {
@@ -2478,19 +2664,19 @@
               "options": [
                 [
                   "A",
-                  "It may show private information to the wrong people."
+                  "Everything may end up sounding the same."
                 ],
                 [
                   "B",
-                  "It may be wrong and nobody notices in time."
-                ],
-                [
-                  "C",
                   "Staff may become too lazy to think for themselves."
                 ],
                 [
+                  "C",
+                  "It may be trained by people who do not know the business."
+                ],
+                [
                   "D",
-                  "Everything may end up sounding the same."
+                  "It may be wrong and nobody notices in time."
                 ],
                 [
                   "E",
@@ -2506,15 +2692,15 @@
                 ],
                 [
                   "H",
-                  "It may be trained by people who do not know the business."
+                  "It may show private information to the wrong people."
                 ]
               ],
               "answers": {
-                "A": "B",
-                "B": "A",
-                "C": "C",
+                "A": "D",
+                "B": "H",
+                "C": "B",
                 "D": "G",
-                "E": "D"
+                "E": "A"
               },
               "whys": {
                 "A": "A 担心哪天助手写错交货日期，而她自己太忙没看见（in too much of a hurry to notice）——错了没人及时发现。",
@@ -2539,7 +2725,7 @@
             ],
             [
               "M",
-              "That's right. Fourteen of the twenty agents used it for a month, and the results are interesting. The average time to answer an email fell from nine minutes to six."
+              "That's right. Fourteen of the twenty agents used it for a month, and the results are interesting. The average time to answer an email fell from nine minutes to six. The agents who used it most often saw the biggest improvement."
             ],
             [
               "F",
@@ -2547,7 +2733,7 @@
             ],
             [
               "M",
-              "Not so fast. The time went down because the assistant writes the first draft, but the agents then spend longer checking it. Some told me they didn't trust it at first."
+              "Not so fast. The time went down because the assistant writes the first draft, but the agents then spend longer checking it. Some told me they didn't trust it at first. They felt it was making them look careless."
             ],
             [
               "F",
@@ -2563,7 +2749,7 @@
             ],
             [
               "M",
-              "Training helps, but the real question is who is responsible when a reply is wrong. My team can maintain the system, but we can't check every message. That has to be the team leader's job."
+              "Training helps, but the real question is who carries the liability when a reply is wrong. My team can maintain the system, but we can't check every message. That has to be the team leader's job, and regular oversight is essential. I also want a short rule that agents must mark any reply the assistant has written."
             ],
             [
               "F",
@@ -2579,7 +2765,7 @@
             ],
             [
               "M",
-              "That was my main concern too. The version we trialled keeps everything on our own servers, and nothing is sent to the supplier's system. I had that confirmed in writing by their legal department."
+              "That was my main concern too. The version we trialled keeps everything on our own servers, and nothing is sent to the supplier's system. I had that confirmed in writing by their legal department. They also agreed that we own the data, so we can delete it whenever we like."
             ],
             [
               "F",
@@ -2595,7 +2781,19 @@
             ],
             [
               "M",
-              "Yes, one session for each team, about an hour. I'd rather do that before the licences start than after."
+              "Yes, one session for each team, about an hour. I'd rather do that before the licences start than after. It would also help if the team leaders collected difficult examples of customer questions for the training; it makes the session more practical."
+            ],
+            [
+              "F",
+              "I'll ask them to send you three examples each by Thursday."
+            ],
+            [
+              "M",
+              "Good. And let's review the ten licences after six weeks, before we consider a wider rollout."
+            ],
+            [
+              "F",
+              "Agreed."
             ]
           ],
           "items": [
@@ -2615,7 +2813,7 @@
               "q": "What problem did the assistant have in the first week?",
               "opts": [
                 "It made up delivery dates that did not exist.",
-                "It could not understand simple questions.",
+                "It could not understand even very simple questions from customers.",
                 "It sent messages to the wrong customers."
               ],
               "a": 0,
@@ -2659,7 +2857,7 @@
               "q": "What does Sam suggest they do first?",
               "opts": [
                 "Buy twenty licences as originally planned.",
-                "Wait until the busy period is over.",
+                "Wait until the busy period is over and review the trial results again.",
                 "Start with ten licences for the two busiest teams."
               ],
               "a": 2,
@@ -2689,6 +2887,28 @@
             }
           ]
         }
+      ],
+      "glossary": [
+        {
+          "w": "inaccurate",
+          "zh": "不准确的"
+        },
+        {
+          "w": "oversight",
+          "zh": "监督；监管"
+        },
+        {
+          "w": "rollout",
+          "zh": "（新产品、系统的）推广；铺开"
+        },
+        {
+          "w": "paste",
+          "zh": "粘贴（文字、图片）"
+        },
+        {
+          "w": "summarise",
+          "zh": "概括；总结"
+        }
       ]
     },
     {
@@ -2712,11 +2932,11 @@
                 ],
                 [
                   "F",
-                  "Our budget is eight thousand pounds, and we would need the finished film by the end of June, because our campaign starts on the first of July."
+                  "Our budget is eight thousand pounds, and we would need the finished film by the end of June, because our campaign starts on the first of July. We'll be running it on social media and on the screens in our three largest shops."
                 ],
                 [
                   "F",
-                  "Could you send a rough idea, just one page, by Monday? And please include the cost of the actors, because our finance team always asks about that first."
+                  "Could you send a rough idea, just one page, by Monday? And please include the cost of the actors, because our finance team always asks about that first. We'd also like to know whether you can shoot in our flagship shop in Bristol, since the shelving there is part of the brand."
                 ]
               ],
               "items": [
@@ -2774,15 +2994,15 @@
               "lines": [
                 [
                   "M",
-                  "Hello everyone, this is Marco from the studio. I'm afraid the shoot planned for Thursday has to be moved, because the actor who plays the shopkeeper is ill."
+                  "Hello everyone, this is Marco from the studio. I'm afraid the shoot planned for Thursday has to be moved, because the actor who plays the shopkeeper is ill. He expects to be better by the weekend, and his agent has confirmed he can work next week."
                 ],
                 [
                   "M",
-                  "We now hope to film on Tuesday the twelfth of May, in the same studio, starting at nine in the morning. The costume fitter will not be needed that day."
+                  "We now hope to film on Tuesday the twelfth of May, in the same studio, starting at nine in the morning. The costume fitter will not be needed that day, but the make-up artist will still be with us from eight."
                 ],
                 [
                   "M",
-                  "Please note that the old market square is closed for repairs until June, so the street scenes will be shot on a set in the studio instead. If you have any questions, call me on extension 408."
+                  "Please note that the old market square is closed for repairs until June, so the street scenes will be shot on a set in the studio instead. If you have any questions, call me on extension four oh eight."
                 ]
               ],
               "items": [
@@ -2841,11 +3061,11 @@
                 ],
                 [
                   "F",
-                  "My rate for one video is twelve hundred pounds, and that includes one revision. If you want me to appear in a second video the same month, it is half price."
+                  "My rate for one video is twelve hundred pounds, and that includes one revision. If you want me to appear in a second video the same month, it is half price. I usually need three weeks' notice and the product samples in advance."
                 ],
                 [
                   "F",
-                  "One thing I must be clear about: I have to mark the video as an advert, and I can't mention any other soft drink for six weeks before or after. If that's fine, let's talk on Wednesday."
+                  "One thing I must be clear about: I have to mark the video as an advert, and I can't mention any other soft drink for six weeks before or after. If that's fine, let's talk on Wednesday. My manager will send you a simple contract to sign before we start."
                 ]
               ],
               "items": [
@@ -2908,6 +3128,7 @@
               "gender": "F",
               "lines": [
                 "If the first three seconds are just a logo and some music, I've already gone. What keeps me is somebody showing a problem I recognise — a stain on a white shirt — and starting to deal with it straight away.",
+                "I also like the fact that the demonstration looks realistic rather than polished; it feels like a real person solving a real problem.",
                 "Mind you, I'd never buy from a video that doesn't show the price. I don't want to click through to find out what something costs."
               ]
             },
@@ -2916,6 +3137,7 @@
               "gender": "M",
               "lines": [
                 "I bought a folding bicycle after seeing a clip maybe twenty seconds long. The price was on the screen the whole time, which I liked.",
+                "I could see exactly what it cost without leaving the app, and that made the decision much easier.",
                 "What I can't stand are the ones with actors who look perfect: white kitchen, no mess. Nobody believes them."
               ]
             },
@@ -2924,6 +3146,7 @@
               "gender": "F",
               "lines": [
                 "I watched a short film twice about a woman cooking for her family in a tiny kitchen. Nothing was being sold at all, so I wanted to know who had made it, and I bought their knife the same night.",
+                "The film had no voice-over at all, just a simple piano tune, and it felt like a short story rather than an advertisement.",
                 "On the other hand, I switch off the moment a voice starts shouting at me to buy."
               ]
             },
@@ -2932,6 +3155,7 @@
               "gender": "M",
               "lines": [
                 "I watch with the sound off at work. What holds me is a silent clip that simply shows the thing working, with two lines of text and nothing more.",
+                "Because I watch with the sound off, clear captions matter far more to me than music.",
                 "But if it's all music and no information, I've scrolled past before the first chorus."
               ]
             },
@@ -2940,7 +3164,8 @@
               "gender": "F",
               "lines": [
                 "My friend sent me a clip of a real customer using the bag on a beach — no models, nothing set up. That's why I went to the website.",
-                "I might have ordered, too, if the photos there had matched the video; in the end I didn't, so my time was wasted."
+                "I might have ordered, too, if the photos there had matched the video; in the end I didn't, so my time was wasted.",
+                "I also can't stand videos that look like a television commercial, with a jingle and a slogan repeated three times."
               ]
             }
           ],
@@ -2955,38 +3180,38 @@
                 ],
                 [
                   "B",
-                  "the price was shown clearly on the screen"
-                ],
-                [
-                  "C",
-                  "it showed something working with no words"
-                ],
-                [
-                  "D",
                   "it showed a problem they recognised from their own life"
                 ],
                 [
-                  "E",
-                  "it told a story with no product in it"
-                ],
-                [
-                  "F",
-                  "it starred a famous actor"
-                ],
-                [
-                  "G",
+                  "C",
                   "it was very short and had music"
                 ],
                 [
-                  "H",
+                  "D",
+                  "it starred a famous actor"
+                ],
+                [
+                  "E",
+                  "it showed something working with no words"
+                ],
+                [
+                  "F",
                   "it promised a large discount"
+                ],
+                [
+                  "G",
+                  "it told a story with no product in it"
+                ],
+                [
+                  "H",
+                  "the price was shown clearly on the screen"
                 ]
               ],
               "answers": {
-                "A": "D",
-                "B": "B",
-                "C": "E",
-                "D": "C",
+                "A": "B",
+                "B": "H",
+                "C": "G",
+                "D": "E",
                 "E": "A"
               },
               "whys": {
@@ -3003,43 +3228,43 @@
               "options": [
                 [
                   "A",
-                  "The price is kept hidden until the end."
-                ],
-                [
-                  "B",
                   "The people in it talk too fast or shout."
                 ],
                 [
-                  "C",
+                  "B",
                   "The actors look too perfect to be real."
                 ],
                 [
-                  "D",
-                  "The clip looks just like a television advert."
-                ],
-                [
-                  "E",
-                  "There is only music and no information."
-                ],
-                [
-                  "F",
-                  "The product is shown with an ordinary customer."
-                ],
-                [
-                  "G",
+                  "C",
                   "The website photos do not match the video."
                 ],
                 [
-                  "H",
+                  "D",
+                  "The product is shown with an ordinary customer."
+                ],
+                [
+                  "E",
+                  "The clip looks just like a television advert."
+                ],
+                [
+                  "F",
+                  "The price is kept hidden until the end."
+                ],
+                [
+                  "G",
                   "There is nobody to answer questions about the product."
+                ],
+                [
+                  "H",
+                  "There is only music and no information."
                 ]
               ],
               "answers": {
-                "A": "A",
-                "B": "C",
-                "C": "B",
-                "D": "E",
-                "E": "G"
+                "A": "F",
+                "B": "B",
+                "C": "A",
+                "D": "H",
+                "E": "C"
               },
               "whys": {
                 "A": "A 说 I'd never buy from a video that doesn't show the price，要她点进去才知道价格就不买。",
@@ -3068,7 +3293,7 @@
             ],
             [
               "F",
-              "You may be right. Our research says most viewers decide in two seconds. But the brand team insisted the logo come first."
+              "You may be right. Our research says most viewers decide in two seconds. But the brand team insisted the logo come first. They've been using the same opening on television for years."
             ],
             [
               "M",
@@ -3080,7 +3305,7 @@
             ],
             [
               "M",
-              "We can, for online only, for six months, but it costs four thousand pounds, which is half your budget. I'd rather use the young band from the studio next door and pay them eight hundred."
+              "We can, for online only, for six months, but it costs four thousand pounds, which is half your budget. I'd rather use the young band from the studio next door and pay them eight hundred. They have a new single coming out next month, so the timing suits them too."
             ],
             [
               "F",
@@ -3096,7 +3321,15 @@
             ],
             [
               "M",
-              "The dog is what makes people share it, and sharing is how these videos travel. I'd keep the dog and cut the part where the girl talks to camera."
+              "The dog is what makes people share it, and sharing is how these videos travel. I'd keep the dog and cut the part where the girl talks to camera. We can also add captions for people who watch without sound."
+            ],
+            [
+              "F",
+              "Good idea. Do we have time to add the captions before Wednesday?"
+            ],
+            [
+              "M",
+              "Yes, our editor can do it in an afternoon, and the captions will also help people watching on mute in the office."
             ],
             [
               "F",
@@ -3104,7 +3337,11 @@
             ],
             [
               "M",
-              "Wednesday's fine. One more thing: on the last advert we didn't put the 'ad' label on the video, and the platform took it down for a day. I've added the label to the corner this time."
+              "Wednesday's fine. I'll send it as a link rather than a file, because the file is too large for email."
+            ],
+            [
+              "M",
+              "One more thing: on the last advert we didn't put the 'ad' label on the video, and the platform took it down for a day. I've added the label to the corner this time."
             ],
             [
               "F",
@@ -3113,6 +3350,18 @@
             [
               "M",
               "It did, by three hundred pounds, because we asked her to stay an extra half day. Everything else is on budget, and I've kept two thousand back in case we need to change the music at the last minute."
+            ],
+            [
+              "F",
+              "And did the band agree to return the deposit if we cancel?"
+            ],
+            [
+              "M",
+              "Yes, provided we tell them before Monday. If we go ahead, they'll record on Thursday."
+            ],
+            [
+              "F",
+              "Let's confirm on Tuesday, after the brand team have seen the new cut."
             ]
           ],
           "items": [
@@ -3131,9 +3380,9 @@
               "n": 24,
               "q": "What has Leo done with the logo?",
               "opts": [
-                "Removed it from the advert completely",
-                "Moved it to the end, with a small one in the corner if needed",
-                "Made it larger at the beginning"
+                "Removed it from the advert completely and put the brand name in the caption.",
+                "Moved it to the end, with a smaller one in the corner if needed",
+                "Made it larger at the beginning so that viewers notice it straight away."
               ],
               "a": 1,
               "why": "Leo 说 I've moved it to the end… we can put a smaller logo in the corner。"
@@ -3206,6 +3455,28 @@
             }
           ]
         }
+      ],
+      "glossary": [
+        {
+          "w": "flagship",
+          "zh": "旗舰（店）；最重要的"
+        },
+        {
+          "w": "polished",
+          "zh": "打磨得完美的；精致的"
+        },
+        {
+          "w": "voice-over",
+          "zh": "画外音；旁白"
+        },
+        {
+          "w": "captions",
+          "zh": "（视频）字幕"
+        },
+        {
+          "w": "jingle",
+          "zh": "（广告）短曲；顺口溜"
+        }
       ]
     },
     {
@@ -3225,15 +3496,15 @@
               "lines": [
                 [
                   "F",
-                  "Good morning, this is Olga from the Polar View Hotel, returning your call about the group booking for the January festival. I can confirm twelve twin rooms from the tenth to the fourteenth of January."
+                  "Good morning, this is Olga from the Polar View Hotel, returning your call about the group booking for the January festival. I can confirm twelve twin rooms from the tenth to the fourteenth of January. All of them are on the upper floors, and we can put the group together on the same corridor."
                 ],
                 [
                   "F",
-                  "The price is ninety pounds per room per night, including breakfast, and we will also provide a free shuttle bus to the ice park at ten and at two each day."
+                  "The price is ninety pounds per room per night, including breakfast, and we will also provide a free shuttle bus to the ice park at ten and at two each day. The bus takes about fifteen minutes; seats are first come, first served."
                 ],
                 [
                   "F",
-                  "Please send us the full list of guest names at least ten days before arrival, and note that the outdoor pool will be closed for the whole of January."
+                  "Please send us the full list of guest names at least ten days before arrival, and note that the outdoor pool will be closed for the whole of January. The indoor pool and sauna are open as usual."
                 ]
               ],
               "items": [
@@ -3293,11 +3564,11 @@
                 ],
                 [
                   "M",
-                  "The class is free, but you must sign up with Ms Wang at the front desk by Tuesday, because there are only twelve places."
+                  "The class is free, but you must sign up with Ms Wang at the front desk by Tuesday, because there are only twelve places. Sessions will continue until the end of March, and you can join after the first week if there is space."
                 ],
                 [
                   "M",
-                  "The class is aimed at staff who meet foreign guests, especially in reception and the restaurant. If you already speak some Japanese or Korean, please tell Ms Wang, because she may ask you to help with the simpler questions."
+                  "The class is aimed at staff who meet foreign guests, especially in reception and the restaurant. If you already speak some Japanese or Korean, please tell Ms Wang, because she may ask you to help with the simpler questions. The teacher has also asked for a list of phrases you hear most often at work."
                 ]
               ],
               "items": [
@@ -3306,13 +3577,13 @@
                   "before": "The language class takes place every Thursday at",
                   "after": ".",
                   "ans": [
-                    "half past four",
                     "4.30",
                     "4:30",
                     "4.30 pm",
                     "4:30 pm",
                     "four thirty",
-                    "4 30"
+                    "4 30",
+                    "half past four"
                   ],
                   "why": "通知说 every Thursday at half past four，即 4 点半。"
                 },
@@ -3355,11 +3626,11 @@
                 ],
                 [
                   "F",
-                  "I need to know whether the walk is suitable for people who cannot walk quickly, and how long it takes from start to finish. The group would prefer a morning, ideally before ten o'clock."
+                  "I need to know whether the walk is suitable for people who cannot walk quickly, and how long it takes from start to finish. The group would prefer a morning, ideally before ten o'clock. Some of them use walking sticks, so too many steps would be a problem."
                 ],
                 [
                   "F",
-                  "Could you also tell me the name of the guide and whether the price includes entrance to the old church? You can email me, or call my mobile before six this evening."
+                  "Could you also tell me the name of the guide and whether the price includes entrance to the old church? You can email me, or call my mobile before six this evening. I'll need the answers in writing before I confirm the booking with the group."
                 ]
               ],
               "items": [
@@ -3374,13 +3645,12 @@
                 },
                 {
                   "n": 10,
-                  "before": "Mei Lin needs to know how long the walk takes from",
+                  "before": "Mei Lin needs to know how long the walk takes from start to",
                   "after": ".",
                   "ans": [
-                    "start to finish",
-                    "start to end"
+                    "finish"
                   ],
-                  "why": "她说 how long it takes from start to finish——从头到尾要多久。"
+                  "why": "她说 how long it takes from start to finish——从头到尾要多久；空格前已有 from start to，填 finish。"
                 },
                 {
                   "n": 11,
@@ -3424,7 +3694,7 @@
               "gender": "F",
               "lines": [
                 "I work on reception, and last winter I had to call a colleague every time a Korean guest asked about the ski bus. I joined the class because I was tired of not being able to answer a simple question myself.",
-                "I'm not afraid of the words. What I'm afraid of is pronouncing them and nobody understanding me."
+                "I'm not afraid of the words. What I'm afraid of is pronouncing them and nobody understanding me; a wrong vowel can make a completely different word."
               ]
             },
             {
@@ -3432,7 +3702,7 @@
               "gender": "M",
               "lines": [
                 "To be honest, I signed up because my manager asked me to. But once I started, I found I enjoyed it. I'm fifty-two and I haven't studied anything since school.",
-                "At my age the words just don't stay in my head. I write them on cards and look at them on the bus."
+                "At my age the words just don't stay in my head. I write them on cards and look at them on the bus, but they seem to fade by the next morning."
               ]
             },
             {
@@ -3440,7 +3710,7 @@
               "gender": "F",
               "lines": [
                 "I'm in the restaurant. The class is at half past four, which is the end of my shift, so it costs me nothing to stay on. That's the only reason I could do it.",
-                "But the class is right at the end of my shift. I'll be fine for the first twenty minutes; I'm worried I'll be too tired to take anything in by the end."
+                "But the class is right at the end of my shift. I'll be fine for the first twenty minutes; I'm worried I'll be too tired to take anything in by the end. Sometimes I've been on my feet since six in the morning."
               ]
             },
             {
@@ -3448,7 +3718,7 @@
               "gender": "M",
               "lines": [
                 "My cousin married into a Japanese family, and at family dinners I could never say more than hello. So I'm learning for myself, not really for the hotel.",
-                "What I find hard is that polite Japanese is completely different from the words you learn first. With a guest there seem to be three versions of everything."
+                "What I find hard is that polite Japanese is completely different from the words you learn first. With a guest there seem to be three versions of everything, and using the wrong one can sound rude."
               ]
             },
             {
@@ -3456,7 +3726,7 @@
               "gender": "F",
               "lines": [
                 "I want to move to the reservations desk next year, and they told me that anyone who can take bookings in Japanese will be considered. So it's really for my next job.",
-                "Our guests speak quickly. I can read a phrase in a textbook, but understanding what someone says at normal speed, that's going to be difficult."
+                "Our guests speak quickly. I can read a phrase in a textbook, but understanding what someone says at normal speed is much harder; on the phone I often lose the thread entirely."
               ]
             }
           ],
@@ -3467,15 +3737,15 @@
               "options": [
                 [
                   "A",
-                  "a manager suggested it"
+                  "because the teacher is a native speaker"
                 ],
                 [
                   "B",
-                  "to help guests without asking colleagues"
+                  "because the hotel pays extra to staff who finish it"
                 ],
                 [
                   "C",
-                  "because it takes place at a convenient time"
+                  "a manager suggested it"
                 ],
                 [
                   "D",
@@ -3483,27 +3753,27 @@
                 ],
                 [
                   "E",
-                  "to be considered for a different job"
+                  "because it takes place at a convenient time"
                 ],
                 [
                   "F",
-                  "because the hotel pays extra to staff who finish it"
+                  "to be considered for a different job"
                 ],
                 [
                   "G",
-                  "to make friends with staff from other departments"
+                  "to help guests without asking colleagues"
                 ],
                 [
                   "H",
-                  "because the teacher is a native speaker"
+                  "to make friends with staff from other departments"
                 ]
               ],
               "answers": {
-                "A": "B",
-                "B": "A",
-                "C": "C",
+                "A": "G",
+                "B": "C",
+                "C": "E",
                 "D": "D",
-                "E": "E"
+                "E": "F"
               },
               "whys": {
                 "A": "A 说以前每次韩国客人问滑雪班车都得叫同事，I was tired of not being able to answer a simple question myself——想不靠别人就能回答客人。",
@@ -3519,43 +3789,43 @@
               "options": [
                 [
                   "A",
-                  "finding time between shifts"
-                ],
-                [
-                  "B",
-                  "remembering new words at their age"
-                ],
-                [
-                  "C",
-                  "speaking so that native speakers understand them"
-                ],
-                [
-                  "D",
-                  "writing in the new alphabet"
-                ],
-                [
-                  "E",
                   "understanding guests who speak quickly"
                 ],
                 [
-                  "F",
+                  "B",
+                  "taking part in front of colleagues"
+                ],
+                [
+                  "C",
+                  "writing in the new alphabet"
+                ],
+                [
+                  "D",
+                  "finding time between shifts"
+                ],
+                [
+                  "E",
                   "staying alert after a long shift"
                 ],
                 [
+                  "F",
+                  "remembering new words at their age"
+                ],
+                [
                   "G",
-                  "learning polite forms that differ from simple words"
+                  "speaking so that native speakers understand them"
                 ],
                 [
                   "H",
-                  "taking part in front of colleagues"
+                  "learning polite forms that differ from simple words"
                 ]
               ],
               "answers": {
-                "A": "C",
-                "B": "B",
-                "C": "F",
-                "D": "G",
-                "E": "E"
+                "A": "G",
+                "B": "F",
+                "C": "E",
+                "D": "H",
+                "E": "A"
               },
               "whys": {
                 "A": "A 说怕的是 pronouncing them and nobody understanding me——发音别人听不懂。",
@@ -3584,11 +3854,15 @@
             ],
             [
               "F",
-              "They arrive on the eighth and leave on the twelfth, four nights. How many twin rooms can you hold for me until the end of October?"
+              "They arrive on the eighth and leave on the twelfth, four nights. How many twin rooms can you hold for me until the end of October? And do the rooms have tea-making facilities? Some of the guests have asked."
             ],
             [
               "M",
               "Until the end of October I can hold fifteen twin rooms. After that, I can only hold them for a week at a time. And I should say that a group of thirty usually needs one more room for the tour leader."
+            ],
+            [
+              "M",
+              "Every twin room has a kettle and a small fridge. We can also put the group in a quiet block away from the lifts if you send the rooming list early."
             ],
             [
               "F",
@@ -3632,6 +3906,22 @@
             ],
             [
               "F",
+              "Is there anything else I should know about the festival dates?"
+            ],
+            [
+              "M",
+              "The festival closes on the twenty-fifth, so the ice carvings will still be there on the eleventh. The town is very busy that week, so I'd book the restaurant for dinner as soon as you have the numbers."
+            ],
+            [
+              "F",
+              "I will. And if the group grows by a few people, can you add rooms later?"
+            ],
+            [
+              "M",
+              "Probably, but only at the standard rate of a hundred pounds, since the group discount applies to fifteen rooms or more."
+            ],
+            [
+              "F",
               "Understood. I'll confirm the numbers next week."
             ]
           ],
@@ -3640,9 +3930,9 @@
               "n": 23,
               "q": "What does Oliver say about holding rooms?",
               "opts": [
-                "He can hold fifteen rooms until the end of October, and after that only one week at a time.",
-                "He can hold any number of rooms until the middle of January.",
-                "He cannot hold rooms for January at all."
+                "He can hold fifteen rooms until the end of October, then one week at a time.",
+                "He can hold any number of rooms until the middle of January, provided the group confirms by then.",
+                "He cannot hold rooms for January at all, because the festival is already full."
               ],
               "a": 0,
               "why": "Oliver 说 Until the end of October I can hold fifteen twin rooms. After that, I can only hold them for a week at a time。"
@@ -3663,8 +3953,8 @@
               "q": "What does Oliver say about the shuttle bus?",
               "opts": [
                 "It is free for longer stays, but ice can cause cancellations.",
-                "It costs twenty-five pounds per person.",
-                "It runs only in the morning."
+                "It costs twenty-five pounds per person, and must be booked through the hotel.",
+                "It runs only in the morning, when the roads are less likely to be icy."
               ],
               "a": 0,
               "why": "Oliver 说住三晚以上免费，但一月路面结冰，去年有两次班车取消、只能赔出租车。"
@@ -3684,8 +3974,8 @@
               "n": 27,
               "q": "Why does Oliver recommend the afternoon entrance?",
               "opts": [
-                "It is quieter than the morning.",
-                "The wheelchairs are only available then.",
+                "It is quieter than the morning, and there are fewer visitors at that time.",
+                "The wheelchairs are only available then, and the steps are closed in the morning.",
                 "The carving is finished, the lights are on and it is warmer."
               ],
               "a": 2,
@@ -3726,6 +4016,28 @@
             }
           ]
         }
+      ],
+      "glossary": [
+        {
+          "w": "sauna",
+          "zh": "桑拿浴室"
+        },
+        {
+          "w": "vowel",
+          "zh": "元音"
+        },
+        {
+          "w": "carving",
+          "zh": "雕刻品；（冰）雕"
+        },
+        {
+          "w": "rooming list",
+          "zh": "客房分配名单"
+        },
+        {
+          "w": "lose the thread",
+          "zh": "跟不上（谈话、思路）"
+        }
       ]
     },
     {
@@ -3745,15 +4057,15 @@
               "lines": [
                 [
                   "F",
-                  "Hello, this is Mrs Hemming. I ordered six boxes of the large-print tea bags for my father on the twelfth, and they still haven't come."
+                  "Hello, this is Mrs Hemming. I ordered six boxes of the large-print tea bags for my father on the twelfth, and they still haven't come. His carers have been checking the post every morning, which is not ideal."
                 ],
                 [
                   "F",
-                  "The order number is 73 490. I don't mind waiting a few more days, but my father has run out, so I'd be grateful if you could send them by express post."
+                  "The order number is seven three, four nine oh. I don't mind waiting a few more days, but my father has run out, so I'd be grateful if you could send them by express post. He can't manage the ordinary tea bags any more because the print on them is too small."
                 ],
                 [
                   "F",
-                  "I'd also like to change the invoice address: please send it to my office at 14 Bridge Street, not to my home address."
+                  "I'd also like to change the invoice address: please send it to my office at 14 Bridge Street, not to my home address. The original invoice had my maiden name on it, so please use Mrs Hemming this time."
                 ]
               ],
               "items": [
@@ -3777,7 +4089,7 @@
                     "73,490",
                     "73-490"
                   ],
-                  "why": "来电人报了 order number 73 490。"
+                  "why": "来电人报了订单号 seven three, four nine oh，即 73 490。"
                 },
                 {
                   "n": 3,
@@ -3811,11 +4123,11 @@
                 ],
                 [
                   "M",
-                  "The test takes about an hour and starts at ten o'clock in the activity room. We will ask each volunteer to open the bottle three times, once with each of the new caps."
+                  "The test takes about an hour and starts at ten o'clock in the activity room. We will ask each volunteer to open the bottle three times, once with each of the new caps. Please arrive ten minutes early to set up the cameras and to lay out the samples on the table."
                 ],
                 [
                   "M",
-                  "Please wear your staff badge, and don't tell the volunteers which cap we expect them to like, because that would spoil the results. If you can help, email me, not the office."
+                  "Please wear your staff badge, and don't tell the volunteers which cap we expect them to like, because that would spoil the results. If you can help, email me, not the office. Anyone who took part in the previous study should not attend this one, so that we get fresh opinions."
                 ]
               ],
               "items": [
@@ -3871,11 +4183,11 @@
                 ],
                 [
                   "M",
-                  "The line will also be open on Saturday mornings from nine until one, for customers who cannot call during the week."
+                  "The line will also be open on Saturday mornings from nine until one, for customers who cannot call during the week. Please note that the Saturday service is for general questions only; urgent orders should still be placed online."
                 ],
                 [
                   "M",
-                  "If you need a replacement bottle cap, please press two, and have your order number ready. Our website address is given at the end of this message."
+                  "If you need a replacement bottle cap, please press two, and have your order number ready. Our website address is given at the end of this message, and you can also find our opening hours there."
                 ]
               ],
               "items": [
@@ -3945,6 +4257,7 @@
               "gender": "F",
               "lines": [
                 "My hands are not what they were, and the thing I can't do any more is open a bottle with a twist cap. This one has a small lever, and I can open it in one press. I don't care how it looks.",
+                "The lever is easy to use with one hand, even on days when my fingers are stiff.",
                 "The only thing I'd change is the cap itself — it's still a bit wide. The cap could be smaller so it fits in my handbag."
               ]
             },
@@ -3953,6 +4266,7 @@
               "gender": "M",
               "lines": [
                 "I take four different tablets, and the worst part was remembering whether I had taken them. The new box has a printed line for each day, so I can see at a glance. That's the bit that helps.",
+                "I used to tick a paper chart, which I often forgot to take with me when I went out.",
                 "What I'd like is for the box itself to be much smaller, so it fits in my coat pocket when I go out."
               ]
             },
@@ -3961,6 +4275,7 @@
               "gender": "F",
               "lines": [
                 "I look after my mother, who has trouble seeing. What works for her is the black print on the white lid — she can read the days without her glasses. I can see it from across the table.",
+                "The contrast between the letters and the lid is excellent, even in poor light.",
                 "My suggestion is about price. At twelve pounds it is too much for what it is, and she is on a pension."
               ]
             },
@@ -3969,6 +4284,7 @@
               "gender": "M",
               "lines": [
                 "I have bad wrists, so the large handle on the kettle is the reason I bought it. It pours without any pain at all.",
+                "At five in the morning I don't want to wake anyone else in the house, so a quiet kettle would make a real difference.",
                 "The noise is a problem, though: it wakes my wife when I make tea at five in the morning. I'd make it quieter."
               ]
             },
@@ -3977,7 +4293,8 @@
               "gender": "F",
               "lines": [
                 "I bought the phone for my father. He presses one button and it calls me, and he can hear me because it is loud. He uses it every day.",
-                "It is too easy to knock off the table, though. It has fallen twice already, and the second time the screen cracked."
+                "It is too easy to knock off the table, though. It has fallen twice already, and the second time the screen cracked.",
+                "A rubber base would stop it sliding, but that would also make it heavier to carry around."
               ]
             }
           ],
@@ -3988,23 +4305,23 @@
               "options": [
                 [
                   "A",
-                  "a bigger handle"
+                  "a small size that fits in a pocket"
                 ],
                 [
                   "B",
-                  "a single button for calling someone"
-                ],
-                [
-                  "C",
                   "a cap that opens with one press"
                 ],
                 [
-                  "D",
+                  "C",
                   "a louder ringtone"
                 ],
                 [
+                  "D",
+                  "a bigger handle"
+                ],
+                [
                   "E",
-                  "a printed line for each day"
+                  "a battery that lasts a week"
                 ],
                 [
                   "F",
@@ -4012,19 +4329,19 @@
                 ],
                 [
                   "G",
-                  "a small size that fits in a pocket"
+                  "a printed line for each day"
                 ],
                 [
                   "H",
-                  "a battery that lasts a week"
+                  "a single button for calling someone"
                 ]
               ],
               "answers": {
-                "A": "C",
-                "B": "E",
+                "A": "B",
+                "B": "G",
                 "C": "F",
-                "D": "A",
-                "E": "B"
+                "D": "D",
+                "E": "H"
               },
               "whys": {
                 "A": "A 说手没以前灵活了，拧不开瓶盖，这个有 a small lever，一按就开——最有用的是「一按即开」。",
@@ -4040,7 +4357,7 @@
               "options": [
                 [
                   "A",
-                  "It should make less noise."
+                  "It should come with a longer cable."
                 ],
                 [
                   "B",
@@ -4048,34 +4365,34 @@
                 ],
                 [
                   "C",
-                  "It should cost less."
-                ],
-                [
-                  "D",
-                  "It should be sold in larger packs."
-                ],
-                [
-                  "E",
-                  "The cap should be smaller."
-                ],
-                [
-                  "F",
                   "It should be available in more colours."
                 ],
                 [
-                  "G",
+                  "D",
+                  "It should cost less."
+                ],
+                [
+                  "E",
                   "It should be small enough to carry in a pocket."
                 ],
                 [
+                  "F",
+                  "It should be sold in larger packs."
+                ],
+                [
+                  "G",
+                  "The cap should be smaller."
+                ],
+                [
                   "H",
-                  "It should come with a longer cable."
+                  "It should make less noise."
                 ]
               ],
               "answers": {
-                "A": "E",
-                "B": "G",
-                "C": "C",
-                "D": "A",
+                "A": "G",
+                "B": "E",
+                "C": "D",
+                "D": "H",
                 "E": "B"
               },
               "whys": {
@@ -4113,6 +4430,14 @@
             ],
             [
               "F",
+              "The buyers also asked about the side panel. They want the dosage table printed there in larger type."
+            ],
+            [
+              "M",
+              "The side panel is already crowded, so I'd keep the days on the lid and use a larger typeface there. Any extra block of text will make the box look cluttered."
+            ],
+            [
+              "F",
               "That's easily changed. What about the opening?"
             ],
             [
@@ -4121,11 +4446,11 @@
             ],
             [
               "F",
-              "Twelve pence doesn't sound much."
+              "Twelve pence doesn't sound much. Could we ask the factory to share the cost, or find a second supplier?"
             ],
             [
               "M",
-              "On one box it doesn't. But we plan to sell two million boxes in the first year, and the supermarkets have already said they will not pay more than the price of the old box. So the twelve pence comes straight off our profit."
+              "We could ask, but they are already working on very thin margins, and a second supplier would need six months to meet our volume. On one box it doesn't sound much. But we plan to sell two million boxes in the first year, and the supermarkets have already said they will not pay more than the price of the old box. So the twelve pence comes straight off our profit."
             ],
             [
               "F",
@@ -4153,7 +4478,11 @@
             ],
             [
               "F",
-              "Agreed. I'll book the room for next Thursday."
+              "Agreed. I'll book the room for next Thursday. Could you bring the two revised caps as well, so we can test them side by side?"
+            ],
+            [
+              "M",
+              "Of course. I'll also bring the plain box, so we can see whether people notice the arrow without being told about it."
             ]
           ],
           "items": [
@@ -4247,6 +4576,28 @@
             }
           ]
         }
+      ],
+      "glossary": [
+        {
+          "w": "carer",
+          "zh": "照护者；护工"
+        },
+        {
+          "w": "maiden name",
+          "zh": "（已婚女性的）娘家姓"
+        },
+        {
+          "w": "lever",
+          "zh": "杠杆；拨杆"
+        },
+        {
+          "w": "contrast",
+          "zh": "对比度；反差"
+        },
+        {
+          "w": "stiff",
+          "zh": "（手指、关节）僵硬的"
+        }
       ]
     },
     {
@@ -4266,15 +4617,15 @@
               "lines": [
                 [
                   "M",
-                  "Morning, everyone, this is Ray from the transport office. The two new electric vans arrive on Monday, and you can collect a charging card from reception before your first shift."
+                  "Morning, everyone, this is Ray from the transport office. The two new electric vans arrive on Monday, and you can collect a charging card from reception before your first shift. The cards are personal, so please don't share them with other drivers."
                 ],
                 [
                   "M",
-                  "The vans will be kept in bays 14 and 15, next to the loading dock, and the chargers will be switched on from Tuesday. Please don't park diesel vans in those bays, even for a few minutes."
+                  "The vans will be kept in bays 14 and 15, next to the loading dock, and the chargers will be switched on from Tuesday. Please don't park diesel vans in those bays, even for a few minutes, because the cables are quite short."
                 ],
                 [
                   "M",
-                  "Training on the new vans takes forty minutes and will be given on Wednesday at seven in the morning, before the early deliveries. If you haven't booked, speak to me by Friday."
+                  "Training on the new vans takes forty minutes and will be given on Wednesday at seven in the morning, before the early deliveries. If you haven't booked, speak to me by Friday. The session is repeated on Friday afternoon for anyone on the late shift."
                 ]
               ],
               "items": [
@@ -4312,8 +4663,7 @@
                   "after": ".",
                   "ans": [
                     "forty minutes",
-                    "40 minutes",
-                    "forty minutes to forty five"
+                    "40 minutes"
                   ],
                   "why": "留言说 Training on the new vans takes forty minutes。"
                 }
@@ -4324,15 +4674,15 @@
               "lines": [
                 [
                   "F",
-                  "Hello, this is Dawn from Eastside Motors returning your call about van 7. The brakes are fine, but the lock on the rear door is broken, and we can fit a new one on Thursday."
+                  "Hello, this is Dawn from Eastside Motors returning your call about van 7. The brakes are fine, but the lock on the rear door is broken, and we can fit a new one on Thursday. The parts arrived this morning, so we can keep to that date."
                 ],
                 [
                   "F",
-                  "The total cost will be three hundred and forty pounds, including the parts and the labour. We can have the van ready by four o'clock if we receive it before nine."
+                  "The total cost will be three hundred and forty pounds, including the parts and the labour. We can have the van ready by four o'clock if we receive it before nine. If it arrives after nine, it will be the following morning."
                 ],
                 [
                   "F",
-                  "One more thing: the van's annual inspection is due in August, so it may be easier to book that now while you are on the phone."
+                  "One more thing: the van's annual inspection is due in August, so it may be easier to book that now while you are on the phone. We can give you a courtesy van for the day if you need one."
                 ]
               ],
               "items": [
@@ -4352,8 +4702,8 @@
                   "before": "The total cost will be",
                   "after": "pounds.",
                   "ans": [
-                    "three hundred and forty",
                     "340",
+                    "three hundred and forty",
                     "£340",
                     "3 4 0"
                   ],
@@ -4391,15 +4741,15 @@
               "lines": [
                 [
                   "F",
-                  "This is a message for the site managers at all three factories. The energy auditor will visit on Thursday the twenty-first, and she will start with the warehouse."
+                  "This is a message for the site managers at all three factories. The energy auditor will visit on Thursday the twenty-first, and she will start with the warehouse. She will then move on to the packing hall after lunch if she has time."
                 ],
                 [
                   "F",
-                  "Please have the electricity bills for the past twelve months ready, and a list of the machines that run at night. She does not need to see the wage records."
+                  "Please have the electricity bills for the past twelve months ready, and a list of the machines that run at night. She does not need to see the wage records. The bills should be printed, as she prefers not to work from a screen all day."
                 ],
                 [
                   "F",
-                  "The visit will take the whole morning, and she will give a short talk to staff at two o'clock in the canteen. Everyone is welcome."
+                  "The visit will take the whole morning, and she will give a short talk to staff at two o'clock in the canteen. Everyone is welcome, and there will be time for questions."
                 ]
               ],
               "items": [
@@ -4458,6 +4808,7 @@
               "gender": "F",
               "lines": [
                 "The thing that made a real difference in our office was switching the heating down two degrees and moving the desks away from the windows. The union suggested it, not the managers.",
+                "The heating is now on a fixed schedule, and the facilities team has also improved the insulation in the roof.",
                 "I thought we would all freeze, but nobody complained after the first week."
               ]
             },
@@ -4466,7 +4817,8 @@
               "gender": "M",
               "lines": [
                 "We put timers on the loading-bay lights. Before, they stayed on all night because nobody wanted to walk back to switch them off.",
-                "The timers cost less than a hundred pounds, and last month the warehouse bill fell by a tenth."
+                "The timers cost less than a hundred pounds, and last month the warehouse bill fell by a tenth.",
+                "The maintenance team fitted them in a single afternoon, so there was hardly any disruption."
               ]
             },
             {
@@ -4474,6 +4826,7 @@
               "gender": "F",
               "lines": [
                 "The biggest change was the compressors. The engineers found two leaks nobody knew about.",
+                "The leaks were hiding behind the compressors, where nobody looks during a normal working day.",
                 "Repairing them cost almost nothing, and they saved more than the new machines we looked at two years ago."
               ]
             },
@@ -4482,6 +4835,7 @@
               "gender": "M",
               "lines": [
                 "The electric pool bikes are free to borrow for the trip to the other site, and the charging point is right outside the depot.",
+                "The bikes are easy to book through the staff app, which is why so many people try them.",
                 "I use them two or three times a week, and so does everyone else — there are often none left in the rack."
               ]
             },
@@ -4490,7 +4844,8 @@
               "gender": "F",
               "lines": [
                 "In the kitchen we used to fill the urns to the top and pour half away. Now we boil only the water we need.",
-                "It was the cook's idea, and the managers agreed to try it — but they are waiting for three months of figures before they make it a rule."
+                "It was the cook's idea, and the managers agreed to try it — but they are waiting for three months of figures before they make it a rule.",
+                "I only hope they don't change their minds once the winter bill arrives."
               ]
             }
           ],
@@ -4501,43 +4856,43 @@
               "options": [
                 [
                   "A",
-                  "putting the lights on timers"
-                ],
-                [
-                  "B",
-                  "boiling only the water that is needed"
-                ],
-                [
-                  "C",
-                  "lowering the heating and moving desks"
-                ],
-                [
-                  "D",
                   "installing new solar panels"
                 ],
                 [
-                  "E",
+                  "B",
                   "borrowing electric bikes for short trips"
                 ],
                 [
-                  "F",
-                  "repairing leaks in the compressors"
+                  "C",
+                  "turning off computers at lunchtime"
                 ],
                 [
-                  "G",
+                  "D",
+                  "lowering the heating and moving desks"
+                ],
+                [
+                  "E",
+                  "boiling only the water that is needed"
+                ],
+                [
+                  "F",
                   "printing on both sides of the paper"
                 ],
                 [
+                  "G",
+                  "repairing leaks in the compressors"
+                ],
+                [
                   "H",
-                  "turning off computers at lunchtime"
+                  "putting the lights on timers"
                 ]
               ],
               "answers": {
-                "A": "C",
-                "B": "A",
-                "C": "F",
-                "D": "E",
-                "E": "B"
+                "A": "D",
+                "B": "H",
+                "C": "G",
+                "D": "B",
+                "E": "E"
               },
               "whys": {
                 "A": "A 说最起作用的是 switching the heating down two degrees and moving the desks away from the windows。",
@@ -4553,23 +4908,23 @@
               "options": [
                 [
                   "A",
-                  "It saved more than buying new machines would have."
-                ],
-                [
-                  "B",
-                  "It cost almost nothing and nobody objected."
-                ],
-                [
-                  "C",
-                  "It came from the staff rather than the managers."
-                ],
-                [
-                  "D",
                   "It is still being watched before it becomes a rule."
                 ],
                 [
-                  "E",
+                  "B",
                   "It cost less than expected and cut the bill by a tenth."
+                ],
+                [
+                  "C",
+                  "It saved more than buying new machines would have."
+                ],
+                [
+                  "D",
+                  "It cost almost nothing and nobody objected."
+                ],
+                [
+                  "E",
+                  "It came from the staff rather than the managers."
                 ],
                 [
                   "F",
@@ -4585,11 +4940,11 @@
                 ]
               ],
               "answers": {
-                "A": "C",
-                "B": "E",
-                "C": "A",
+                "A": "E",
+                "B": "B",
+                "C": "C",
                 "D": "F",
-                "E": "D"
+                "E": "A"
               },
               "whys": {
                 "A": "A 说 The union suggested it, not the managers——是工会（员工一方）提的，不是管理层。",
@@ -4622,7 +4977,7 @@
             ],
             [
               "M",
-              "The first is charging. Our two vans share one charger, and a full charge takes six hours. If one van comes back late, the other goes out late, and that is before the cold weather makes the batteries slower."
+              "The first is charging. Our two vans share one charger, and a full charge takes six hours. If one van comes back late, the other goes out late, and that is before the cold weather makes the batteries slower. In December we may lose another hour or two."
             ],
             [
               "F",
@@ -4630,7 +4985,7 @@
             ],
             [
               "M",
-              "If we buy four more vans, we must install a second charger, otherwise two of the four will be off the road every afternoon. That is about eight thousand pounds."
+              "If we buy four more vans, we must install a second charger, otherwise two of the four will be off the road every afternoon. That is about eight thousand pounds. The vans themselves are quoted at thirty-two thousand each, although the supplier says the price will hold until March."
             ],
             [
               "F",
@@ -4639,6 +4994,14 @@
             [
               "M",
               "The routes. On the school runs the vans are fine, because each van comes back to the depot at midday for two hours. But on the long deliveries to Cambridge we had to stop at a public charger, and the driver lost forty minutes waiting for a lorry driver to move out of the way."
+            ],
+            [
+              "F",
+              "Could the vans carry the same load as the diesels?"
+            ],
+            [
+              "M",
+              "Not quite. On the school run we only carry light parcels, but on the Cambridge route the vans are sometimes fully loaded, and that cuts the range further. That is another reason I would not use them there."
             ],
             [
               "F",
@@ -4658,6 +5021,14 @@
             ],
             [
               "F",
+              "Why does that one driver still refuse?"
+            ],
+            [
+              "M",
+              "He used to be a mechanic, and he says he does not trust the dashboard when it shows a range of a hundred and fifty miles. He would rather drive a diesel until he has seen the vans work through a winter."
+            ],
+            [
+              "F",
               "One refusal out of twelve? We can manage that. And the maintenance?"
             ],
             [
@@ -4667,6 +5038,18 @@
             [
               "F",
               "Then I will recommend buying the four vans, with the charger. Can you have the full figures on my desk by Monday?"
+            ],
+            [
+              "M",
+              "I can. I'll also include a comparison with leasing rather than buying, since the board may ask about it."
+            ],
+            [
+              "F",
+              "Good. And please add a short note on how the drivers were trained, so the board can see the plan is practical."
+            ],
+            [
+              "M",
+              "I'll attach the training schedule."
             ]
           ],
           "items": [
@@ -4686,7 +5069,7 @@
               "q": "What is the first problem with the vans?",
               "opts": [
                 "The drivers do not like the silence.",
-                "The batteries are too heavy for the vans.",
+                "The batteries are too heavy for the vans to carry a full load.",
                 "The two vans share one charger, so charging slows the schedule."
               ],
               "a": 2,
@@ -4740,8 +5123,8 @@
               "n": 29,
               "q": "What was the only unexpected maintenance cost?",
               "opts": [
-                "Oil changes",
-                "A new exhaust pipe",
+                "Oil changes that were not needed so soon after the last service.",
+                "A completely new exhaust pipe, which had rusted through.",
                 "Tyres wearing out sooner than expected"
               ],
               "a": 2,
@@ -4751,7 +5134,7 @@
               "n": 30,
               "q": "What will happen on Monday?",
               "opts": [
-                "Nina will order the vans immediately.",
+                "Nina will order the vans immediately, without waiting for the board to approve them.",
                 "Nina will recommend the purchase, and Carl will bring the full figures.",
                 "The drivers will vote on the plan."
               ],
@@ -4759,6 +5142,28 @@
               "why": "Nina 说 I will recommend buying the four vans, with the charger，并要 Carl 周一前把完整数据放到她桌上。"
             }
           ]
+        }
+      ],
+      "glossary": [
+        {
+          "w": "compressor",
+          "zh": "压缩机"
+        },
+        {
+          "w": "depot",
+          "zh": "（车辆）车库；场站"
+        },
+        {
+          "w": "insulation",
+          "zh": "隔热层；保温材料"
+        },
+        {
+          "w": "courtesy van",
+          "zh": "（维修期间）免费代用车"
+        },
+        {
+          "w": "loading dock",
+          "zh": "装卸货平台"
         }
       ]
     },
@@ -4779,15 +5184,15 @@
               "lines": [
                 [
                   "F",
-                  "Hi, this is Grace from the volunteer office. Thanks for signing up for the fan zone. Your first shift is on Saturday the fourteenth, from four o'clock until ten in the evening."
+                  "Hi, this is Grace from the volunteer office. Thanks for signing up for the fan zone. Your first shift is on Saturday the fourteenth, from four o'clock until ten in the evening. Please note that the gates open two hours earlier, so it will be busy when you arrive."
                 ],
                 [
                   "F",
-                  "Please come to the volunteers' tent by the north gate twenty minutes early, so that we can give you a radio and a jacket. Don't bring your own food: a hot meal is provided halfway through each shift."
+                  "Please come to the volunteers' tent by the north gate twenty minutes early, so that we can give you a radio and a jacket. Don't bring your own food: a hot meal is provided halfway through each shift, and there is always a vegetarian option."
                 ],
                 [
                   "F",
-                  "If you can't come, tell your team leader at least a day before, not on the day itself. We have fifty volunteers for each match, and every place matters."
+                  "If you can't come, tell your team leader at least a day before, not on the day itself. We have fifty volunteers for each match, and every place matters. There is a short online briefing you should watch before your first shift; the link is in your confirmation email."
                 ]
               ],
               "items": [
@@ -4842,11 +5247,11 @@
                 ],
                 [
                   "M",
-                  "Please note there is no parking on the riverside any more. Delivery vans can use the car park behind the museum between seven and eleven in the morning, and they must leave before midday."
+                  "Please note there is no parking on the riverside any more. Delivery vans can use the car park behind the museum between seven and eleven in the morning, and they must leave before midday. The barrier code will be sent to you by text on the morning of the match."
                 ],
                 [
                   "M",
-                  "A meeting for all stallholders will be held on Thursday at five o'clock in the Corn Exchange. If you cannot attend, send another person from your business."
+                  "A meeting for all stallholders will be held on Thursday at half past five in the Corn Exchange. If you cannot attend, send another person from your business. We will hand out new passes at the meeting, and the health inspection forms can be collected there too."
                 ]
               ],
               "items": [
@@ -4877,16 +5282,15 @@
                   "before": "The meeting for stallholders is on Thursday at",
                   "after": ".",
                   "ans": [
-                    "five o'clock",
-                    "five",
-                    "5",
-                    "5 pm",
-                    "5pm",
-                    "5.00",
-                    "5:00",
-                    "17:00"
+                    "5.30",
+                    "5:30",
+                    "5.30 pm",
+                    "5:30 pm",
+                    "five thirty",
+                    "5 30",
+                    "half past five"
                   ],
-                  "why": "摊主会议在周四 five o'clock，地点 Corn Exchange。"
+                  "why": "通知说 stallholders 会议在 Thursday at half past five，即 5:30，地点 Corn Exchange。"
                 },
                 {
                   "n": 8,
@@ -4910,11 +5314,11 @@
                 ],
                 [
                   "F",
-                  "People with a match ticket travel free on all city buses and metro trains on the day of the match. Show your ticket at the barrier; you don't need to buy a travel card."
+                  "People with a match ticket travel free on all city buses and metro trains on the day of the match. Show your ticket at the barrier; you don't need to buy a travel card. If you are using the app, keep the screen brightness high so that staff can scan it quickly."
                 ],
                 [
                   "F",
-                  "Please note that the road between the station and the river will be closed to cars from five o'clock on match days, so drivers should use the ring road instead."
+                  "Please note that the road between the station and the river will be closed to cars from five o'clock on match days, so drivers should use the ring road instead. Taxis will drop passengers at the north entrance of the park."
                 ]
               ],
               "items": [
@@ -4987,7 +5391,8 @@
               "gender": "F",
               "lines": [
                 "Our team looks after the fan zone's social media. During the tournament my manager let me start at six and finish at two, so I can be home when my children come back from school.",
-                "I still do the same hours, just earlier. It's the same amount of work, only the clock is different."
+                "I still do the same hours, just earlier. It's the same amount of work, only the clock is different.",
+                "The early start felt strange for the first week, but I now finish before the school rush and get an hour of daylight with the children."
               ]
             },
             {
@@ -4995,7 +5400,8 @@
               "gender": "M",
               "lines": [
                 "I'm in security, so I can't change my hours at all — someone has to be on the gate. But they are giving us a day off in lieu for every Sunday we work.",
-                "That suits me better than money. I'd rather have the time with my family in July."
+                "That suits me better than money. I'd rather have the time with my family in July.",
+                "The arrangement is popular in the team, especially among people with young families, although a few would still prefer the extra pay."
               ]
             },
             {
@@ -5003,7 +5409,8 @@
               "gender": "F",
               "lines": [
                 "Last month I asked to work from home on match days because the trains are impossible. The answer was yes, three days out of five, as long as I come in on the other two.",
-                "If it were up to me I'd stay at home all five days, but we need to be there for the team meetings."
+                "If it were up to me I'd stay at home all five days, but we need to be there for the team meetings.",
+                "The only downside is that I need a proper desk and a quiet room, which not everyone in the team has."
               ]
             },
             {
@@ -5011,7 +5418,8 @@
               "gender": "M",
               "lines": [
                 "I'm on the phones, and they've moved us all onto a rota where we can choose four long days instead of five normal ones. Three people in my team do it.",
-                "I'm not sure I want ten-hour days. My back isn't as young as it was, and by the fourth one I'd be no use to anyone."
+                "I'm not sure I want ten-hour days. My back isn't as young as it was, and by the fourth one I'd be no use to anyone.",
+                "A four-day week sounds attractive on paper, until you see how tired people are by Thursday afternoon."
               ]
             },
             {
@@ -5019,7 +5427,8 @@
               "gender": "F",
               "lines": [
                 "My sister works in the ticket office, and they've asked for volunteers for a job-share with someone who only wants mornings. She is going to do afternoons.",
-                "She has worked there for six years, but she has never done an afternoon shift before, so she is a bit nervous."
+                "She has worked there for six years, but she has never done an afternoon shift before, so she is a bit nervous.",
+                "The job-share means the ticket office now has someone on the desk all day instead of closing for lunch."
               ]
             }
           ],
@@ -5030,7 +5439,7 @@
               "options": [
                 [
                   "A",
-                  "taking a day off instead of extra pay"
+                  "giving up part of their salary"
                 ],
                 [
                   "B",
@@ -5038,15 +5447,15 @@
                 ],
                 [
                   "C",
-                  "working four longer days"
-                ],
-                [
-                  "D",
                   "working from home for part of the week"
                 ],
                 [
+                  "D",
+                  "working four longer days"
+                ],
+                [
                   "E",
-                  "working earlier hours"
+                  "taking a day off instead of extra pay"
                 ],
                 [
                   "F",
@@ -5054,18 +5463,18 @@
                 ],
                 [
                   "G",
-                  "giving up part of their salary"
+                  "working only at weekends"
                 ],
                 [
                   "H",
-                  "working only at weekends"
+                  "working earlier hours"
                 ]
               ],
               "answers": {
-                "A": "E",
-                "B": "A",
-                "C": "D",
-                "D": "C",
+                "A": "H",
+                "B": "E",
+                "C": "C",
+                "D": "D",
                 "E": "B"
               },
               "whys": {
@@ -5082,43 +5491,43 @@
               "options": [
                 [
                   "A",
-                  "They would not want such long days themselves."
+                  "They have asked to stop doing it after the tournament."
                 ],
                 [
                   "B",
-                  "It will be the first time they have worked at that time of day."
-                ],
-                [
-                  "C",
-                  "They do the same hours, just at a different time."
-                ],
-                [
-                  "D",
-                  "They prefer it to being paid extra for the weekend."
-                ],
-                [
-                  "E",
                   "They would rather work from home all week if they could."
                 ],
                 [
+                  "C",
+                  "They would not want such long days themselves."
+                ],
+                [
+                  "D",
+                  "It will be the first time they have worked at that time of day."
+                ],
+                [
+                  "E",
+                  "They do the same hours, just at a different time."
+                ],
+                [
                   "F",
-                  "They would like the whole team to be offered the same."
+                  "They prefer it to being paid extra for the weekend."
                 ],
                 [
                   "G",
-                  "It will finish when the tournament ends next month."
+                  "They would like the whole team to be offered the same."
                 ],
                 [
                   "H",
-                  "They have asked to stop doing it after the tournament."
+                  "It will finish when the tournament ends next month."
                 ]
               ],
               "answers": {
-                "A": "C",
-                "B": "D",
-                "C": "E",
-                "D": "A",
-                "E": "B"
+                "A": "E",
+                "B": "F",
+                "C": "B",
+                "D": "C",
+                "E": "D"
               },
               "whys": {
                 "A": "A 说 I still do the same hours, just earlier——工时一样，只是时段提前。",
@@ -5139,7 +5548,7 @@
           "lines": [
             [
               "F",
-              "Andrew, the semi-final on Wednesday is the big one. The police estimate eighteen thousand people will come to the square, and our licence allows twelve."
+              "Andrew, the semi-final on Wednesday is the big one. The police estimate eighteen thousand people will come to the square, and our licence allows twelve. Last time the square was full by half past six, so we have to plan early."
             ],
             [
               "M",
@@ -5151,7 +5560,15 @@
             ],
             [
               "M",
-              "That has to be decided by whoever is on the gate, not by us in the office. We should put one person on each gate with a clicker and a radio, and bring the numbers together every fifteen minutes."
+              "That has to be decided by whoever is on the gate, not by us in the office. We should put one person on each gate with a clicker and a radio, and bring the numbers together every fifteen minutes. We have four gates, so that means four counters and one runner."
+            ],
+            [
+              "F",
+              "And will people walk to the overflow site? It is a good ten minutes away."
+            ],
+            [
+              "M",
+              "It can hold five thousand, and the big screen there is already working. But people will only go if we put stewards along the route, so let's add two to the plan."
             ],
             [
               "F",
@@ -5163,11 +5580,27 @@
             ],
             [
               "F",
+              "What about the sound system? Last time people at the back couldn't hear the commentary."
+            ],
+            [
+              "M",
+              "The same engineer will check the speakers when he sets up the screen. If they are still too quiet, we can borrow two extra speakers from the town hall."
+            ],
+            [
+              "F",
               "Good. Now the bars. The police want all alcohol sales to stop at half-time in the second half. That's quite early."
             ],
             [
               "M",
               "It's what they insisted on, and I think they are right: most trouble starts when people have been drinking for three hours. But the café can stay open till the end; it's only the bars."
+            ],
+            [
+              "F",
+              "Then we should tell people at the start, so they don't queue at the bar for nothing."
+            ],
+            [
+              "M",
+              "We'll put a notice on the screens at the start of the second half."
             ],
             [
               "F",
@@ -5196,6 +5629,10 @@
             [
               "F",
               "Right, I'll put all this in a brief and send it round on Monday. Can you check the gate figures on Tuesday as well?"
+            ],
+            [
+              "M",
+              "I'll call you from the site on Tuesday afternoon."
             ]
           ],
           "items": [
@@ -5288,6 +5725,28 @@
               "why": "Andrew 说 the children's area has a roof，但 if the wind gets up, the bouncy castle shouldn't be used。"
             }
           ]
+        }
+      ],
+      "glossary": [
+        {
+          "w": "day off in lieu",
+          "zh": "调休（代替加班费）"
+        },
+        {
+          "w": "rota",
+          "zh": "轮班表；值班表"
+        },
+        {
+          "w": "job-share",
+          "zh": "工作分担（两人合做一份全职）"
+        },
+        {
+          "w": "stallholder",
+          "zh": "摊位经营者"
+        },
+        {
+          "w": "overflow site",
+          "zh": "溢流场地；备用分流场地"
         }
       ]
     }

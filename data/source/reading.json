@@ -1463,6 +1463,28 @@
             }
           }
         }
+      ],
+      "glossary": [
+        {
+          "w": "presenteeism",
+          "zh": "出勤主义（身体不适仍坚持上班）"
+        },
+        {
+          "w": "apprenticeship",
+          "zh": "学徒期；学徒制"
+        },
+        {
+          "w": "box-ticking",
+          "zh": "形式化打勾；只走流程"
+        },
+        {
+          "w": "refurbishment",
+          "zh": "翻新；重新装修"
+        },
+        {
+          "w": "video-conferencing",
+          "zh": "视频会议"
+        }
       ]
     },
     {
@@ -2921,6 +2943,28 @@
               }
             }
           }
+        }
+      ],
+      "glossary": [
+        {
+          "w": "pitfalls",
+          "zh": "隐患；陷阱"
+        },
+        {
+          "w": "unmanageable",
+          "zh": "难以管理的；失控的"
+        },
+        {
+          "w": "resignations",
+          "zh": "辞职"
+        },
+        {
+          "w": "rehearse",
+          "zh": "排练；预演"
+        },
+        {
+          "w": "persist",
+          "zh": "持续；坚持"
         }
       ]
     },
@@ -4386,6 +4430,28 @@
               }
             }
           }
+        }
+      ],
+      "glossary": [
+        {
+          "w": "brevity",
+          "zh": "简洁；简短"
+        },
+        {
+          "w": "misread",
+          "zh": "误读；看错"
+        },
+        {
+          "w": "glossary",
+          "zh": "术语表"
+        },
+        {
+          "w": "subscriptions",
+          "zh": "订阅（费）"
+        },
+        {
+          "w": "wording",
+          "zh": "措辞"
         }
       ]
     },
@@ -5860,6 +5926,28 @@
               }
             }
           }
+        }
+      ],
+      "glossary": [
+        {
+          "w": "micro-drama",
+          "zh": "微短剧"
+        },
+        {
+          "w": "outsmarts",
+          "zh": "智胜；比……更聪明"
+        },
+        {
+          "w": "moisture",
+          "zh": "水分；湿气"
+        },
+        {
+          "w": "subtitles",
+          "zh": "字幕"
+        },
+        {
+          "w": "coach-loads",
+          "zh": "成车的（游客）；一车车"
         }
       ]
     },
@@ -7365,6 +7453,28 @@
             }
           }
         }
+      ],
+      "glossary": [
+        {
+          "w": "collectible",
+          "zh": "可收藏的；收藏品"
+        },
+        {
+          "w": "probability",
+          "zh": "概率"
+        },
+        {
+          "w": "unopened",
+          "zh": "未拆封的"
+        },
+        {
+          "w": "shareholders",
+          "zh": "股东"
+        },
+        {
+          "w": "wrapper",
+          "zh": "包装纸；封套"
+        }
       ]
     },
     {
@@ -8803,6 +8913,28 @@
             }
           }
         }
+      ],
+      "glossary": [
+        {
+          "w": "stopover",
+          "zh": "中途停留；经停"
+        },
+        {
+          "w": "visa-free",
+          "zh": "免签的"
+        },
+        {
+          "w": "planeload",
+          "zh": "一整架飞机的人"
+        },
+        {
+          "w": "staffing",
+          "zh": "人员配备"
+        },
+        {
+          "w": "shrinking",
+          "zh": "萎缩；缩小"
+        }
       ]
     },
     {
@@ -10238,6 +10370,28 @@
             }
           }
         }
+      ],
+      "glossary": [
+        {
+          "w": "unbolts",
+          "zh": "拧开；拆下（螺栓）"
+        },
+        {
+          "w": "overheating",
+          "zh": "过热"
+        },
+        {
+          "w": "fast-charging",
+          "zh": "快充（的）"
+        },
+        {
+          "w": "battery-swap",
+          "zh": "换电"
+        },
+        {
+          "w": "pledges",
+          "zh": "承诺；保证"
+        }
       ]
     },
     {
@@ -11660,6 +11814,28 @@
               }
             }
           }
+        }
+      ],
+      "glossary": [
+        {
+          "w": "defibrillator",
+          "zh": "除颤器"
+        },
+        {
+          "w": "low-altitude",
+          "zh": "低空（的）"
+        },
+        {
+          "w": "propellers",
+          "zh": "螺旋桨"
+        },
+        {
+          "w": "refrigerated",
+          "zh": "冷藏的"
+        },
+        {
+          "w": "regulators",
+          "zh": "监管机构"
         }
       ]
     },
@@ -13095,6 +13271,28 @@
               }
             }
           }
+        }
+      ],
+      "glossary": [
+        {
+          "w": "tear-open",
+          "zh": "撕开式的"
+        },
+        {
+          "w": "inclusive",
+          "zh": "包容的；兼顾各类人的"
+        },
+        {
+          "w": "luxuries",
+          "zh": "奢侈品；非必需品"
+        },
+        {
+          "w": "trolleys",
+          "zh": "手推车"
+        },
+        {
+          "w": "well-designed",
+          "zh": "设计合理的"
         }
       ]
     },
@@ -14542,6 +14740,28 @@
               }
             }
           }
+        }
+      ],
+      "glossary": [
+        {
+          "w": "displacement",
+          "zh": "置换；转移（效应）"
+        },
+        {
+          "w": "enforcement",
+          "zh": "执法；执行"
+        },
+        {
+          "w": "waterfront",
+          "zh": "滨水区"
+        },
+        {
+          "w": "substitution",
+          "zh": "替代"
+        },
+        {
+          "w": "tenants",
+          "zh": "租户"
         }
       ]
     }
