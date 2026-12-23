@@ -5,6 +5,7 @@
 用法：python scripts/check.py
 检查项：
   1. 词库 data/source/vocab.json：条数、释义、id 唯一、origin 必填为「原创」、分类与主题合法
+  1b. 词条学习解析 data/source/learning.json：每条词条都有音标与例句，拆解 / 形近词结构合法且 id 可查
   2. 写作范文：词数落在 40–50 / 120–140 区间
   3. 阅读：每套 5 个 Part 共 45 题，每个答案 / 解析齐全且选项合法
   4. 学习路线：18 课，每课有讲义、例句与小练，小练答案合法
@@ -93,6 +94,69 @@ def check_vocab(vocab):
         cats[x["cat"]] = cats.get(x["cat"], 0) + 1
     print("词库源：%d 条（%s）" % (len(vocab), " ".join("%s=%d" % kv for kv in sorted(cats.items()))))
     return cats
+
+
+def check_learning(learning, vocab):
+    ids = [x["id"] for x in vocab]
+    idset = set(ids)
+    if not isinstance(learning, dict):
+        errors.append("learning.json 不是以词条 id 为键的对象")
+        return {}
+    miss = [k for k in ids if k not in learning]
+    extra = [k for k in learning if k not in idset]
+    if miss:
+        errors.append("learning.json 缺少 %d 个词条的学习解析：%s" % (len(miss), miss[:6]))
+    if extra:
+        errors.append("learning.json 出现词库外的 id：%s" % extra[:6])
+    brk_types = {"pre", "root", "suf", "word"}
+    stat = {"ipa": 0, "brk": 0, "near": 0, "ex": 0, "ex_zh": 0}
+    for k in ids:
+        L = learning.get(k)
+        if not isinstance(L, dict):
+            # miss 已单独报过
+            continue
+        ipa = L.get("ipa")
+        if not (isinstance(ipa, str) and len(ipa) > 2 and ipa.startswith("/") and ipa.endswith("/")):
+            errors.append("词条 %s 音标格式不对：%r" % (k, ipa))
+        else:
+            stat["ipa"] += 1
+        brk = L.get("brk")
+        if brk is not None:
+            if not isinstance(brk, list) or not brk:
+                errors.append("词条 %s 的 brk 不是非空数组" % k)
+            else:
+                for part in brk:
+                    if not (isinstance(part, list) and len(part) == 3 and part[0] in brk_types
+                            and isinstance(part[1], str) and part[1].strip()
+                            and isinstance(part[2], str) and part[2].strip()):
+                        errors.append("词条 %s 的拆解部件不合法：%r" % (k, part))
+                stat["brk"] += 1
+        near = L.get("near")
+        if near is not None:
+            if not isinstance(near, list) or not near:
+                errors.append("词条 %s 的 near 不是非空数组" % k)
+            else:
+                for n in near:
+                    if not isinstance(n, dict) or n.get("id") not in idset or not n.get("en") or not n.get("tag"):
+                        errors.append("词条 %s 的形近词项不合法：%r" % (k, n))
+                stat["near"] += 1
+        ex = L.get("ex")
+        if not isinstance(ex, list) or not ex:
+            errors.append("词条 %s 没有例句" % k)
+            continue
+        if len(ex) > 3:
+            errors.append("词条 %s 例句超过 3 条" % k)
+        for e in ex:
+            if not isinstance(e, dict) or not str(e.get("en", "")).strip() or not str(e.get("src", "")).strip():
+                errors.append("词条 %s 的例句缺 en 或 src：%r" % (k, e))
+            elif len(str(e["en"])) > 320:
+                errors.append("词条 %s 例句过长（%d 字符）" % (k, len(str(e["en"]))))
+        stat["ex"] += 1
+        if any(isinstance(e, dict) and e.get("zh") for e in ex):
+            stat["ex_zh"] += 1
+    print("学习解析：音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 例句 %d（含中文译文 %d）" % (
+        stat["ipa"], stat["brk"], stat["near"], stat["ex"], stat["ex_zh"]))
+    return stat
 
 
 def check_reading(reading):
@@ -231,6 +295,8 @@ def check_listening(listening):
 def main():
     vocab = load(os.path.join(SRC, "vocab.json"))
     cats = check_vocab(vocab)
+    learning = load(os.path.join(SRC, "learning.json"))
+    check_learning(learning, vocab)
 
     writing = load(os.path.join(SRC, "writing.json"))
     for m in writing["models"]:
@@ -307,6 +373,8 @@ def main():
                     errors.append("data.js 阅读套数与源不一致")
                 if len(data["listening"]["sets"]) != len(listening["sets"]):
                     errors.append("data.js 听力套数与源不一致")
+                if data.get("learning") != learning:
+                    errors.append("data.js 的 learning 与 learning.json 不一致，请重跑 build_data.py")
                 print("data.js 词库：%d 条；路线 %d 课；阅读 %d 套；听力 %d 套；分组：%s" % (
                     len(v), len(data["route"]["lessons"]), len(data["reading"].get("sets", [])), len(data["listening"]["sets"]),
                     " ".join("%s=%d" % (k, g[k]["count"]) for k in g)))

@@ -39,6 +39,8 @@
     flash: null,
     quiz: null,
     spell: null,
+    vdet: '',
+    dstack: [],
     wpick: D.writing.prompts[0].id,
     wfull: false,
     rpart: 'p1',
@@ -897,7 +899,7 @@
             }).join('') +
             '<span class="small muted">每日上限，点了立即生效；觉得多就切「轻量」</span>' +
           '</div>' +
-          '<div class="small muted" style="margin-top:8px">' + esc(quotaText(s)) + '也可以在词库切「选择题」「拼写」刷题，答错自动进错词本。</div>' +
+          '<div class="small muted" style="margin-top:8px">' + esc(quotaText(s)) + '也可以在词库切「选择题」「拼写」刷题，答错自动进错词本。词库里点任意词条可看学习解析：音标、构词拆解 / 逐词释义、形近易混词与例句。</div>' +
         '</div>' +
       '</div>' +
 
@@ -1123,6 +1125,8 @@
     });
     cats.push(['wrong', '错词本 ' + wrongCount()]);
     var s = stats();
+    var lc = { ipa: 0, brk: 0, near: 0 };
+    if (D.learning) { for (var lk in D.learning) { var lv = D.learning[lk]; if (lv.ipa) lc.ipa++; if (lv.brk) lc.brk++; if (lv.near) lc.near++; } }
     var topicRow = ui.vcat === 'topic' ? '<div class="vocab-bar" style="margin-top:-4px">' +
       '<button class="chip ' + (!ui.vtopic ? 'on' : '') + '" data-act="vtopic" data-v="">全部主题</button>' +
       (D.vocabTopics || []).map(function (t) {
@@ -1138,6 +1142,7 @@
       '<div class="card">' +
         '<h2 class="sec">词库 · ' + D.vocab.length + ' 条</h2>' +
         '<p class="lead">核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、高频短语 ' + D.groups.exam.count + '，再加按 14 个商务主题归类的商务主题词 ' + D.groups.theme.count + ' 条，合计 ' + D.vocab.length + ' 条。全部词条为本站自编释义（原创）。已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b>。</p>' +
+        '<p class="small muted" style="margin:-4px 0 10px">每条词条都带<b>学习解析</b>：' + lc.ipa + ' 条英式音标、' + D.vocab.length + ' 条例句（含译文与出处），其中 ' + lc.brk + ' 条有构词拆解或短语逐词释义、' + lc.near + ' 条列有形近 / 易混词。点词条任意位置即可打开。</p>' +
         '<div class="vocab-bar">' + cats.map(function (c) {
           return '<button class="chip ' + (ui.vcat === c[0] ? 'on' : '') + '" data-act="vcat" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
         }).join('') +
@@ -1181,7 +1186,7 @@
   function listShellHTML() {
     return '<div class="card vcard" style="padding:10px 14px">' +
       '<div class="vocab-bar" style="margin-bottom:6px">' +
-        '<input type="text" id="vsearch" placeholder="搜英文或中文（如 refund / 退款）" value="' + esc(ui.vq) + '" autocomplete="off" spellcheck="false">' +
+        '<input type="text" id="vsearch" placeholder="搜英文或中文（如 refund / 退款），按 / 聚焦" value="' + esc(ui.vq) + '" autocomplete="off" spellcheck="false">' +
         '<label class="chk"><input type="checkbox" id="vonly" ' + (ui.vonly ? 'checked' : '') + '> 只看未掌握</label>' +
         '<span class="small muted" id="vcount"></span>' +
       '</div>' +
@@ -1196,9 +1201,9 @@
       var r = state.vocab[it.id];
       var stage = '';
       if (r && !known) stage = r.lvl > 0 ? ' <span class="pill gray">复习 ' + r.lvl + '/3</span>' : ' <span class="pill warn">待重学</span>';
-      return '<tr class="' + (known ? 'known' : '') + '">' +
+      return '<tr class="vrow' + (known ? ' known' : '') + '" data-act="vdetail" data-v="' + it.id + '">' +
         '<td><button class="star ' + (known ? 'on' : '') + '" data-act="star" data-v="' + it.id + '" title="直接标为已掌握（跳过复习）" aria-label="标为已掌握">' + (known ? '★' : '☆') + '</button></td>' +
-        '<td class="en">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + '</td>' +
+        '<td class="en"><button class="ven" data-act="vdetail" data-v="' + it.id + '" title="查看学习解析：音标 · 构词 · 形近词 · 例句" aria-label="查看 ' + esc(it.en) + ' 的学习解析"><span class="ven-t" lang="en-GB">' + esc(it.en) + '</span>' + (posTag(it) ? ' ' + posTag(it) : '') + '<span class="ven-i">解析</span></button></td>' +
         '<td class="zh">' + esc(it.zh) + stage + '</td>' +
         '<td class="src">' + esc(srcLabel(it)) + '</td></tr>';
     }).join('');
@@ -1241,6 +1246,125 @@
     if (m) m.textContent = vc.mastered;
     if (r) r.textContent = vc.reviewing;
     if (u) u.textContent = vc.unseen;
+  }
+
+  /* ---------------- 词条学习解析（音标 / 构词拆解 / 形近易混词 / 例句） ---------------- */
+  var VBY = null;
+  function vocabById(id) {
+    if (!VBY) { VBY = {}; for (var i = 0; i < D.vocab.length; i++) VBY[D.vocab[i].id] = D.vocab[i]; }
+    return VBY[id] || null;
+  }
+  function learnOf(id) { return (D.learning && D.learning[id]) || null; }
+  var BRK_LABEL = { pre: '前缀', root: '词根', suf: '后缀', word: '词' };
+  function isPhraseEntry(it) { return /[\s/()（）]/.test(it.en); }
+
+  function detailHTML(it) {
+    var L = learnOf(it.id) || {};
+    var brk = L.brk || [], near = L.near || [], ex = L.ex || [];
+    var phrase = isPhraseEntry(it);
+    var allWord = brk.length && brk.every(function (p) { return p[0] === 'word'; });
+    var h = '<div class="vdet-head">' +
+      '<div class="vdet-top"><span class="vdet-en" lang="en-GB">' + esc(it.en) + '</span>' + sayBtn(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + '</div>' +
+      '<div class="vdet-meta">' +
+        (L.ipa ? '<button class="ipa" data-act="speak" data-v="' + esc(it.en) + '" title="点击朗读">' + esc(L.ipa) + '</button>' : '') +
+        (it.src ? '<span class="vdet-tag">' + esc(it.src) + '</span>' : '') +
+      '</div>' +
+      '<div class="vdet-zh">' + esc(it.zh) + '</div>' +
+      (it.sub ? '<div class="vdet-sub">搭配类型：' + esc(it.sub) + '</div>' : '') +
+      '</div>';
+
+    if (brk.length) {
+      h += '<div class="dsec"><div class="dsec-t">' + ((phrase && allWord) ? '逐词释义' : '构词拆解') + '</div><div class="brks">';
+      brk.forEach(function (p) {
+        h += '<span class="brk ' + esc(p[0]) + '"><i>' + esc(BRK_LABEL[p[0]] || p[0]) + '</i><b lang="en-GB">' + esc(p[1]) + '</b><em>' + esc(p[2]) + '</em></span>';
+      });
+      h += '</div>' + (phrase ? '' : '<div class="dsec-note">按前缀 / 词根 / 后缀拆分，帮助记忆词形；词义以整词释义为准。</div>') + '</div>';
+    }
+    if (near.length) {
+      h += '<div class="dsec"><div class="dsec-t">形近 / 易混词<span class="dsec-hint">点一下切换查看</span></div><div class="nears">';
+      near.forEach(function (n) {
+        var t = vocabById(n.id);
+        h += '<button class="near' + (n.tag === '易混' ? ' conf' : '') + '" data-act="vdet-go" data-v="' + esc(n.id) + '" title="查看 ' + esc(n.en) + ' 的学习解析"><b lang="en-GB">' + esc(n.en) + '</b><span>' + esc(t ? t.zh : '') + '</span><i>' + esc(n.tag) + '</i></button>';
+      });
+      h += '</div></div>';
+    }
+    if (ex.length) {
+      h += '<div class="dsec"><div class="dsec-t">例句</div><div class="exs">';
+      ex.forEach(function (e) {
+        h += '<div class="exs-item"><div class="exs-en" lang="en-GB">' + esc(e.en) + ' ' + sayBtn(e.en, 'sm') + '</div>' +
+          (e.zh ? '<div class="exs-zh">' + esc(e.zh) + '</div>' : '') +
+          '<div class="exs-src">' + esc(e.src || '') + '</div></div>';
+      });
+      h += '</div></div>';
+    }
+    h += '<div class="vdet-act"><button class="btn ghost sm" data-act="vdet-star" data-v="' + esc(it.id) + '">' +
+      (isMastered(it) ? '★ 已掌握（点击取消）' : '☆ 标为已掌握') + '</button>' +
+      '<span class="small muted">快捷键：Esc 关闭' + (ui.dstack.length ? ' · Backspace 返回上一个' : '') + '</span></div>';
+    return h;
+  }
+
+  function ensureDetNode() {
+    var el = $('vdet');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'vdet';
+      el.className = 'vdet';
+      el.addEventListener('click', onDetClick);
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function openDetail(id) {
+    var it = vocabById(id);
+    if (!it) return;
+    ui.vdet = id;
+    var el = ensureDetNode();
+    el.innerHTML =
+      '<div class="vdet-mask" data-act="vdet-close"></div>' +
+      '<div class="vdet-panel" role="dialog" aria-modal="true" aria-label="词条学习解析">' +
+        '<div class="vdet-bar">' +
+          '<span class="vdet-bar-t">词条解析</span>' +
+          (ui.dstack.length ? '<button class="btn ghost sm" data-act="vdet-back">‹ 返回上一个</button>' : '') +
+          '<button class="btn ghost sm vdet-x" data-act="vdet-close" aria-label="关闭解析">✕ 关闭</button>' +
+        '</div>' +
+        '<div class="vdet-body">' + detailHTML(it) + '</div>' +
+      '</div>';
+    el.classList.add('on');
+    document.body.classList.add('vdet-on');
+    var x = el.querySelector('.vdet-x');
+    if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function closeDetail() {
+    ui.vdet = '';
+    ui.dstack = [];
+    var el = $('vdet');
+    if (el) { el.classList.remove('on'); el.innerHTML = ''; }
+    document.body.classList.remove('vdet-on');
+  }
+
+  function onDetClick(e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act'), v = el.getAttribute('data-v');
+    if (act === 'speak') { e.preventDefault(); speak(v); return; }
+    if (act === 'vdet-go') { if (ui.vdet) ui.dstack.push(ui.vdet); openDetail(v); return; }
+    if (act === 'vdet-back') { var prev = ui.dstack.pop(); if (prev) openDetail(prev); return; }
+    if (act === 'vdet-close') { closeDetail(); return; }
+    if (act === 'vdet-star') {
+      toggleMastery(v);
+      toast(isMastered({ id: v }) ? '已标为掌握' : '已取消掌握');
+      openDetail(v);
+      if (ui.tab === 'vocab') { renderVocabBody(); updateVocabStats(); }
+      return;
+    }
+  }
+
+  function toggleMastery(id) {
+    if (isMastered({ id: id })) delete state.vocab[id];
+    else state.vocab[id] = { lvl: MASTER_LVL, due: 0 };
+    save();
   }
 
   function flashStartHTML() {
@@ -1293,7 +1417,8 @@
       '<div class="flash">' +
         '<div class="flash-prog"><i style="width:' + prog + '%"></i></div>' +
         '<div class="f-en" lang="en-GB">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
-        (f.revealed ? '<div class="f-zh">' + esc(it.zh) + '</div><div class="f-src">' + esc(it.src || '') + '</div>' : '') +
+        (f.revealed ? '<div class="f-zh">' + esc(it.zh) + '</div><div class="f-src">' + esc(it.src || '') + '</div>' +
+          '<div class="flash-det"><button class="btn ghost sm" data-act="vdetail" data-v="' + esc(it.id) + '">看解析 · 音标 / 构词 / 形近 / 例句</button></div>' : '') +
         '<div class="flash-act">' +
           (f.revealed
             ? '<button class="btn danger" data-act="flash-no">不认识</button>' +
@@ -1400,7 +1525,7 @@
       var acc = (q.ok + q.no) ? Math.round(q.ok / (q.ok + q.no) * 100) : 0;
       var wl = q.wrong.length
         ? '<div class="q-wrong"><div class="small muted" style="margin-bottom:6px">答错的 ' + q.wrong.length + ' 个已进错词本：</div>' +
-          q.wrong.map(function (w) { return '<div class="q-wrong-row"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span></div>'; }).join('') + '</div>'
+          q.wrong.map(function (w) { return '<button class="q-wrong-row qwr" data-act="vdetail" data-v="' + esc(w.id) + '" title="查看学习解析"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span><i>解析 ›</i></button>'; }).join('') + '</div>'
         : '<div class="small muted" style="margin-top:8px">全部答对，没有错词。</div>';
       return '<div class="card" style="max-width:680px;margin:0 auto;text-align:center">' +
         '<div class="f-en" style="font-size:24px">本组完成</div>' +
@@ -1431,6 +1556,7 @@
         '<div class="q-word" lang="en-GB">' + esc(it.en) + (posTag(it) ? ' ' + posTag(it) : '') + ' ' + sayBtn(it.en) + '</div>' +
         '<div class="small muted center">选出正确的中文释义</div>' +
         '<div class="q-opts">' + opts + '</div>' +
+        (q.picked >= 0 ? '<div class="q-det"><button class="btn ghost sm" data-act="vdetail" data-v="' + esc(it.id) + '">看解析 · 音标 / 构词 / 形近 / 例句</button></div>' : '') +
         '<div class="flash-hint">快捷键：1–4 选择；答完自动进入下一题</div>' +
       '</div>';
   }
@@ -1496,7 +1622,7 @@
       var acc = (sp.ok + sp.no) ? Math.round(sp.ok / (sp.ok + sp.no) * 100) : 0;
       var wl = sp.wrong.length
         ? '<div class="q-wrong"><div class="small muted" style="margin-bottom:6px">拼错的 ' + sp.wrong.length + ' 个已进错词本：</div>' +
-          sp.wrong.map(function (w) { return '<div class="q-wrong-row"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span></div>'; }).join('') + '</div>'
+          sp.wrong.map(function (w) { return '<button class="q-wrong-row qwr" data-act="vdetail" data-v="' + esc(w.id) + '" title="查看学习解析"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span><i>解析 ›</i></button>'; }).join('') + '</div>'
         : '<div class="small muted" style="margin-top:8px">全部拼对，没有错词。</div>';
       return '<div class="card" style="max-width:680px;margin:0 auto;text-align:center">' +
         '<div class="f-en" style="font-size:24px">拼写完成</div>' +
@@ -1527,7 +1653,8 @@
         (sp.checked
           ? '<div class="spell-res ' + (sp.correct ? 'ok' : 'bad') + '">' +
               (sp.correct ? '✓ 拼写正确' : '✗ 正确拼写：<b>' + esc(it.en) + '</b>' + (sp.typed ? '（你写的是 ' + esc(sp.typed) + '）' : '')) +
-              ' ' + sayBtn(it.en) + '</div>'
+              ' ' + sayBtn(it.en) + '</div>' +
+              '<div class="q-det"><button class="btn ghost sm" data-act="vdetail" data-v="' + esc(it.id) + '">看解析 · 音标 / 构词 / 形近 / 例句</button></div>'
           : '<div class="flash-hint">提示：首字母已给出，下划线是空位；回车提交，Enter 再按一次下一题</div>') +
       '</div>';
   }
@@ -2484,6 +2611,7 @@
     if (act === 'sound-test') { beep('ok'); return; }
 
     if (act === 'tab') {
+      if (ui.vdet) closeDetail();
       ui.tab = v;
       stopListen();
       var tabRset = el.getAttribute('data-rset');
@@ -2533,6 +2661,7 @@
     }
 
     if (ui.tab === 'vocab') {
+      if (act === 'vdetail') { openDetail(v); return; }
       if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; if (v !== 'theme') ui.vtheme = ''; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
       if (act === 'vtopic') { ui.vcat = 'topic'; ui.vtopic = v; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
       if (act === 'vtheme') { ui.vcat = 'theme'; ui.vtheme = v; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
@@ -3051,6 +3180,17 @@
   function onKeydown(e) {
     var t = e.target || {};
     var tag = t.tagName || '';
+    // 学习解析层打开时：Esc 关闭，Backspace 返回上一个词条；其余词库快捷键屏蔽
+    if (ui.vdet) {
+      if (e.key === 'Escape') { e.preventDefault(); closeDetail(); return; }
+      if (e.key === 'Backspace' && ui.dstack.length && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        var dp = ui.dstack.pop();
+        if (dp) openDetail(dp);
+        return;
+      }
+      return;
+    }
     // 拼写输入框：回车提交 / 已判定则下一题
     if (tag === 'INPUT' && t.id === 'spellInput') {
       if (e.key === 'Enter' && !e.isComposing) {
@@ -3061,6 +3201,12 @@
     }
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // 词库列表：按 / 聚焦搜索框
+    if (ui.tab === 'vocab' && ui.vmode === 'list' && e.key === '/') {
+      var vsrch = $('vsearch');
+      if (vsrch) { e.preventDefault(); vsrch.focus(); vsrch.select(); return; }
+    }
 
     // 可点击卡片（role="button"）回车 / 空格触发
     if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute && t.getAttribute('role') === 'button') {
@@ -3157,7 +3303,7 @@
   ui.tab = tabFromHash();
   resetTimer();
   document.getElementById('foot').innerHTML =
-    '本站词条、练习题与讲义均为原创自编，仅作个人备考学习使用；BEC 是剑桥大学出版与考评院（Cambridge University Press &amp; Assessment）的商标，本站与其无关联，考试日期与报名信息以官方公告为准 · ' +
+    '本站词条释义、例句、练习题与讲义均为原创自编，仅作个人备考学习使用；词条音标取自开源音标数据集 ipa-dict（来源与许可见声明与出处）；BEC 是剑桥大学出版与考评院（Cambridge University Press &amp; Assessment）的商标，本站与其无关联，考试日期与报名信息以官方公告为准 · ' +
     '词库 ' + D.vocab.length + ' 条 · <a href="NOTICE.md">声明与出处</a> · <a href="LICENSE-CONTENT">内容许可</a> · 数据生成：scripts/build_data.py · <span class="mono">bec-vantage-studio</span>';
 
   render();

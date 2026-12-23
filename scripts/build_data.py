@@ -4,6 +4,7 @@
 
 数据源（全部在仓库内，不依赖任何本地抽取文件）：
   vocab.json      词库 3619 条（7 类：core / phrase / dept / job / exam / topic / theme）
+  learning.json   词条学习解析（音标 / 构词拆解 / 形近易混词 / 例句），按词条 id 索引
   route.json      学习路线 18 课（自编讲义 + 小练）
   reading.json    阅读模拟套，每套 5 个 Part 共 45 题
   listening.json  听力模拟套（自编文本，浏览器语音合成播放）
@@ -92,6 +93,74 @@ def build_vocab(vocab):
         if x["cat"] == "topic" and x.get("topic") not in TOPIC_ORDER:
             topics.append({"key": x["topic"], "label": tlabels.get(x["topic"], x["topic"]), "count": sum(1 for v in vocab if v["cat"] == "topic" and v.get("topic") == x["topic"])})
     return groups, themes, topics, problems, labels
+
+
+def build_learning(learning, vocab):
+    """校验词条学习解析（learning.json）并返回统计。
+
+    结构：{ 词条 id: { ipa?, brk?, near?, ex: [ { en, zh?, src } ] } }
+      ipa   英式音标，形如 /ˈɪntrəst/
+      brk   构词拆解或短语逐词释义：[[type, text, gloss], ...]，type ∈ pre / root / suf / word
+      near  形近 / 易混词：[{ id, en, tag }]，id 必须能在词库里找到
+      ex    例句：至少 1 条，en 非空；zh 只在自编例句里出现；src 为出处标签
+    """
+    problems = []
+    ids = set(x["id"] for x in vocab)
+    if not isinstance(learning, dict):
+        return [("learning", "not-object")], {}
+    missing = [x["id"] for x in vocab if x["id"] not in learning]
+    extra = [k for k in learning if k not in ids]
+    if missing:
+        problems.append(("learning-missing", len(missing), missing[:5]))
+    if extra:
+        problems.append(("learning-extra", len(extra), extra[:5]))
+    brk_types = {"pre", "root", "suf", "word"}
+    stat = {"ipa": 0, "brk": 0, "near": 0, "ex": 0}
+    for k, L in learning.items():
+        if not isinstance(L, dict):
+            problems.append(("learning-entry", k))
+            continue
+        ipa = L.get("ipa")
+        if ipa is not None:
+            if not (isinstance(ipa, str) and len(ipa) > 2 and ipa.startswith("/") and ipa.endswith("/")):
+                problems.append(("learning-ipa", k, ipa))
+            else:
+                stat["ipa"] += 1
+        else:
+            problems.append(("learning-ipa-missing", k))
+        brk = L.get("brk")
+        if brk is not None:
+            if not isinstance(brk, list) or not brk:
+                problems.append(("learning-brk", k))
+            else:
+                for part in brk:
+                    if not (isinstance(part, list) and len(part) == 3 and part[0] in brk_types
+                            and isinstance(part[1], str) and part[1].strip()
+                            and isinstance(part[2], str) and part[2].strip()):
+                        problems.append(("learning-brk-part", k, part))
+                stat["brk"] += 1
+        near = L.get("near")
+        if near is not None:
+            if not isinstance(near, list) or not near:
+                problems.append(("learning-near", k))
+            else:
+                for n in near:
+                    if not isinstance(n, dict) or n.get("id") not in ids or not n.get("en") or not n.get("tag"):
+                        problems.append(("learning-near-item", k, n))
+                stat["near"] += 1
+        ex = L.get("ex")
+        if not isinstance(ex, list) or not ex:
+            problems.append(("learning-ex-missing", k))
+        else:
+            if len(ex) > 3:
+                problems.append(("learning-ex-too-many", k, len(ex)))
+            for e in ex:
+                if not isinstance(e, dict) or not str(e.get("en", "")).strip() or not str(e.get("src", "")).strip():
+                    problems.append(("learning-ex-item", k, e))
+                elif len(str(e["en"])) > 320:
+                    problems.append(("learning-ex-long", k, len(str(e["en"]))))
+            stat["ex"] += 1
+    return problems, stat
 
 
 def parse_answer_key(ans):
@@ -278,6 +347,8 @@ def build_route(route):
 def main():
     vocab = load("vocab.json")
     groups, themes, topics, vprob, _ = build_vocab(vocab)
+    learning = load("learning.json")
+    lnprob, lnstat = build_learning(learning, vocab)
     route = load("route.json")
     rprob = build_route(route)
     reading = load("reading.json")
@@ -299,6 +370,7 @@ def main():
         "schedule": exam["schedule"],
         "links": exam["links"],
         "vocab": vocab,
+        "learning": learning,
         "groups": groups,
         "vocabThemes": themes,
         "vocabTopics": topics,
@@ -337,12 +409,13 @@ def main():
     print("vocab:", len(vocab), dict(c))
     print("  groups:", {k: v["count"] for k, v in groups.items()})
     print("  themes:", len(themes), "topics:", len(topics), "dup ids:", dup_ids[:5])
+    print("learning:", lnstat)
     print("route:", len(route["lessons"]), "lessons; quiz items:", sum(len(l["quiz"]) for l in route["lessons"]))
     print("reading:", len(reading["sets"]), "sets;", data["reading"]["questionCount"], "questions; per set:", [s["questionCount"] for s in reading["sets"]])
     print("listening:", len(listening["sets"]), "sets;", data["listening"]["questionCount"], "questions")
     for m in writing["models"]:
         print("model", m["part"], m["kind"], "words:", m["words"], "OK" if m["inRange"] else "OUT OF RANGE")
-    problems = vprob + rprob + rdprob + lprob
+    problems = vprob + rprob + rdprob + lprob + lnprob
     if problems:
         print("!! problems:", len(problems))
         for p in problems[:30]:

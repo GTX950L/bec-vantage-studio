@@ -7,6 +7,7 @@ BEC 中级备考工作台（BEC Vantage Studio）
 本协议适用于本仓库及本站页面中的全部原创内容（下称「内容」），包括但不限于：
 
   1. 词库 data/source/vocab.json 及生成后的 assets/data.js 中的词条、词性标注、中文释义与分类；
+  1a. 词条学习解析 data/source/learning.json 及生成后的 assets/data.js 中的构词拆解、短语逐词释义、形近 / 易混词配对、例句与译文（**其中的词条音标除外**，见第三条）；
   2. 阅读训练 data/source/reading.json 中的短文、题目、选项、答案与解析；
   3. 学习路线 data/source/route.json 中的讲义、表达、例句、小练、答案与解析；
   4. 听力模拟 data/source/listening.json 中的录音文本、题目、选项、可接受答案与解析；
@@ -33,6 +34,7 @@ BEC 中级备考工作台（BEC Vantage Studio）
 
 三、第三方权利
 
+  - 词条音标（data/source/learning.json 中每条词条的 ipa 字段）取自开源音标数据集 ipa-dict：其 en_UK 数据派生自 ipacards 项目（GPL 3.0），en_US 数据派生自 cmudict-ipa（MIT）。该部分不适用本协议第一条与第二条，其权利归原作者，按原许可使用并署名，详见 NOTICE.md；
   - 「BEC」「Cambridge」等名称与商标归 Cambridge University Press & Assessment 及其关联机构所有；
   - 本站页面涉及的考试结构、时长、题量、通过线、报名时间等事实信息属于公开信息，不纳入第一条的原创内容范围，本站不对其主张权利；
   - 本站与 Cambridge University Press & Assessment、British Council、教育部教育考试院均无关联、未获其授权或背书。
