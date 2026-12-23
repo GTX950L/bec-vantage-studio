@@ -4,11 +4,14 @@
 
 用法：python scripts/check.py
 检查项：
-  1. 词库：本地抽取条数、每个词条都有中文释义
+  1. 词库 data/source/vocab.json：条数、释义、id 唯一、origin 必填为「原创」、分类与主题合法
   2. 写作范文：词数落在 40–50 / 120–140 区间
-  3. 阅读 Part 2：每个空都有答案与解析，答案字母都在选项内
-  4. 口语 Part 2：话题数 > 0
-  5. assets/data.js 存在且包含 window.BEC_DATA
+  3. 阅读：5 个 Part 共 45 题，每个答案 / 解析齐全且选项合法
+  4. 学习路线：18 课，每课有讲义、例句与小练，小练答案合法
+  5. 听力：每套 3 个部分 30 题，答案 / 解析齐全
+  6. 口语：Part 2 话题数 > 0
+  7. assets/data.js 存在、格式正确、与数据源一致
+  8. 禁词门禁：data/、页面与文档（README / NOTICE 等）中不得出现本地路径或第三方来源字样
 """
 import json
 import os
@@ -16,9 +19,14 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOCAL = os.path.join(ROOT, "data", "local")
 SRC = os.path.join(ROOT, "data", "source")
 BUNDLE = os.path.join(ROOT, "assets", "data.js")
+APP = os.path.join(ROOT, "assets", "app.js")
+THEMES = ["work", "org", "finance", "bank", "trade", "sales", "mkt", "prod",
+          "office", "tech", "travel", "law", "econ", "gen"]
+CATS = ["core", "phrase", "dept", "job", "exam", "topic", "theme"]
+FORBID = ["B 盘", "B盘", "本地 BEC", "中级配套听力", "真题", "精讲", "官方词表",
+          "有道", "百度", "media.json", "extract_local", "视频\\s*\\d+\\s*个", "\\d+(\\.\\d+)?\\s*MB"]
 
 errors = []
 
@@ -32,33 +40,170 @@ def words(text):
     return len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'\u2019\-]*", text))
 
 
-def main():
-    vocab = load(os.path.join(LOCAL, "vocab.json"))
-    core = load(os.path.join(SRC, "vocab_core.json"))
-    expl = load(os.path.join(SRC, "vocab_exam_phrases.json"))
-    missing = []
-    for it in vocab:
-        zh = ""
-        if it["cat"] == "core":
-            zh = (core["n"] if it.get("kind") == "n" else core["v"]).get(it["en"], "")
-        elif it["cat"] == "exam":
-            zh = expl.get(it["en"], "")
-        else:
-            zh = it.get("zh", "")
-        if not zh:
-            missing.append(it["en"])
-    if missing:
-        errors.append("词库缺中文释义 %d 条：%s" % (len(missing), missing[:5]))
-    print("本地词库：%d 条，缺释义 %d 条" % (len(vocab), len(missing)))
+def scan_forbid(rel):
+    path = os.path.join(ROOT, rel)
+    if not os.path.exists(path):
+        return
+    text = open(path, encoding="utf-8").read()
+    for pat in FORBID:
+        m = re.search(pat, text, re.I)
+        if m:
+            errors.append("禁词门禁：%s 出现「%s」（%s）" % (rel, m.group(0), pat))
+    print("禁词检查 %s：OK" % rel)
 
-    official = load(os.path.join(SRC, "vocab_official.json"))
-    zhenti = load(os.path.join(SRC, "vocab_zhenti.json"))
-    for name, arr in (("官方词表", official), ("真题高频词", zhenti)):
-        bad = [it["en"] for it in arr if not it.get("zh")]
-        if bad:
-            errors.append("%s缺中文释义 %d 条：%s" % (name, len(bad), bad[:5]))
-        print("%s：%d 条，缺释义 %d 条" % (name, len(arr), len(bad)))
-    print("合并前合计：%d 条（跨分类去重后以 assets/data.js 为准）" % (len(vocab) + len(official) + len(zhenti)))
+
+def scan_forbid_dir():
+    for base in (os.path.join("data", "source"), os.path.join("data", "local")):
+        d = os.path.join(ROOT, base)
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            if fn.endswith((".json", ".md", ".txt")):
+                scan_forbid(os.path.join(base, fn))
+
+
+def check_vocab(vocab):
+    for it in vocab:
+        if not it.get("zh"):
+            errors.append("词库缺中文释义：%s" % it.get("en"))
+        if not it.get("id"):
+            errors.append("词库缺 id：%s" % it.get("en"))
+        if it.get("cat") not in CATS:
+            errors.append("词库分类非法：%s %s" % (it.get("en"), it.get("cat")))
+        if it.get("origin") != "原创":
+            errors.append("词条 origin 不是「原创」：%s" % it.get("en"))
+        if it.get("cat") == "theme" and it.get("topic") not in THEMES:
+            errors.append("主题词 topic 非法：%s %s" % (it.get("en"), it.get("topic")))
+    ids = [x["id"] for x in vocab]
+    if len(ids) != len(set(ids)):
+        errors.append("vocab.json 词条 id 有重复")
+    by_en = {}
+    for x in vocab:
+        by_en.setdefault(x["en"].strip().lower(), []).append(x)
+    bad_dup = []
+    for k, arr in by_en.items():
+        if len(arr) > 1:
+            ok = len(arr) == 2 and all(x["cat"] == "core" for x in arr) and set(x.get("kind") for x in arr) == {"n", "v"}
+            if not ok:
+                bad_dup.append(k)
+    if bad_dup:
+        errors.append("vocab.json 同一拼写出现多条：%s" % sorted(bad_dup)[:8])
+    cats = {}
+    for x in vocab:
+        cats[x["cat"]] = cats.get(x["cat"], 0) + 1
+    print("词库源：%d 条（%s）" % (len(vocab), " ".join("%s=%d" % kv for kv in sorted(cats.items()))))
+    return cats
+
+
+def check_reading(reading):
+    parts = reading.get("parts", [])
+    if len(parts) != 5:
+        errors.append("阅读应有 5 个 Part，实际 %d" % len(parts))
+    total = 0
+    for p in parts:
+        t = p.get("type")
+        if not p.get("instr"):
+            errors.append("阅读 %s 缺说明" % p.get("key"))
+        if t == "gaps":
+            ids = set(o[0] for o in p["options"])
+            gaps = []
+            for para in p["paragraphs"]:
+                for tok in para:
+                    if isinstance(tok, dict) and "gap" in tok:
+                        gaps.append(str(tok["gap"]))
+            if sorted(gaps) != sorted(p["answers"].keys()):
+                errors.append("阅读 %s 空号与答案不匹配：%s vs %s" % (p["key"], gaps, sorted(p["answers"].keys())))
+            for g in gaps:
+                if p["answers"].get(g) not in ids:
+                    errors.append("阅读 %s 空 (%s) 答案不在选项内" % (p["key"], g))
+                if not p.get("explain", {}).get(g):
+                    errors.append("阅读 %s 空 (%s) 缺解析" % (p["key"], g))
+            total += len(gaps)
+        elif t == "match":
+            ids = set(x["id"] for x in p["texts"])
+            for it in p["items"]:
+                if it.get("ans") not in ids or not it.get("why"):
+                    errors.append("阅读 %s 题 %s 答案或解析有误" % (p["key"], it.get("n")))
+            total += len(p["items"])
+        elif t in ("mcq", "cloze", "correct"):
+            for it in p["items"]:
+                if t == "correct":
+                    if "ans" not in it or not it.get("why"):
+                        errors.append("阅读 %s 题 %s 缺答案或解析" % (p["key"], it.get("n")))
+                    elif it["ans"] and not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
+                        errors.append("阅读 %s 题 %s 的多余词不在句子里：%s" % (p["key"], it.get("n"), it["ans"]))
+                else:
+                    if not (0 <= it.get("a", -1) < len(it.get("opts", []))) or not it.get("why"):
+                        errors.append("阅读 %s 题 %s 答案或解析有误" % (p["key"], it.get("n")))
+                    if t == "cloze" and len(it.get("opts", [])) != 4:
+                        errors.append("阅读 %s 完形题 %s 不是四个选项" % (p["key"], it.get("n")))
+            total += len(p["items"])
+        else:
+            errors.append("阅读 %s 题型未知：%s" % (p.get("key"), t))
+    if total != 45:
+        errors.append("阅读总题数应为 45，实际 %d" % total)
+    print("阅读：%d 个 Part，%d 题" % (len(parts), total))
+
+
+def check_route(route):
+    lessons = route.get("lessons", [])
+    if len(lessons) != 18:
+        errors.append("学习路线应为 18 课，实际 %d" % len(lessons))
+    for l in lessons:
+        if l.get("theme") not in THEMES:
+            errors.append("路线 %s 关联主题非法：%s" % (l.get("key"), l.get("theme")))
+        if not l.get("summary") or not l.get("focus"):
+            errors.append("路线 %s 缺导读或考点" % l.get("key"))
+        if len(l.get("exprs", [])) != 6 or len(l.get("examples", [])) != 2 or len(l.get("quiz", [])) != 3:
+            errors.append("路线 %s 内容条数不符（应 6 表达 / 2 例句 / 3 小练）" % l.get("key"))
+        for q in l.get("quiz", []):
+            if not (0 <= q.get("a", -1) < len(q.get("opts", []))) or not q.get("why"):
+                errors.append("路线 %s 小练答案或解析有误" % l.get("key"))
+    print("学习路线：%d 课，小练 %d 题" % (len(lessons), sum(len(l.get("quiz", [])) for l in lessons)))
+
+
+def check_listening(listening):
+    sets = listening.get("sets", [])
+    if not sets:
+        errors.append("听力没有模拟套")
+    for st in sets:
+        total = 0
+        for p in st.get("parts", []):
+            t = p.get("type")
+            if t == "fill":
+                for rec in p.get("recordings", []):
+                    if not rec.get("lines"):
+                        errors.append("听力 %s 录音缺文本" % rec.get("title"))
+                    for it in rec.get("items", []):
+                        total += 1
+                        if not it.get("ans") or not it.get("why"):
+                            errors.append("听力 %s 填空 %s 缺答案或解析" % (st.get("id"), it.get("n")))
+            elif t == "match":
+                ids = set(s["id"] for s in p["speakers"])
+                for sp in p["speakers"]:
+                    if not sp.get("lines"):
+                        errors.append("听力 %s 说话人 %s 缺文本" % (st.get("id"), sp.get("id")))
+                for it in p.get("items", []):
+                    total += 1
+                    if it.get("ans") not in ids or not it.get("why"):
+                        errors.append("听力 %s 匹配 %s 答案或解析有误" % (st.get("id"), it.get("n")))
+            elif t == "mcq":
+                if not p.get("lines"):
+                    errors.append("听力 %s 长对话缺文本" % st.get("id"))
+                for it in p.get("items", []):
+                    total += 1
+                    if not (0 <= it.get("a", -1) < len(it.get("opts", []))) or not it.get("why"):
+                        errors.append("听力 %s 选择 %s 答案或解析有误" % (st.get("id"), it.get("n")))
+            else:
+                errors.append("听力 %s 题型未知：%s" % (st.get("id"), t))
+        if total != 30:
+            errors.append("听力 %s 应为 30 题，实际 %d" % (st.get("id"), total))
+        print("听力 %s：3 部分 %d 题" % (st.get("id"), total))
+
+
+def main():
+    vocab = load(os.path.join(SRC, "vocab.json"))
+    cats = check_vocab(vocab)
 
     writing = load(os.path.join(SRC, "writing.json"))
     for m in writing["models"]:
@@ -68,22 +213,12 @@ def main():
             errors.append("范文 %s 词数 %d 不在 %d–%d" % (m.get("id", "?"), n, lo, hi))
         print("范文 part%d %-8s %3d 词 %s" % (m["part"], m.get("kind", ""), n, "OK" if lo <= n <= hi else "OUT"))
 
-    reading = load(os.path.join(SRC, "reading.json"))["exercise"]
-    letters = set(o[0] for o in reading["options"])
-    gaps = []
-    for para in reading["paragraphs"]:
-        for tok in para:
-            if isinstance(tok, dict) and not tok.get("example"):
-                gaps.append(tok["gap"])
-    ans = reading["answers"]
-    for g in gaps:
-        if g not in ans:
-            errors.append("阅读空 (%s) 没有答案" % g)
-        elif ans[g] not in letters:
-            errors.append("阅读空 (%s) 答案 %s 不在选项内" % (g, ans[g]))
-        if g not in reading.get("explain", {}):
-            errors.append("阅读空 (%s) 没有解析" % g)
-    print("阅读 Part 2：%d 个空，答案 %s，选项 %d 个" % (len(gaps), "".join(ans.get(g, "?") for g in gaps), len(letters)))
+    reading = load(os.path.join(SRC, "reading.json"))
+    check_reading(reading)
+    route = load(os.path.join(SRC, "route.json"))
+    check_route(route)
+    listening = load(os.path.join(SRC, "listening.json"))
+    check_listening(listening)
 
     speaking = load(os.path.join(SRC, "speaking.json"))
     if not speaking.get("part2"):
@@ -104,42 +239,45 @@ def main():
                 errors.append("assets/data.js 解析失败：%s" % e)
                 data = None
             if data:
-                ids = [x["id"] for x in data["vocab"]]
-                ens = [x["en"].strip().lower() for x in data["vocab"]]
-                if len(ids) != len(set(ids)):
-                    errors.append("data.js 词条 id 有重复")
-                by_en = {}
-                for x in data["vocab"]:
-                    by_en.setdefault(x["en"].strip().lower(), []).append(x)
-                bad_dup = []
-                for k, arr in by_en.items():
-                    if len(arr) > 1:
-                        # 仅允许核心词库的 名词/动词 同形各留一条（用词性角标区分）
-                        ok = len(arr) == 2 and all(x["cat"] == "core" for x in arr) and \
-                            set(x.get("kind") for x in arr) == {"n", "v"}
-                        if not ok:
-                            bad_dup.append(k)
-                if bad_dup:
-                    errors.append("data.js 同一拼写出现多条：%s" % sorted(bad_dup)[:8])
-                nozh = [x["en"] for x in data["vocab"] if not x.get("zh")]
-                if nozh:
-                    errors.append("data.js 有 %d 条缺释义：%s" % (len(nozh), nozh[:5]))
-                cats = {}
-                for x in data["vocab"]:
-                    cats[x["cat"]] = cats.get(x["cat"], 0) + 1
+                v = data["vocab"]
+                if len(v) != len(vocab):
+                    errors.append("data.js 词条数 %d 与源 %d 不一致，请重跑 build_data.py" % (len(v), len(vocab)))
+                if [x["id"] for x in v] != [x["id"] for x in vocab]:
+                    errors.append("data.js 词条顺序 / id 与源不一致，请重跑 build_data.py")
+                if any(x["cat"] in ("official", "zhenti") for x in v):
+                    errors.append("data.js 仍含旧分类 official / zhenti")
                 g = data.get("groups", {})
                 if g.get("dept", {}).get("count") != cats.get("dept", 0) + cats.get("job", 0):
                     errors.append("groups.dept.count 与数据不符")
-                for key in ("official", "zhenti", "phrase", "topic", "exam"):
+                for key in ("phrase", "topic", "exam", "theme"):
                     if g.get(key, {}).get("count") != cats.get(key, 0):
-                        errors.append("groups.%s.count=%s 与实际 %d 不符" % (key, g.get(key, {}).get("count"), cats.get(key, 0)))
-                if g.get("core_n", {}).get("count") != sum(1 for x in data["vocab"] if x["cat"] == "core" and x.get("kind") == "n") or \
-                   g.get("core_v", {}).get("count") != sum(1 for x in data["vocab"] if x["cat"] == "core" and x.get("kind") == "v"):
+                        errors.append("groups.%s.count 与实际不符" % key)
+                if g.get("core_n", {}).get("count") != sum(1 for x in v if x["cat"] == "core" and x.get("kind") == "n") or \
+                   g.get("core_v", {}).get("count") != sum(1 for x in v if x["cat"] == "core" and x.get("kind") == "v"):
                     errors.append("groups.core_n/core_v.count 与数据不符")
-                print("data.js 词库：%d 条（%s）" % (len(data["vocab"]), " ".join("%s=%d" % kv for kv in sorted(cats.items()))))
-                print("data.js 路线：%d 单元 / %d 讲；分组：" % (data["route"]["unitCount"], data["route"]["lessonCount"]),
-                      " ".join("%s=%d" % (k, v["count"]) for k, v in g.items()))
+                if len(data.get("vocabThemes", [])) != 14 or sum(t["count"] for t in data["vocabThemes"]) != cats.get("theme", 0):
+                    errors.append("vocabThemes 不是 14 个主题或计数不符")
+                if len(data["route"]["lessons"]) != len(route["lessons"]):
+                    errors.append("data.js 路线课数与源不一致")
+                if len(data["reading"]["parts"]) != 5:
+                    errors.append("data.js 阅读 Part 数不是 5")
+                if len(data["listening"]["sets"]) != len(listening["sets"]):
+                    errors.append("data.js 听力套数与源不一致")
+                print("data.js 词库：%d 条；路线 %d 课；阅读 %d Part；听力 %d 套；分组：%s" % (
+                    len(v), len(data["route"]["lessons"]), len(data["reading"]["parts"]), len(data["listening"]["sets"]),
+                    " ".join("%s=%d" % (k, g[k]["count"]) for k in g)))
         print("data.js：%.1f KB" % (os.path.getsize(BUNDLE) / 1024.0))
+
+    scan_forbid_dir()
+    scan_forbid("assets/app.js")
+    scan_forbid("index.html")
+    scan_forbid("manifest.webmanifest")
+    scan_forbid("sw.js")
+    scan_forbid("README.md")
+    scan_forbid("NOTICE.md")
+    for gone in ("data/local", "scripts/extract_local.py"):
+        if os.path.exists(os.path.join(ROOT, gone)):
+            errors.append("仍存在本地依赖文件：%s" % gone)
 
     if errors:
         print("\nFAILED:")

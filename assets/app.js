@@ -15,7 +15,7 @@
     ['writing', '写作工坊'],
     ['speaking', '口语工坊'],
     ['reading', '阅读训练'],
-    ['listening', '听力资源']
+    ['listening', '听力模拟']
   ];
 
   /* 记忆模型：每个词答对一次升一级；第 1/2/3 次复习分别安排在 1/3/7 天后；
@@ -31,6 +31,7 @@
     ssub: 'p1',
     vcat: 'all',
     vtopic: '',
+    vtheme: '',
     vq: '',
     vonly: false,
     vmode: 'list',
@@ -40,7 +41,11 @@
     spell: null,
     wpick: D.writing.prompts[0].id,
     wfull: false,
-    readingAns: {},
+    rpart: 'p1',
+    lpart: 'p1',
+    lset: 0,
+    lshow: false,
+    lrate: 1,
     ioMsg: ''
   };
 
@@ -69,9 +74,40 @@
     }
     return out;
   }
-  /* 每日新词上限（8 / 12 / 20）：给「背完 3478 词」算出来的配额封顶，避免每天几十个做不完 */
+  /* 每日新词上限（8 / 12 / 20）：给「背完整个词库」算出来的配额封顶，避免每天几十个做不完 */
   function normDailyCap(v) { return (v === 8 || v === 12 || v === 20) ? v : 12; }
   function dailyCap() { return normDailyCap(state.settings && state.settings.dailyCap); }
+  /* 阅读进度：{ parts: { p1: { ans: {n: 选项}, checked: true } } } */
+  function normReading(r) {
+    var out = { parts: {} };
+    if (r && r.parts && typeof r.parts === 'object') {
+      for (var k in r.parts) {
+        var v = r.parts[k];
+        if (v && typeof v === 'object') out.parts[k] = { ans: (v.ans && typeof v.ans === 'object') ? v.ans : {}, checked: !!v.checked };
+      }
+    }
+    return out;
+  }
+  /* 听力进度：{ sets: { s1: { done: 0|1, parts: { p1: { ans: {n: 值}, checked: true } } } } } */
+  function normListening(l) {
+    var out = { sets: {} };
+    if (l && l.sets && typeof l.sets === 'object') {
+      for (var k in l.sets) {
+        var v = l.sets[k];
+        if (v && typeof v === 'object') {
+          var parts = {};
+          if (v.parts && typeof v.parts === 'object') {
+            for (var p in v.parts) {
+              var pv = v.parts[p];
+              if (pv && typeof pv === 'object') parts[p] = { ans: (pv.ans && typeof pv.ans === 'object') ? pv.ans : {}, checked: !!pv.checked };
+            }
+          }
+          out.sets[k] = { done: v.done ? 1 : 0, parts: parts };
+        }
+      }
+    }
+    return out;
+  }
   function normalize(s) {
     s = s && typeof s === 'object' ? s : {};
     var daily = s.daily && s.daily.date === todayStr() ? s.daily : { date: todayStr(), newDone: 0, revDone: 0 };
@@ -82,8 +118,8 @@
       writing: s.writing || {},
       speaking: s.speaking || {},
       rubric: s.rubric || {},
-      reading: s.reading || {},
-      listening: s.listening && s.listening.sets ? s.listening : { sets: {} },
+      reading: normReading(s.reading),
+      listening: normListening(s.listening),
       daily: daily,
       days: normDays(s.days),
       settings: {
@@ -506,6 +542,7 @@
     spkToken++;
     spkText = '';
     spkKeep = [];
+    if (lPlay) { lPlay = ''; syncListenBtns(); }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     refreshSayBtns();
   }
@@ -557,6 +594,78 @@
   function autoSpeak(text) {
     if (state.settings && state.settings.speak !== false) speak(text);
   }
+  /* ---------------- 听力模拟：按角色分配音色、顺序播放 ---------------- */
+  var lPlay = ''; // 正在播放的听力条目标识（setIdx|partKey|recIdx）
+  function pickSpkVoice(gender) {
+    var ev = enVoices(), i, v;
+    var fem = /sonia|libby|maisie|hazel|susan|serena|kate|charlotte|female|emma|aria|jenny|michelle|samantha|victoria|karen|moira|tessa/i;
+    var mal = /ryan|thomas|george|daniel|oliver|arthur|male[^a-z]|david|mark|guy|james|eric|brian|alex/i;
+    for (i = 0; i < ev.length; i++) {
+      v = ev[i];
+      if (gender === 'F' && fem.test(v.name)) return v;
+      if (gender === 'M' && mal.test(v.name)) return v;
+    }
+    // 没有明显性别标识的音色池：按可用音色轮流分配，保证不同角色声音不同
+    var gb = [];
+    for (i = 0; i < ev.length; i++) if (/^en[-_]GB/i.test(ev[i].lang)) gb.push(ev[i]);
+    var pool = gb.length >= 2 ? gb : ev;
+    if (!pool.length) return pickVoice();
+    var off = gender === 'F' ? 0 : 1;
+    return pool[off % pool.length];
+  }
+  function syncListenBtns() {
+    var btns = document.querySelectorAll('[data-act="l-play"]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = !!lPlay && btns[i].getAttribute('data-k') === lPlay;
+      btns[i].textContent = on ? '⏹ 停止' : (btns[i].getAttribute('data-lab') || '▶ 播放');
+      btns[i].classList.toggle('on', on);
+    }
+  }
+  function stopListen() {
+    if (!lPlay) return;
+    lPlay = '';
+    stopSpeak();
+    syncListenBtns();
+  }
+  /* lines: [['F', '文本'], ...]；同一段内相邻同角色台词合并成一条 utterance，减少停顿 */
+  function playListen(key, lines, rate) {
+    if (lPlay === key) { stopListen(); return; }
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') { toast('当前浏览器不支持朗读'); return; }
+    try {
+      var synth = window.speechSynthesis;
+      if (isOffline() && !hasLocalEnVoice()) {
+        var warnAt = Date.now();
+        if (warnAt - (playListen._warnAt || 0) > 8000) { playListen._warnAt = warnAt; toast('当前离线，英文朗读可能无声（联网后恢复）'); }
+      }
+      stopSpeak();
+      var token = spkToken;
+      lPlay = key;
+      var chunks = [], cur = null;
+      for (var i = 0; i < lines.length; i++) {
+        var spk = lines[i][0], txt = String(lines[i][1] || '').trim();
+        if (!txt) continue;
+        if (cur && cur.spk === spk && (cur.text.length + txt.length) < 220) cur.text += ' ' + txt;
+        else { cur = { spk: spk, text: txt }; chunks.push(cur); }
+      }
+      var last = chunks.length - 1;
+      for (var c = 0; c < chunks.length; c++) {
+        var u = new SpeechSynthesisUtterance(chunks[c].text);
+        var v = pickSpkVoice(chunks[c].spk);
+        u.lang = v && v.lang ? v.lang : 'en-GB';
+        u.rate = rate || 1;
+        if (v) u.voice = v;
+        if (c === last) {
+          u.onend = u.onerror = function () {
+            if (token !== spkToken) return;
+            lPlay = ''; spkKeep = []; syncListenBtns();
+          };
+        }
+        spkKeep.push(u);
+        synth.speak(u);
+      }
+      syncListenBtns();
+    } catch (e) { lPlay = ''; syncListenBtns(); }
+  }
   if (window.speechSynthesis) {
     loadVoices();
     try { window.speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { /* 老浏览器用 onvoiceschanged */ }
@@ -565,24 +674,28 @@
 
   function stats() {
     var vc = vocabCounts();
-    var routeDone = countObj(state.route);
+    var routeDone = 0;
+    for (var r = 0; r < D.route.lessons.length; r++) if (state.route[D.route.lessons[r].key]) routeDone++;
     var writingDone = 0;
     D.writing.prompts.forEach(function (p) { if (state.writing[p.id] && state.writing[p.id].done) writingDone++; });
     var spDone = 0;
     for (var j = 0; j < D.speaking.part2.length; j++) if (state.speaking['t' + j]) spDone++;
-    var sets = (state.listening && state.listening.sets) || {};
+    var rdParts = (state.reading && state.reading.parts) || {};
+    var readingDone = 0;
+    D.reading.parts.forEach(function (p) { if (rdParts[p.key] && rdParts[p.key].checked) readingDone++; });
+    var lSets = (state.listening && state.listening.sets) || {};
     var listenDone = 0;
-    D.listening.media.forEach(function (s) { if (sets[s.name]) listenDone++; });
+    D.listening.sets.forEach(function (s) { if (lSets[s.id] && lSets[s.id].done) listenDone++; });
     return {
       mastered: vc.mastered, reviewing: vc.reviewing, due: vc.due, unseen: vc.unseen,
       vocabTotal: D.vocab.length,
       newQuota: newQuota(vc),
       dailyNew: ensureDaily().newDone || 0, dailyRev: ensureDaily().revDone || 0,
-      routeDone: routeDone, routeTotal: D.route.unitCount,
+      routeDone: routeDone, routeTotal: D.route.lessons.length,
       writingDone: writingDone, writingTotal: D.writing.prompts.length,
       spDone: spDone, spTotal: D.speaking.part2.length,
-      readingDone: state.reading && state.reading.checked ? 1 : 0, readingTotal: 1,
-      listenDone: listenDone, listenTotal: D.listening.media.length
+      readingDone: readingDone, readingTotal: D.reading.parts.length,
+      listenDone: listenDone, listenTotal: D.listening.sets.length
     };
   }
 
@@ -611,11 +724,11 @@
     var cd = d === null ? '—' : (d >= 0 ? d : '已过 ' + Math.abs(d));
     var cap = dailyCap();
     var extras = [];
-    var nextUnit = null;
-    for (var i = 0; i < D.route.units.length; i++) {
-      if (!state.route[D.route.units[i].dir]) { nextUnit = D.route.units[i]; break; }
+    var nextLesson = null;
+    for (var i = 0; i < D.route.lessons.length; i++) {
+      if (!state.route[D.route.lessons[i].key]) { nextLesson = D.route.lessons[i]; break; }
     }
-    if (nextUnit) extras.push(['route', '学习路线 · 第 ' + nextUnit.idx + ' 单元', nextUnit.title + (nextUnit.en ? '（' + nextUnit.en + '）' : '')]);
+    if (nextLesson) extras.push(['route', '学习路线 · 第 ' + nextLesson.idx + ' 课', nextLesson.title + (nextLesson.en ? '（' + nextLesson.en + '）' : '')]);
     for (var w = 0; w < D.writing.prompts.length; w++) {
       var p = D.writing.prompts[w];
       if (!(state.writing[p.id] && state.writing[p.id].done)) {
@@ -629,8 +742,13 @@
         break;
       }
     }
-    if (!s.readingDone) extras.push(['reading', '阅读训练 · Part 2 补句填空', '一篇 ACQUISITION，5 个空，做完对答案']);
-    if (s.listenDone < s.listenTotal) extras.push(['listening', '听力精听 · 已练 ' + s.listenDone + ' / ' + s.listenTotal + ' 套', '选一套真题听力，按精听五步法练一遍并打勾']);
+    var nextRd = null;
+    for (var rp = 0; rp < D.reading.parts.length; rp++) {
+      var rpart = D.reading.parts[rp];
+      if (!(state.reading.parts[rpart.key] && state.reading.parts[rpart.key].checked)) { nextRd = rpart; break; }
+    }
+    if (nextRd) extras.push(['reading', '阅读训练 · ' + nextRd.label + ' ' + nextRd.name, '已完成 ' + s.readingDone + ' / ' + s.readingTotal + ' 个部分，接着做 ' + nextRd.label]);
+    if (s.listenDone < s.listenTotal) extras.push(['listening', '听力模拟 · 已练 ' + s.listenDone + ' / ' + s.listenTotal + ' 套', '三部分 30 题，用浏览器语音播放，做完对答案']);
     if (!extras.length) extras.push(['exam', '全部模块都练过一遍了', '回到考试地图，按薄弱部分二刷']);
 
     /* 今日任务 = 3 件事：复习到期 → 背新词 → 1 个按星期轮换的模块；其余模块收进折叠（选做），做不完不欠账 */
@@ -700,11 +818,11 @@
 
       '<div class="grid g3" style="margin-top:16px">' +
         statCard('词库掌握', s.mastered + ' / ' + s.vocabTotal, pct(s.mastered, s.vocabTotal), 'vocab', '复习中 ' + s.reviewing + ' · 未学 ' + s.unseen) +
-        statCard('阅读训练', s.readingDone + ' / ' + s.readingTotal + ' 篇', pct(s.readingDone, s.readingTotal), 'reading', 'Part 2 补句填空') +
+        statCard('阅读训练', s.readingDone + ' / ' + s.readingTotal + ' 部分', pct(s.readingDone, s.readingTotal), 'reading', '5 个 Part · 45 题') +
         statCard('写作练习', s.writingDone + ' / ' + s.writingTotal + ' 篇', pct(s.writingDone, s.writingTotal), 'writing', 'Part 1 + Part 2') +
         statCard('口语话题', s.spDone + ' / ' + s.spTotal + ' 个', pct(s.spDone, s.spTotal), 'speaking', 'Part 2 话题卡') +
-        statCard('听力精听', s.listenDone + ' / ' + s.listenTotal + ' 套', pct(s.listenDone, s.listenTotal), 'listening', '本地配套听力') +
-        statCard('学习路线', s.routeDone + ' / ' + s.routeTotal + ' 单元', pct(s.routeDone, s.routeTotal), 'route', D.route.lessonCount + ' 讲导读') +
+        statCard('听力模拟', s.listenDone + ' / ' + s.listenTotal + ' 套', pct(s.listenDone, s.listenTotal), 'listening', '3 个部分 · 30 题') +
+        statCard('学习路线', s.routeDone + ' / ' + s.routeTotal + ' 课', pct(s.routeDone, s.routeTotal), 'route', '18 课自编讲义') +
       '</div>' +
 
       '<div class="card" style="margin-top:16px">' +
@@ -752,7 +870,7 @@
       '</div>' +
 
       '<div class="note" style="margin-top:16px">' +
-        '<b>怎么用：</b>公司电脑直接打开 GitHub Pages 就能用，所有内容都在页面里，不需要 B 盘资料。' +
+        '<b>怎么用：</b>公司电脑直接打开 GitHub Pages 就能用，所有内容都在页面里，不依赖本机文件或外部服务（只有朗读/听力播放用浏览器自带语音，需要联网才有音色）。' +
         '进度存在本机浏览器（localStorage），换电脑不会同步；可用下面的按钮导出 / 导入进度文件。' +
         '用 Edge 打开后还可以点地址栏右侧的安装图标，把本页装成桌面应用：有独立窗口和图标，断网也能打开（页面本体缓存在本机，学习进度照常保存）。' +
         '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
@@ -863,53 +981,78 @@
 
   views.route = function () {
     var r = D.route;
+    var s = stats();
+    var firstOpen = '';
+    for (var i = 0; i < r.lessons.length; i++) if (!state.route[r.lessons[i].key]) { firstOpen = r.lessons[i].key; break; }
+    var tlab = {};
+    (D.vocabThemes || []).forEach(function (t) { tlab[t.key] = t.label; });
+    function quizHTML(l, qi) {
+      var q = l.quiz[qi];
+      return '<div class="rq" data-rq="' + l.key + ':' + qi + '" style="margin:8px 0">' +
+        '<div class="small" style="margin-bottom:4px"><b>' + (qi + 1) + '.</b> ' + esc(q.q) + '</div>' +
+        q.opts.map(function (o, oi) {
+          return '<button class="btn ghost sm rq-opt" style="margin:2px 6px 2px 0" data-act="rqpick" data-k="' + esc(l.key) + '" data-i="' + qi + '" data-v="' + oi + '">' + esc(o) + '</button>';
+        }).join('') +
+        '<div class="small muted rq-why" style="margin-top:4px;display:none"></div></div>';
+    }
     return '' +
       '<div class="card">' +
-        '<h2 class="sec">学习路线 · ' + r.unitCount + ' 个单元 ' + r.lessonCount + ' 讲</h2>' +
-        '<p class="lead">视频在 B 盘（约 ' + r.sizeMb + ' MB），公司电脑无法直接播放；这里给出每个单元的主题导读、对应考试部分和关联词表，用文本也能学。</p>' +
+        '<h2 class="sec">学习路线 · ' + r.lessons.length + ' 课</h2>' +
+        '<p class="lead">按商务场景编排的 ' + r.lessons.length + ' 课自编讲义：每课一段导读、6 个核心表达、2 个例句和 3 道小练，对应到考试的各个部分。已学完 <b>' + s.routeDone + '</b> / ' + s.routeTotal + ' 课；点开一课就能学，练完勾选「已学完」。</p>' +
       '</div>' +
       '<div style="margin-top:14px">' +
-      r.units.map(function (u) {
-        var done = !!state.route[u.dir];
-        return '<div class="unit ' + (done ? 'done' : '') + '" style="margin-bottom:10px">' +
-          '<div class="u-idx">' + u.idx + '</div>' +
-          '<div class="u-body">' +
-            '<div class="u-head"><span class="u-title">' + esc(u.title) + '</span>' +
-            (u.en ? '<span class="u-en">' + esc(u.en) + '</span>' : '') + '</div>' +
-            '<div class="u-sum">' + esc(u.summary) + '</div>' +
-            (u.points.length ? '<ul class="u-points">' + u.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+      r.lessons.map(function (l) {
+        var done = !!state.route[l.key];
+        var open = l.key === firstOpen;
+        return '<details class="acc lesson"' + (open ? ' open' : '') + ' style="margin-bottom:10px">' +
+          '<summary><b>' + l.idx + ' · ' + esc(l.title) + '</b> <span class="small muted" lang="en-GB">' + esc(l.en) + '</span>' + (done ? ' <span class="pill ok">已学完</span>' : '') + '</summary>' +
+          '<div style="padding:10px 2px 2px">' +
             '<div class="u-meta">' +
-              (u.exam ? '<span class="pill">' + esc(u.exam) + '</span>' : '') +
-              '<span>' + u.videos + ' 个视频 · ' + u.sizeMb + ' MB</span>' +
-              (u.vocab ? '<button class="btn ghost sm" data-act="goto-vocab" data-v="' + u.vocab + '">看相关词汇 →</button>' : '') +
+              '<span class="pill">' + esc(l.focus) + '</span>' +
+              (l.theme ? '<button class="btn ghost sm" data-act="goto-vocab" data-v="' + esc(l.theme) + '">看相关词汇' + (tlab[l.theme] ? ' · ' + esc(tlab[l.theme]) : '') + ' →</button>' : '') +
             '</div>' +
+            '<p class="small" style="margin:8px 0">' + esc(l.summary) + '</p>' +
+            '<div class="grid g2">' +
+              '<div class="tpl"><b>核心表达</b><table class="tbl" lang="en-GB">' + l.exprs.map(function (e) {
+                return '<tr><td><b>' + esc(e[0]) + '</b> ' + sayBtn(e[0]) + '</td><td>' + esc(e[1]) + '</td></tr>';
+              }).join('') + '</table></div>' +
+              '<div class="tpl"><b>例句</b>' + l.examples.map(function (e) {
+                return '<div style="margin-bottom:8px"><div lang="en-GB">' + esc(e[0]) + ' ' + sayBtn(e[0]) + '</div><div class="small muted">' + esc(e[1]) + '</div></div>';
+              }).join('') + '</div>' +
+            '</div>' +
+            '<div class="tpl" style="margin-top:10px"><b>小练 · ' + l.quiz.length + ' 题</b>' +
+              l.quiz.map(function (q, qi) { return quizHTML(l, qi); }).join('') +
+            '</div>' +
+            '<label class="chk" style="margin-top:8px;display:inline-block"><input type="checkbox" data-act="route-done" data-v="' + esc(l.key) + '" ' + (done ? 'checked' : '') + '> 已学完这一课</label>' +
           '</div>' +
-          '<div class="u-act"><label class="chk"><input type="checkbox" data-act="route-done" data-v="' + esc(u.dir) + '" ' + (done ? 'checked' : '') + '> 已学完</label></div>' +
-        '</div>';
+        '</details>';
       }).join('') +
       '</div>';
   };
 
   views.vocab = function () {
-    var order = ['core_n', 'core_v', 'phrase', 'dept', 'topic', 'exam', 'official', 'zhenti'];
+    var order = ['core_n', 'core_v', 'phrase', 'dept', 'topic', 'exam', 'theme'];
     var cats = [['all', '全部 ' + D.vocab.length]];
     order.forEach(function (k) {
       if (D.groups && D.groups[k]) cats.push([k, D.groups[k].label + ' ' + D.groups[k].count]);
     });
     cats.push(['wrong', '错词本 ' + wrongCount()]);
-    var topics = [['', '全部主题'], ['culture', '公司文化'], ['hr', '人力资源'], ['ma', '公司并购'], ['marketing', '市场营销'], ['finance', '年报与财务']];
     var s = stats();
-    var localCount = D.vocab.filter(function (x) { return x.cat !== 'official' && x.cat !== 'zhenti'; }).length;
-
-    var topicRow = ui.vcat === 'topic' || (ui.vcat === 'all' && ui.vtopic) ? '<div class="vocab-bar" style="margin-top:-4px">' +
-      topics.map(function (t) {
-        return '<button class="chip ' + (ui.vtopic === t[0] ? 'on' : '') + '" data-act="vtopic" data-v="' + t[0] + '">' + t[1] + '</button>';
+    var topicRow = ui.vcat === 'topic' ? '<div class="vocab-bar" style="margin-top:-4px">' +
+      '<button class="chip ' + (!ui.vtopic ? 'on' : '') + '" data-act="vtopic" data-v="">全部主题</button>' +
+      (D.vocabTopics || []).map(function (t) {
+        return '<button class="chip ' + (ui.vtopic === t.key ? 'on' : '') + '" data-act="vtopic" data-v="' + esc(t.key) + '">' + esc(t.label) + ' ' + t.count + '</button>';
+      }).join('') + '</div>' : '';
+    var themeRow = ui.vcat === 'theme' ? '<div class="vocab-bar" style="margin-top:-4px;margin-bottom:0">' +
+      '<button class="chip ' + (!ui.vtheme ? 'on' : '') + '" data-act="vtheme" data-v="">全部 14 个主题</button>' +
+      (D.vocabThemes || []).map(function (t) {
+        return '<button class="chip ' + (ui.vtheme === t.key ? 'on' : '') + '" data-act="vtheme" data-v="' + esc(t.key) + '">' + esc(t.label) + ' ' + t.count + '</button>';
       }).join('') + '</div>' : '';
 
     return '' +
       '<div class="card">' +
         '<h2 class="sec">词库 · ' + D.vocab.length + ' 条</h2>' +
-        '<p class="lead">本地 8 份词表 ' + localCount + ' 条（核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、真题常用短语 ' + D.groups.exam.count + '）＋ 剑桥官方 Business Preliminary 词表 ' + D.groups.official.count + ' 条 ＋ 真题集第五辑高频词 ' + D.groups.zhenti.count + ' 条。已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b>。</p>' +
+        '<p class="lead">核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、高频短语 ' + D.groups.exam.count + '，再加按 14 个商务主题归类的商务主题词 ' + D.groups.theme.count + ' 条，合计 ' + D.vocab.length + ' 条。全部词条为本站自编释义（原创）。已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b>。</p>' +
         '<div class="vocab-bar">' + cats.map(function (c) {
           return '<button class="chip ' + (ui.vcat === c[0] ? 'on' : '') + '" data-act="vcat" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
         }).join('') +
@@ -919,7 +1062,7 @@
           '<button class="chip ' + (ui.vmode === 'quiz' ? 'on' : '') + '" data-act="vmode" data-v="quiz">选择题</button>' +
           '<button class="chip ' + (ui.vmode === 'spell' ? 'on' : '') + '" data-act="vmode" data-v="spell">拼写</button>' +
         '</div>' +
-        topicRow +
+        topicRow + themeRow +
       '</div>' +
       '<div id="vocabBody" style="margin-top:14px"></div>';
   };
@@ -930,6 +1073,7 @@
       if (ui.vcat === 'core_n') { if (!(it.cat === 'core' && it.kind === 'n')) return false; }
       else if (ui.vcat === 'core_v') { if (!(it.cat === 'core' && it.kind === 'v')) return false; }
       else if (ui.vcat === 'topic') { if (it.cat !== 'topic') return false; if (ui.vtopic && it.topic !== ui.vtopic) return false; }
+      else if (ui.vcat === 'theme') { if (it.cat !== 'theme') return false; if (ui.vtheme && it.topic !== ui.vtheme) return false; }
       else if (ui.vcat === 'dept') { if (!(it.cat === 'dept' || it.cat === 'job')) return false; }
       else if (ui.vcat === 'wrong') { if (!isWrong(it)) return false; }
       else if (ui.vcat !== 'all') { if (it.cat !== ui.vcat) return false; }
@@ -946,10 +1090,7 @@
   }
 
   function srcLabel(it) {
-    var s = it.src || '';
-    if (it.cat === 'official') return '官方词表';
-    if (it.cat === 'zhenti') return '真题第五辑';
-    return s.replace('阅读词汇—', '阅读·');
+    return it.src || '';
   }
 
   function listShellHTML() {
@@ -1532,65 +1673,175 @@
     return head + body;
   };
 
+  /* ---------------- 阅读训练（5 个 Part，45 题） ---------------- */
+  function readPart(key) {
+    for (var i = 0; i < D.reading.parts.length; i++) if (D.reading.parts[i].key === key) return D.reading.parts[i];
+    return D.reading.parts[0];
+  }
+  function readState(key) {
+    if (!state.reading || !state.reading.parts) state.reading = { parts: {} };
+    if (!state.reading.parts[key]) state.reading.parts[key] = { ans: {}, checked: false };
+    var ps = state.reading.parts[key];
+    if (!ps.ans) ps.ans = {};
+    return ps;
+  }
+  function readTotal(part) {
+    if (part.type === 'gaps') return Object.keys(part.answers).length;
+    return part.items.length;
+  }
+  function normCorr(v) {
+    return String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.。]+$/, '');
+  }
+  function readItemOk(part, it, ans) {
+    var v = ans[it.n];
+    if (part.type === 'match') return (v || '') === it.ans;
+    if (part.type === 'correct') return normCorr(v) === normCorr(it.ans || 'correct');
+    return v != null && String(v) === String(it.a);
+  }
+  function readCorrect(part, ans) {
+    var c = 0;
+    if (part.type === 'gaps') {
+      Object.keys(part.answers).forEach(function (k) { if ((ans[k] || '') === part.answers[k]) c++; });
+      return c;
+    }
+    part.items.forEach(function (it) { if (readItemOk(part, it, ans)) c++; });
+    return c;
+  }
+  function rResultHTML(part, st, ans) {
+    if (!st.checked) return '';
+    var total = readTotal(part), score = readCorrect(part, ans);
+    var inner = '';
+    if (part.type === 'gaps') {
+      inner = Object.keys(part.answers).map(function (k) {
+        var ok = (ans[k] || '') === part.answers[k];
+        return '<div class="ex"><b>(' + (part.start + parseInt(k, 10) - 1) + ') ' + esc(part.answers[k]) + '</b> ' +
+          (ok ? '<span class="pill ok">正确</span>' : '<span class="pill bad">你选了 ' + esc(ans[k] || '空') + '</span>') +
+          '<div style="margin-top:4px">' + esc(part.explain[k]) + '</div></div>';
+      }).join('');
+    } else {
+      inner = part.items.map(function (it) {
+        var ok = readItemOk(part, it, ans), right = '', mine = '';
+        if (part.type === 'match') { right = it.ans; mine = ans[it.n] || '空'; }
+        else if (part.type === 'correct') { right = it.ans ? it.ans : 'CORRECT'; mine = String(ans[it.n] == null ? '' : ans[it.n]).trim() || '空'; }
+        else { var L = ['A', 'B', 'C', 'D']; right = L[it.a] + '. ' + it.opts[it.a]; mine = ans[it.n] == null ? '空' : (L[ans[it.n]] + '. ' + it.opts[ans[it.n]]); }
+        return '<div class="ex"><b>' + (part.start + it.n - 1) + '</b> ' +
+          (ok ? '<span class="pill ok">正确</span>' : '<span class="pill bad">你选了 ' + esc(mine) + '</span>') +
+          (ok ? '' : ' <span class="small muted">正确答案：' + esc(right) + '</span>') +
+          '<div style="margin-top:4px">' + esc(it.why) + '</div></div>';
+      }).join('');
+    }
+    return '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / ' + total + '</b>' +
+      ' · 正确率 ' + Math.round(score / total * 100) + '%<div class="explain" style="margin-top:6px">' + inner + '</div></div>';
+  }
+  function rHeadHTML(parts, part) {
+    return '<div class="vocab-bar">' + parts.map(function (p) {
+      var ps = readState(p.key);
+      var tot = readTotal(p);
+      var sc = ps.checked ? readCorrect(p, ps.ans) : 0;
+      return '<button class="chip ' + (p.key === part.key ? 'on' : '') + '" data-act="rpart" data-v="' + p.key + '">' +
+        esc(p.label + ' ' + p.name) + (ps.checked ? ' · ' + sc + '/' + tot : '') + '</button>';
+    }).join('') + '</div>';
+  }
   views.reading = function () {
-    var ex = D.reading.exercise;
-    var checked = !!(state.reading && state.reading.checked);
-    var ans = state.reading && state.reading.ans ? state.reading.ans : ui.readingAns;
-    var score = 0;
-    Object.keys(ex.answers).forEach(function (k) { if (ans[k] === ex.answers[k]) score++; });
-
-    var speechParts = [];
-    ex.paragraphs.forEach(function (para) {
-      var ps = '';
-      para.forEach(function (tok) {
-        if (typeof tok === 'string') ps += tok;
-        else if (tok.example) ps += ' ' + (ex.answers['0'] || 'G') + ' ';
-        else ps += ' (' + tok.gap + ') ';
-      });
-      speechParts.push(ps.replace(/\s+/g, ' ').trim());
-    });
-    var passageSpeech = speechParts.join(' ');
-    var bodyHtml = ex.paragraphs.map(function (para) {
-      return '<p>' + para.map(function (tok) {
-        if (typeof tok === 'string') return esc(tok);
-        if (tok.example) return '<span class="gap"><span class="given">' + esc(ex.answers['0'] || 'G') + '</span></span>';
-        var g = tok.gap;
-        var val = ans[g] || '';
-        var cls = '';
-        if (checked) cls = val === ex.answers[g] ? 'correct' : 'wrong';
-        var opts = '<option value="">(' + g + ') 选一句</option>' + ex.options.map(function (o) {
-          return '<option value="' + o[0] + '"' + (val === o[0] ? ' selected' : '') + '>' + o[0] + '</option>';
+    var parts = D.reading.parts;
+    var part = readPart(ui.rpart || parts[0].key);
+    ui.rpart = part.key;
+    var st = readState(part.key), ans = st.ans;
+    var total = readTotal(part), score = st.checked ? readCorrect(part, ans) : 0;
+    var dis = st.checked ? ' disabled' : '';
+    var body = '';
+    if (part.type === 'match') {
+      body = '<div class="grid g2">' + part.texts.map(function (t) {
+        return '<div class="tpl"><b>' + esc(t.id) + '</b><div lang="en-GB" style="margin-top:4px">' + esc(t.body) + '</div></div>';
+      }).join('') + '</div>' +
+      '<div style="margin-top:12px">' + part.items.map(function (it) {
+        var val = ans[it.n] || '';
+        var cls = st.checked ? (val === it.ans ? 'ok' : 'bad') : '';
+        var opts = '<option value="">(' + (part.start + it.n - 1) + ') 选 A–E</option>' + part.texts.map(function (t) {
+          return '<option value="' + t.id + '"' + (val === t.id ? ' selected' : '') + '>' + t.id + '</option>';
         }).join('');
-        return '<span class="gap"><select data-gap="' + g + '" class="' + cls + '"' + (checked ? ' disabled' : '') + '>' + opts + '</select></span>';
-      }).join('') + '</p>';
-    }).join('');
-
-    var optionsHtml = '<table class="tbl" lang="en-GB">' + ex.options.map(function (o) {
-      return '<tr><td class="nowrap" style="width:28px"><b>' + esc(o[0]) + '</b></td><td>' + esc(o[1]) + '</td></tr>';
-    }).join('') + '</table>';
-
-    var resHtml = checked ? '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / 5</b>' +
-      '<div class="explain">' + Object.keys(ex.answers).map(function (k) {
-        var ok = ans[k] === ex.answers[k];
-        return '<div class="ex"><b>(' + k + ') ' + ex.answers[k] + '</b> ' + (ok ? '<span class="pill ok">正确</span>' : '<span class="pill bad">你选了 ' + esc(ans[k] || '空') + '</span>') +
-          '<div style="margin-top:4px">' + esc(ex.explain[k]) + '</div></div>';
-      }).join('') + '</div></div>' : '';
+        return '<div class="small" style="margin:6px 0;display:flex;gap:8px;align-items:center"><b style="min-width:26px">' + (part.start + it.n - 1) + '.</b><span style="flex:1">' + esc(it.text) + '</span>' +
+          '<select data-rk="' + part.key + ':' + it.n + '" class="' + cls + '"' + dis + '>' + opts + '</select></div>';
+      }).join('') + '</div>';
+    } else if (part.type === 'gaps') {
+      var speech = [];
+      var paras = part.paragraphs.map(function (para) {
+        var sp = '';
+        var html = para.map(function (tok) {
+          if (typeof tok === 'string') { sp += tok; return esc(tok); }
+          var g = String(tok.gap), val = ans[g] || '';
+          var cls = st.checked ? (val === part.answers[g] ? 'ok' : 'bad') : '';
+          sp += ' (' + (part.start + parseInt(g, 10) - 1) + ') ';
+          var opts = '<option value="">(' + (part.start + parseInt(g, 10) - 1) + ') 选一句</option>' + part.options.map(function (o) {
+            return '<option value="' + o[0] + '"' + (val === o[0] ? ' selected' : '') + '>' + o[0] + '</option>';
+          }).join('');
+          return '<span class="gap"><select data-rk="' + part.key + ':' + g + '" class="' + cls + '"' + dis + '>' + opts + '</select></span>';
+        }).join('');
+        speech.push(sp.replace(/\s+/g, ' ').trim());
+        return '<p>' + html + '</p>';
+      }).join('');
+      body = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+        '<button class="btn ghost sm" data-act="speak" data-v="' + esc(part.title + '. ' + speech.join(' ')) + '">🔊 朗读短文</button>' +
+        '<span class="small muted">空位读作题号；长文自动按句分段</span></div>' +
+        '<div class="passage" lang="en-GB">' + paras + '</div>' +
+        '<div style="margin-top:10px"><table class="tbl" lang="en-GB">' + part.options.map(function (o) {
+          return '<tr><td class="nowrap" style="width:28px"><b>' + esc(o[0]) + '</b></td><td>' + esc(o[1]) + '</td></tr>';
+        }).join('') + '</table></div>';
+    } else if (part.type === 'mcq') {
+      body = '<div class="passage" lang="en-GB">' + part.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+        '<div style="margin-top:8px"><button class="btn ghost sm" data-act="speak" data-v="' + esc(part.title + '. ' + part.body.join(' ')) + '">🔊 朗读短文</button></div>' +
+        '<div style="margin-top:10px">' + part.items.map(function (it) {
+          var sel = ans[it.n] != null ? String(ans[it.n]) : '';
+          var L = ['A', 'B', 'C', 'D'];
+          return '<div style="margin:12px 0"><div class="small" style="margin-bottom:4px"><b>' + (part.start + it.n - 1) + '.</b> ' + esc(it.q) + '</div>' +
+            it.opts.map(function (o, oi) {
+              var cls = 'btn ghost sm rpick';
+              if (st.checked) { if (oi === it.a) cls += ' on'; else if (String(oi) === sel) cls += ' danger'; }
+              else if (String(oi) === sel) cls += ' on';
+              return '<button class="' + cls + '" style="display:block;text-align:left;margin:4px 0;width:100%;white-space:normal" data-act="rpick" data-k="' + part.key + '" data-n="' + it.n + '" data-v="' + oi + '"' + (st.checked ? ' disabled' : '') + '>' + L[oi] + '. ' + esc(o) + '</button>';
+            }).join('') + '</div>';
+        }).join('') + '</div>';
+    } else if (part.type === 'cloze') {
+      var paras2 = part.body.map(function (para) {
+        return '<p>' + para.map(function (tok) {
+          if (typeof tok === 'string') return esc(tok);
+          var it = null;
+          for (var q = 0; q < part.items.length; q++) if (part.items[q].n === tok.gap) { it = part.items[q]; break; }
+          if (!it) return '';
+          var val = ans[it.n] != null ? String(ans[it.n]) : '';
+          var cls = st.checked ? (val === String(it.a) ? 'ok' : 'bad') : '';
+          var opts = '<option value="">(' + (part.start + it.n - 1) + ')</option>' + it.opts.map(function (o, oi) {
+            return '<option value="' + oi + '"' + (val === String(oi) ? ' selected' : '') + '>' + ['A', 'B', 'C', 'D'][oi] + '. ' + esc(o) + '</option>';
+          }).join('');
+          return '<span class="gap"><select data-rk="' + part.key + ':' + it.n + '" class="' + cls + '"' + dis + '>' + opts + '</select></span>';
+        }).join('') + '</p>';
+      }).join('');
+      body = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+        '<button class="btn ghost sm" data-act="speak" data-v="' + esc(part.title + '. ' + part.body.map(function (p) { return p.filter(function (t) { return typeof t === 'string'; }).join(' '); }).join(' ')) + '">🔊 朗读短文</button>' +
+        '<span class="small muted">每个空的下拉框里就是 A–D 四个选项</span></div>' +
+        '<div class="passage" lang="en-GB">' + paras2 + '</div>';
+    } else if (part.type === 'correct') {
+      body = '<div class="passage" lang="en-GB">' + part.items.map(function (it) {
+        var val = ans[it.n] != null ? ans[it.n] : '';
+        var cls = st.checked ? (readItemOk(part, it, ans) ? 'ok' : 'bad') : '';
+        return '<div style="margin:8px 0;display:flex;gap:8px;align-items:baseline"><b style="min-width:28px">' + (part.start + it.n - 1) + '.</b>' +
+          '<span style="flex:1">' + esc(it.text) + '</span>' +
+          '<input type="text" data-rk="' + part.key + ':' + it.n + '" class="' + cls + '" value="' + esc(val) + '" placeholder="多余词 / CORRECT" style="width:132px;flex:none"' + (st.checked ? ' disabled' : '') + '></div>';
+      }).join('') + '</div>';
+    }
 
     return '' +
       '<div class="card">' +
-        '<h2 class="sec">阅读训练 · Part 2 补句填空</h2>' +
-        '<p class="lead">' + esc(ex.source) + '。' + esc(ex.intro) + '</p>' +
-        '<div class="callout">' + esc(ex.title) + '</div>' +
-        '<div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<button class="btn ghost sm" data-act="speak" data-v="' + esc(passageSpeech) + '">🔊 朗读短文</button>' +
-          '<span class="small muted">空位读作 (8)…(12)，示例空读作 G；长文自动按句分段</span></div>' +
-        '<div class="passage" style="margin-top:14px" lang="en-GB">' + bodyHtml + '</div>' +
-        '<div style="margin-top:10px">' + optionsHtml + '</div>' +
-        '<div style="margin-top:12px;display:flex;gap:10px;align-items:center">' +
-          (checked
-            ? '<button class="btn ghost" data-act="r-reset">重做</button>'
-            : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己选，再对答案；答错会给出定位依据。</span>') +
-        '</div>' + resHtml +
+        '<h2 class="sec">阅读训练 · ' + esc(part.label + ' ' + part.name) + '</h2>' +
+        rHeadHTML(parts, part) +
+        '<p class="lead" style="margin-top:8px">' + esc(part.instr) + ' 建议用时约 ' + part.minutes + ' 分钟；五个部分共 45 题，做完一个部分就可以对答案。</p>' +
+        (part.title ? '<div class="callout">' + esc(part.title) + '</div>' : '') +
+        '<div style="margin-top:12px">' + body + '</div>' +
+        '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+          (st.checked
+            ? '<button class="btn ghost" data-act="r-reset">重做本部分</button><span class="small muted">本部分得分 ' + score + ' / ' + total + '</span>'
+            : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己做完，再对答案；答错会给出依据。</span>') +
+        '</div>' + rResultHTML(part, st, ans) +
       '</div>' +
       '<div class="card">' +
         '<h2 class="sec">' + esc(D.reading.proofreadTips.title) + '</h2>' +
@@ -1603,21 +1854,190 @@
       '</div>';
   };
 
+  /* ---------------- 听力模拟（自编文本 + 浏览器语音合成播放） ---------------- */
+  function listenSet() {
+    var sets = D.listening.sets;
+    if (ui.lset == null || ui.lset < 0 || ui.lset >= sets.length) ui.lset = 0;
+    return sets[ui.lset];
+  }
+  function listenState(sid) {
+    if (!state.listening || !state.listening.sets) state.listening = { sets: {} };
+    if (!state.listening.sets[sid]) state.listening.sets[sid] = { done: 0, parts: {} };
+    var st = state.listening.sets[sid];
+    if (!st.parts) st.parts = {};
+    return st;
+  }
+  function listenPartState(sid, pk) {
+    var st = listenState(sid);
+    if (!st.parts[pk]) st.parts[pk] = { ans: {}, checked: false };
+    var ps = st.parts[pk];
+    if (!ps.ans) ps.ans = {};
+    return ps;
+  }
+  function lNorm(v) {
+    return String(v == null ? '' : v).toLowerCase().trim().replace(/[.,!?;]+$/g, '').replace(/\s+/g, ' ');
+  }
+  function lAllItems(part) {
+    if (part.type !== 'fill') return part.items;
+    var out = [];
+    part.recordings.forEach(function (r) { r.items.forEach(function (it) { out.push(it); }); });
+    return out;
+  }
+  function listenTotal(part) { return lAllItems(part).length; }
+  function lIsRight(part, it, ans, norm) {
+    var v = ans[it.n];
+    if (part.type === 'fill') {
+      if (v == null || String(v).trim() === '') return false;
+      var nv = norm(v);
+      for (var i = 0; i < it.ans.length; i++) if (norm(it.ans[i]) === nv) return true;
+      return false;
+    }
+    if (part.type === 'match') return v === it.ans;
+    return v != null && String(v) === String(it.a);
+  }
+  function listenScore(part, ans) {
+    var c = 0;
+    lAllItems(part).forEach(function (it) { if (lIsRight(part, it, ans, lNorm)) c++; });
+    return c;
+  }
+  function lResultHTML(part, st, ans) {
+    if (!st.checked) return '';
+    var total = listenTotal(part), score = listenScore(part, ans);
+    var inner = lAllItems(part).map(function (it) {
+      var ok = lIsRight(part, it, ans, lNorm), right = '', mine = '';
+      if (part.type === 'fill') { right = it.ans[0]; mine = String(ans[it.n] == null ? '' : ans[it.n]).trim() || '空'; }
+      else if (part.type === 'match') { right = it.ans; mine = ans[it.n] || '空'; }
+      else { var L = ['A', 'B', 'C', 'D']; right = L[it.a] + '. ' + it.opts[it.a]; mine = ans[it.n] == null ? '空' : (L[ans[it.n]] + '. ' + it.opts[ans[it.n]]); }
+      return '<div class="ex"><b>' + it.n + '</b> ' + (ok ? '<span class="pill ok">正确</span>' :
+        '<span class="pill bad">你选了 ' + esc(mine) + '</span> <span class="small muted">正确答案：' + esc(right) + '</span>') +
+        '<div style="margin-top:4px">' + esc(it.why) + '</div></div>';
+    }).join('');
+    return '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / ' + total + '</b> · 正确率 ' + Math.round(score / total * 100) + '%' +
+      '<div class="explain" style="margin-top:6px">' + inner + '</div></div>';
+  }
+  function listenScriptHTML(part) {
+    var out = '';
+    function block(title, lines) {
+      return '<div style="margin:8px 0"><b>' + esc(title) + '</b><div lang="en-GB" style="margin-top:2px">' + lines.map(function (ln) {
+        return '<span class="small muted">' + esc(ln[0]) + '：</span>' + esc(ln[1]);
+      }).join(' ') + '</div></div>';
+    }
+    if (part.type === 'fill') {
+      part.recordings.forEach(function (r) { out += block(r.title, r.lines); });
+    } else if (part.type === 'match') {
+      part.speakers.forEach(function (sp) { out += block('说话人 ' + sp.id, sp.lines.map(function (t) { return [sp.id, t]; })); });
+    } else {
+      out = block('对话原文', part.lines);
+    }
+    return '<div class="sb small" style="margin-top:10px;line-height:1.7">' + out + '</div>';
+  }
   views.listening = function () {
     var L = D.listening;
-    var m = L.method;
-    var sets = (state.listening && state.listening.sets) || {};
-    var doneCount = 0;
-    L.media.forEach(function (s) { if (sets[s.name]) doneCount++; });
+    var set = listenSet();
+    var lst = listenState(set.id);
+    var part = set.parts[0];
+    for (var i = 0; i < set.parts.length; i++) if (set.parts[i].key === ui.lpart) part = set.parts[i];
+    ui.lpart = part.key;
+    var st = listenPartState(set.id, part.key), ans = st.ans;
+    var rate = ui.lrate || 1;
+    var sc = st.checked ? listenScore(part, ans) : 0;
+    var tot = listenTotal(part);
+    var base = ui.lset + '|' + part.key;
+    var dis = st.checked ? ' disabled' : '';
+
+    var setChips = D.listening.sets.map(function (s, si) {
+      var dn = state.listening.sets[s.id] && state.listening.sets[s.id].done;
+      return '<button class="chip ' + (si === ui.lset ? 'on' : '') + '" data-act="l-set" data-v="' + si + '">' + esc(s.title) + (dn ? ' ✓' : '') + '</button>';
+    }).join('');
+    var partChips = set.parts.map(function (p) {
+      var ps = listenPartState(set.id, p.key);
+      var t = listenTotal(p), c = ps.checked ? listenScore(p, ps.ans) : 0;
+      return '<button class="chip ' + (p.key === part.key ? 'on' : '') + '" data-act="l-part" data-v="' + p.key + '">' + esc(p.label + ' ' + p.name) + ' ' + t + ' 题' + (ps.checked ? ' · ' + c + '/' + t : '') + '</button>';
+    }).join('');
+
+    var body = '';
+    if (part.type === 'fill') {
+      var allLines = [];
+      part.recordings.forEach(function (r) { allLines = allLines.concat(r.lines); });
+      body += '<div style="margin:6px 0 10px"><button class="btn sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 连播三段录音">▶ 连播三段录音</button></div>';
+      part.recordings.forEach(function (rec, ri) {
+        body += '<div class="tpl" style="margin-bottom:10px">' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>' + esc(rec.title) + '</b>' +
+          '<button class="btn sm" data-act="l-play" data-k="' + base + '|r' + ri + '" data-lab="▶ 播放' + esc(rec.title.replace(/^录音 \d+ · /, '')) + '">▶ 播放</button></div>' +
+          rec.items.map(function (it) {
+            var val = ans[it.n] == null ? '' : String(ans[it.n]);
+            var cls = st.checked ? (lIsRight(part, it, ans, lNorm) ? 'ok' : 'bad') : '';
+            return '<div class="small" style="margin:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="min-width:28px">' + it.n + '.</b>' +
+              '<span>' + esc(it.before) + '</span>' +
+              '<input type="text" data-lk="' + set.id + '|' + part.key + '|' + it.n + '" class="' + cls + '" value="' + esc(val) + '" style="width:150px"' + dis + '>' +
+              '<span>' + esc(it.after) + '</span></div>';
+          }).join('') + '</div>';
+      });
+      body += '<div class="small muted">每空不超过两个词；数字可写阿拉伯数字（如 12）或英文单词（twelve），带不带标点都可以。</div>';
+    } else if (part.type === 'match') {
+      var spkLines = [];
+      part.speakers.forEach(function (sp) { sp.lines.forEach(function (t) { spkLines.push([sp.id, t]); }); });
+      body += '<div style="margin:6px 0 10px"><button class="btn sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 连播五位说话人">▶ 连播五位说话人</button></div>';
+      body += '<div class="grid g2">' + part.speakers.map(function (sp) {
+        return '<div class="tpl"><div style="display:flex;gap:8px;align-items:center"><b>说话人 ' + esc(sp.id) + '</b>' +
+          '<button class="btn sm" data-act="l-play" data-k="' + base + '|s' + sp.id + '" data-lab="▶ 播放 ' + esc(sp.id) + '">▶ 播放 ' + esc(sp.id) + '</button></div></div>';
+      }).join('') + '</div>';
+      body += '<div style="margin-top:12px">' + part.items.map(function (it) {
+        var val = ans[it.n] || '';
+        var cls = st.checked ? (val === it.ans ? 'ok' : 'bad') : '';
+        var opts = '<option value="">(' + it.n + ') 选 A–E</option>' + part.speakers.map(function (sp) {
+          return '<option value="' + sp.id + '"' + (val === sp.id ? ' selected' : '') + '>' + sp.id + '</option>';
+        }).join('');
+        return '<div class="small" style="margin:6px 0;display:flex;gap:8px;align-items:center"><b style="min-width:28px">' + it.n + '.</b><span style="flex:1">' + esc(it.text) + '</span>' +
+          '<select data-lk="' + set.id + '|' + part.key + '|' + it.n + '" class="' + cls + '"' + dis + '>' + opts + '</select></div>';
+      }).join('') + '</div>';
+    } else if (part.type === 'mcq') {
+      var L4 = ['A', 'B', 'C', 'D'];
+      body += '<div style="margin:6px 0 10px"><button class="btn sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 播放对话">▶ 播放对话</button></div>';
+      body += part.items.map(function (it) {
+        var sel = ans[it.n] != null ? String(ans[it.n]) : '';
+        return '<div style="margin:12px 0"><div class="small" style="margin-bottom:4px"><b>' + it.n + '.</b> ' + esc(it.q) + '</div>' +
+          it.opts.map(function (o, oi) {
+            var cls = 'btn ghost sm rpick';
+            if (st.checked) { if (oi === it.a) cls += ' on'; else if (String(oi) === sel) cls += ' danger'; }
+            else if (String(oi) === sel) cls += ' on';
+            return '<button class="' + cls + '" style="display:block;text-align:left;margin:4px 0;width:100%;white-space:normal" data-act="lpick" data-k="' + set.id + '|' + part.key + '" data-n="' + it.n + '" data-v="' + oi + '"' + (st.checked ? ' disabled' : '') + '>' + L4[oi] + '. ' + esc(o) + '</button>';
+          }).join('') + '</div>';
+      }).join('');
+    }
+
     return '' +
       '<div class="card">' +
-        '<h2 class="sec">听力资源 · 40 分钟 30 题</h2>' +
-        '<p class="lead">三部分：填空 12 题、信息匹配 10 题、长对话选择 8 题；约 30 分钟音频 + 10 分钟转涂答题卡。</p>' +
-        '<div class="callout"><b>本站不放音频</b>（版权与体积原因）。音频在 B 盘本地资料里，或在 Cambridge 官方样题页免费收听；这里给方法、策略和清单。</div>' +
+        '<h2 class="sec">听力模拟 · 40 分钟 30 题</h2>' +
+        '<p class="lead">三部分：填空 12 题、信息匹配 10 题、长对话选择 8 题；约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（不同角色分配不同音色），按考试流程练节奏。</p>' +
+        '<div class="vocab-bar">' + setChips + '</div>' +
+        (D.listening.sets.length === 1 ? '<div class="small muted" style="margin-top:6px">当前有 ' + D.listening.sets.length + ' 套模拟，后续会继续补充。</div>' : '') +
       '</div>' +
       '<div class="card">' +
-        '<h2 class="sec">' + esc(m.title) + '</h2>' +
-        '<div class="grid g2">' + m.steps.map(function (s, i) {
+        '<h2 class="sec">' + esc(set.title) + '</h2>' +
+        '<p class="lead">' + esc(set.desc) + '</p>' +
+        '<div class="vocab-bar">' + partChips + '</div>' +
+        '<div class="vocab-bar" style="margin-top:6px">' +
+          '<span class="small muted">语速</span>' +
+          [[0.85, '慢 0.85×'], [1, '标准 1×'], [1.15, '快 1.15×']].map(function (r) {
+            return '<button class="chip ' + (rate === r[0] ? 'on' : '') + '" data-act="l-rate" data-v="' + r[0] + '">' + r[1] + '</button>';
+          }).join('') +
+          '<span style="flex:1"></span>' +
+          '<button class="chip ' + (ui.lshow ? 'on' : '') + '" data-act="l-show">' + (ui.lshow ? '隐藏原文' : '原文对照') + '</button>' +
+          '<label class="chk"><input type="checkbox" data-act="l-done" data-v="' + esc(set.id) + '" ' + (lst.done ? 'checked' : '') + '> 本套已练完</label>' +
+        '</div>' +
+        '<p class="small muted" style="margin:8px 0 0">' + esc(part.instr) + '</p>' +
+        (ui.lshow ? listenScriptHTML(part) : '') +
+        '<div style="margin-top:12px">' + body + '</div>' +
+        '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+          (st.checked
+            ? '<button class="btn ghost" data-act="l-reset">重做本部分</button><span class="small muted">本部分得分 ' + sc + ' / ' + tot + '</span>'
+            : '<button class="btn" data-act="l-check">对答案</button><span class="small muted">听完先自己填 / 选，再对答案；答错会给出出处。</span>') +
+        '</div>' + lResultHTML(part, st, ans) +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 class="sec">' + esc(L.method.title) + '</h2>' +
+        '<div class="grid g2">' + L.method.steps.map(function (s, i) {
           return '<div class="tpl"><b>' + (i + 1) + ' · ' + esc(s[0]) + '</b><div class="small muted">' + esc(s[1]) + '</div></div>';
         }).join('') + '</div>' +
       '</div>' +
@@ -1630,19 +2050,6 @@
         '<table class="tbl">' + L.resources.map(function (r) {
           return '<tr><td><a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a></td></tr>';
         }).join('') + '</table>' +
-      '</div>' +
-      '<div class="card">' +
-        '<h2 class="sec">本地听力清单 · ' + L.mediaCount + ' 条 track</h2>' +
-        '<p class="lead">来自 B 盘「中级配套听力」，共 ' + L.media.length + ' 套，已练 <b id="lCount">' + doneCount + '</b> / ' + L.media.length + ' 套；公司电脑没有这些文件，此清单用于对照选材料，练完一套打勾。</p>' +
-        '<table class="tbl">' + L.media.map(function (s) {
-          var dn = !!sets[s.name];
-          return '<tr><td>' + esc(s.name) + '</td><td class="nowrap" style="width:80px">' + s.count + ' 条</td>' +
-            '<td class="nowrap" style="width:92px"><label class="chk"><input type="checkbox" data-act="l-done" data-v="' + esc(s.name) + '" ' + (dn ? 'checked' : '') + '> 已练</label></td></tr>';
-        }).join('') + '</table>' +
-        '<details class="acc" style="margin-top:12px"><summary>展开全部 track 文件名</summary><div class="sb small mono" style="line-height:1.8">' +
-        L.media.map(function (s) {
-          return '<div style="margin:6px 0"><b>' + esc(s.name) + '</b><br>' + s.tracks.map(esc).join('　·　') + '</div>';
-        }).join('') + '</div></details>' +
       '</div>';
   };
 
@@ -1694,6 +2101,7 @@
     app.innerHTML = views[ui.tab]();
     if (ui.tab === 'vocab') renderVocabBody();
     syncNetUI();
+    syncListenBtns();
     if (ui.tab === 'home') syncVoiceUI();
     syncHash();
     onScroll();
@@ -1713,9 +2121,10 @@
 
     if (act === 'tab') {
       ui.tab = v;
+      stopListen();
       var fm = el.getAttribute('data-fmode');
       if (v === 'vocab' && fm) {
-        ui.vcat = 'all'; ui.vtopic = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200;
+        ui.vcat = 'all'; ui.vtopic = ''; ui.vtheme = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200;
         ui.vmode = 'card'; ui.flash = null; ui.quiz = null; ui.spell = null;
         render();
         startFlash(fm);
@@ -1729,12 +2138,13 @@
     if (act === 'paper') { ui.paper = v; render(); return; }
     if (act === 'export') { exportProgress(); return; }
     if (act === 'import') { var fi = $('ioFile'); if (fi) fi.click(); return; }
-    if (act === 'goto-vocab') { ui.tab = 'vocab'; ui.vcat = 'topic'; ui.vtopic = v; ui.vmode = 'list'; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); window.scrollTo(0, 0); return; }
+    if (act === 'goto-vocab') { ui.tab = 'vocab'; ui.vcat = 'theme'; ui.vtheme = v; ui.vtopic = ''; ui.vmode = 'list'; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); window.scrollTo(0, 0); return; }
     if (act === 'cap') { state.settings = state.settings || {}; state.settings.dailyCap = normDailyCap(parseInt(v, 10)); save(); render(); return; }
 
     if (ui.tab === 'vocab') {
-      if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
+      if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; if (v !== 'theme') ui.vtheme = ''; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
       if (act === 'vtopic') { ui.vcat = 'topic'; ui.vtopic = v; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
+      if (act === 'vtheme') { ui.vcat = 'theme'; ui.vtheme = v; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
       if (act === 'vmode') {
         ui.vmode = v; ui.flash = null; ui.quiz = null; ui.spell = null; render();
         if (v === 'spell') { var si0 = $('spellInput'); if (si0) try { si0.focus({ preventScroll: true }); } catch (e0) { si0.focus(); } }
@@ -1754,7 +2164,7 @@
         toast(on ? '已标为掌握' : '已取消掌握');
         return;
       }
-      if (act === 'vclear') { ui.vcat = 'all'; ui.vtopic = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); return; }
+      if (act === 'vclear') { ui.vcat = 'all'; ui.vtopic = ''; ui.vtheme = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); return; }
       if (act === 'flash-start') { startFlash(v); return; }
       if (act === 'flash-back') { ui.flash = null; renderVocabBody(); return; }
       if (act === 'flash-again') { if (ui.flash && ui.flash.mode) startFlash(ui.flash.mode); else { ui.flash = null; renderVocabBody(); } return; }
@@ -1821,17 +2231,102 @@
       return;
     }
     if (ui.tab === 'reading') {
-      if (act === 'r-check') {
-        var ans = {};
-        var sels = app.querySelectorAll('select[data-gap]');
-        for (var i = 0; i < sels.length; i++) ans[sels[i].getAttribute('data-gap')] = sels[i].value;
-        var rans = D.reading.exercise.answers, rtot = 0, rscore = 0;
-        Object.keys(rans).forEach(function (k) { rtot++; if (ans[k] === rans[k]) rscore++; });
-        beep(rscore === rtot ? 'ok' : (rscore >= Math.ceil(rtot / 2) ? 'mid' : 'no'));
-        state.reading = { ans: ans, checked: true }; ui.readingAns = ans; save(); render(); return;
+      if (act === 'rpart') { ui.rpart = v; render(); return; }
+      if (act === 'rpick') {
+        var pk = el.getAttribute('data-k'), n = el.getAttribute('data-n');
+        var rs = readState(pk);
+        if (rs.checked) return;
+        rs.ans[n] = String(v); save();
+        var box = el.parentNode;
+        var bs = box.querySelectorAll('.rpick');
+        for (var bi = 0; bi < bs.length; bi++) bs[bi].classList.remove('on');
+        el.classList.add('on');
+        return;
       }
-      if (act === 'r-reset') { state.reading = {}; ui.readingAns = {}; save(); render(); return; }
+      if (act === 'r-check') {
+        var part = readPart(ui.rpart);
+        var rps = readState(part.key);
+        var rscore = readCorrect(part, rps.ans), rtot = readTotal(part);
+        rps.checked = true; save();
+        beep(rscore === rtot ? 'ok' : (rscore >= Math.ceil(rtot / 2) ? 'mid' : 'no'));
+        render(); window.scrollTo(0, 0); return;
+      }
+      if (act === 'r-reset') { state.reading.parts[ui.rpart] = { ans: {}, checked: false }; save(); render(); return; }
       return;
+    }
+    if (ui.tab === 'route') {
+      if (act === 'rqpick') {
+        var lk = el.getAttribute('data-k'), qi = parseInt(el.getAttribute('data-i'), 10), oi = parseInt(v, 10);
+        var les = null, k;
+        for (k = 0; k < D.route.lessons.length; k++) if (D.route.lessons[k].key === lk) { les = D.route.lessons[k]; break; }
+        if (!les) return;
+        var rq = el.closest('.rq');
+        if (!rq || rq.getAttribute('data-done') === '1') return;
+        var qq = les.quiz[qi], ok = oi === qq.a;
+        var bs = rq.querySelectorAll('.rq-opt');
+        for (var b = 0; b < bs.length; b++) {
+          bs[b].disabled = true;
+          if (b === qq.a) bs[b].classList.add('on');
+          else if (b === oi) bs[b].classList.add('danger');
+        }
+        var why = rq.querySelector('.rq-why');
+        if (why) {
+          why.style.display = 'block';
+          why.innerHTML = (ok ? '<span class="pill ok">正确</span> ' : '<span class="pill bad">不对</span> ') + '正确答案：' + esc(qq.opts[qq.a]) + ' · ' + esc(qq.why);
+        }
+        rq.setAttribute('data-done', '1');
+        beep(ok ? 'ok' : 'no');
+        return;
+      }
+      return;
+    }
+    if (ui.tab === 'listening') {
+      if (act === 'l-set') { ui.lset = parseInt(v, 10); ui.lpart = 'p1'; stopListen(); ui.lshow = false; render(); return; }
+      if (act === 'l-part') { ui.lpart = v; stopListen(); render(); return; }
+      if (act === 'l-rate') { ui.lrate = parseFloat(v); stopListen(); render(); return; }
+      if (act === 'l-show') { ui.lshow = !ui.lshow; render(); return; }
+      if (act === 'l-play') {
+        var set = listenSet(), part = null, p;
+        for (p = 0; p < set.parts.length; p++) if (set.parts[p].key === ui.lpart) part = set.parts[p];
+        if (!part) return;
+        var kk = el.getAttribute('data-k') || '', suffix = kk.split('|')[2] || 'all';
+        var lines = [];
+        if (part.type === 'fill') {
+          if (suffix === 'all') part.recordings.forEach(function (r) { lines = lines.concat(r.lines); });
+          else { var ri = parseInt(suffix.slice(1), 10); if (part.recordings[ri]) lines = part.recordings[ri].lines; }
+        } else if (part.type === 'match') {
+          if (suffix === 'all') part.speakers.forEach(function (sp) { sp.lines.forEach(function (t) { lines.push([sp.id, t]); }); });
+          else { var sid = suffix.slice(1); part.speakers.forEach(function (sp) { if (sp.id === sid) sp.lines.forEach(function (t) { lines.push([sp.id, t]); }); }); }
+        } else {
+          lines = part.lines;
+        }
+        playListen(kk, lines, ui.lrate || 1);
+        return;
+      }
+      if (act === 'lpick') {
+        var lka = el.getAttribute('data-k').split('|'), lkn = el.getAttribute('data-n');
+        var lps = listenPartState(lka[0], lka[1]);
+        if (lps.checked) return;
+        lps.ans[lkn] = String(v); save();
+        var lbox = el.parentNode, lbs = lbox.querySelectorAll('.rpick');
+        for (var lbi = 0; lbi < lbs.length; lbi++) lbs[lbi].classList.remove('on');
+        el.classList.add('on');
+        return;
+      }
+      if (act === 'l-check') {
+        var sets = listenSet(), pt = sets.parts[0];
+        for (var j = 0; j < sets.parts.length; j++) if (sets.parts[j].key === ui.lpart) pt = sets.parts[j];
+        var lp = listenPartState(sets.id, pt.key);
+        var lsc = listenScore(pt, lp.ans), ltot = listenTotal(pt);
+        lp.checked = true; save();
+        beep(lsc === ltot ? 'ok' : (lsc >= Math.ceil(ltot / 2) ? 'mid' : 'no'));
+        render(); window.scrollTo(0, 0); return;
+      }
+      if (act === 'l-reset') {
+        var st2 = listenState(listenSet().id);
+        st2.parts[ui.lpart] = { ans: {}, checked: false };
+        save(); render(); return;
+      }
     }
   }
 
@@ -1872,12 +2367,24 @@
       return;
     }
     var act = el.getAttribute('data-act');
+    if (el.getAttribute('data-rk')) {
+      var rk = el.getAttribute('data-rk').split(':');
+      var rps2 = readState(rk[0]);
+      if (!rps2.checked) { rps2.ans[rk[1]] = el.value; save(); }
+      return;
+    }
+    if (el.getAttribute('data-lk')) {
+      var lka = el.getAttribute('data-lk').split('|');
+      var lps = listenPartState(lka[0], lka[1]);
+      if (!lps.checked) { lps.ans[lka[2]] = el.value; save(); }
+      return;
+    }
     if (act === 'route-done') {
       var d = el.getAttribute('data-v');
       if (el.checked) { state.route[d] = 1; beep('ok'); } else delete state.route[d];
       save();
-      var unit = el.closest('.unit');
-      if (unit) unit.classList.toggle('done', el.checked);
+      var det = el.closest('details');
+      if (det) det.classList.toggle('done', el.checked);
       return;
     }
     if (act === 'sp-done') {
@@ -1889,15 +2396,15 @@
       return;
     }
     if (act === 'l-done') {
-      var nm = el.getAttribute('data-v');
-      state.listening.sets = state.listening.sets || {};
-      if (el.checked) { state.listening.sets[nm] = 1; beep('ok'); } else delete state.listening.sets[nm];
+      var sid = el.getAttribute('data-v');
+      var lst = listenState(sid);
+      lst.done = el.checked ? 1 : 0;
       save();
-      var cnt = $('lCount');
-      if (cnt) {
-        var c = 0;
-        D.listening.media.forEach(function (s) { if (state.listening.sets[s.name]) c++; });
-        cnt.textContent = c;
+      if (el.checked) beep('ok');
+      for (var sxi = 0; sxi < D.listening.sets.length; sxi++) {
+        if (D.listening.sets[sxi].id !== sid) continue;
+        var lchip = document.querySelector('.chip[data-act="l-set"][data-v="' + sxi + '"]');
+        if (lchip) lchip.textContent = D.listening.sets[sxi].title + (el.checked ? ' ✓' : '');
       }
       return;
     }
@@ -2119,11 +2626,13 @@
   /* 在线 / 离线：只影响朗读音色可用性，页面本身离线照样能用（Service Worker 缓存） */
   window.addEventListener('offline', function () {
     syncNetUI();
+    syncListenBtns();
     if (ui.tab === 'home') syncVoiceUI();
     toast('网络已断开 · 页面离线可用，英文朗读可能无声');
   });
   window.addEventListener('online', function () {
     syncNetUI();
+    syncListenBtns();
     if (ui.tab === 'home') syncVoiceUI();
     toast('网络已恢复');
   });
@@ -2136,8 +2645,8 @@
   ui.tab = tabFromHash();
   resetTimer();
   document.getElementById('foot').innerHTML =
-    '内容整理自本地 BEC 学习资料与 Cambridge / 教育部教育考试院公开信息，仅作个人学习使用 · ' +
-    '词库 ' + D.vocab.length + ' 条 · 数据生成：scripts/build_data.py · <span class="mono">bec-vantage-studio</span>';
+    '本站词条、练习题与讲义均为原创自编，仅作个人备考学习使用；BEC 是剑桥大学出版与考评院（Cambridge University Press &amp; Assessment）的商标，本站与其无关联，考试日期与报名信息以官方公告为准 · ' +
+    '词库 ' + D.vocab.length + ' 条 · <a href="NOTICE.md">声明与出处</a> · <a href="LICENSE-CONTENT">内容许可</a> · 数据生成：scripts/build_data.py · <span class="mono">bec-vantage-studio</span>';
 
   render();
 

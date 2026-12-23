@@ -1,0 +1,46 @@
+BEC 中级备考工作台（BEC Vantage Studio）
+内容许可协议 · Content License
+最后更新：2026-12-23
+
+一、适用范围
+
+本协议适用于本仓库及本站页面中的全部原创内容（下称「内容」），包括但不限于：
+
+  1. 词库 data/source/vocab.json 及生成后的 assets/data.js 中的词条、词性标注、中文释义与分类；
+  2. 阅读训练 data/source/reading.json 中的短文、题目、选项、答案与解析；
+  3. 学习路线 data/source/route.json 中的讲义、表达、例句、小练、答案与解析；
+  4. 听力模拟 data/source/listening.json 中的录音文本、题目、选项、可接受答案与解析；
+  5. 写作工坊 data/source/writing.json 中的范文、句型、模板；
+  6. 口语工坊 data/source/speaking.json 中的话题、提示点、示例回答；
+  7. 考试地图、学习建议等页面文案，以及页面的版式与视觉设计。
+
+二、权利保留
+
+除另有明确书面许可外，本站内容保留所有权利（All Rights Reserved）。
+
+在遵守本协议的前提下，允许以下个人学习用途：
+
+  - 通过浏览器在线访问本站页面；
+  - 将页面缓存到自己的设备上离线学习（浏览器 Service Worker 缓存属正常使用）；
+  - 为个人备考打印、导出或摘录少量内容自用。
+
+未经权利人书面许可，禁止：
+
+  - 复制、转载、镜像、再分发全部或部分内容，包括搬运到其他站点、App、公众号、网盘或题库；
+  - 将内容用于商业目的（课程、培训、出版、付费社群、付费资料等）；
+  - 批量抓取、爬取或系统性下载内容，用于构建数据库、训练或评测模型；
+  - 修改、拆分、汇编后以自己名义发布，或删除、隐藏原创署名与非官方声明。
+
+三、第三方权利
+
+  - 「BEC」「Cambridge」等名称与商标归 Cambridge University Press & Assessment 及其关联机构所有；
+  - 本站页面涉及的考试结构、时长、题量、通过线、报名时间等事实信息属于公开信息，不纳入第一条的原创内容范围，本站不对其主张权利；
+  - 本站与 Cambridge University Press & Assessment、British Council、教育部教育考试院均无关联、未获其授权或背书。
+
+四、代码许可
+
+程序代码（index.html、assets/style.css、assets/app.js、sw.js、manifest.webmanifest，以及 scripts/ 下的 Python 脚本与构建配置）适用 MIT License，详见仓库根目录 LICENSE 文件。代码中生成的页面数据包 assets/data.js 所含内容仍按本协议处理。
+
+五、联系
+
+如需转载、引用、合作或其他超出上述范围的许可，请通过仓库 Issues 联系作者。

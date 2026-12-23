@@ -1,7 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-把 data/local/*.json（本地抽取）与 data/source/*.json（公开内容）合并为
-assets/data.js（window.BEC_DATA）。
+把 data/source/*.json（全部为原创自编内容）构建为 assets/data.js（window.BEC_DATA）。
+
+数据源（全部在仓库内，不依赖任何本地抽取文件）：
+  vocab.json      词库 3619 条（7 类：core / phrase / dept / job / exam / topic / theme）
+  route.json      学习路线 18 课（自编讲义 + 小练）
+  reading.json    阅读 5 个 Part 共 45 题
+  listening.json  听力模拟套（自编文本，浏览器语音合成播放）
+  writing.json    写作题目与范文
+  speaking.json   口语三个部分
+  exam.json       考试地图（公开事实信息，标注出处）
 
 用法：python scripts/build_data.py
 """
@@ -11,21 +19,18 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOCAL = os.path.join(ROOT, "data", "local")
 SRC = os.path.join(ROOT, "data", "source")
 OUT = os.path.join(ROOT, "assets", "data.js")
 
-TOPIC_LABEL = {
-    "culture": "公司文化",
-    "hr": "人力资源",
-    "ma": "公司并购",
-    "marketing": "市场营销",
-    "finance": "年报与财务",
-}
+THEME_ORDER = ["work", "org", "finance", "bank", "trade", "sales", "mkt", "prod",
+               "office", "tech", "travel", "law", "econ", "gen"]
+TOPIC_ORDER = ["culture", "hr", "ma", "marketing", "finance"]
+CAT_ORDER = ["core", "phrase", "dept", "job", "exam", "topic", "theme"]
+POS_OK = {"n", "v", "adj", "adv", "phr", "phr v", "abbrev", "prep", "conj", "pron", "num", "det", "aux", "int"}
 
 
-def load(path):
-    with open(path, encoding="utf-8") as fh:
+def load(name):
+    with open(os.path.join(SRC, name), encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -33,80 +38,25 @@ def words(text):
     return len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'’\-]*", text))
 
 
-def main():
-    local_vocab = load(os.path.join(LOCAL, "vocab.json"))
-    media = load(os.path.join(LOCAL, "media.json"))
-    core = load(os.path.join(SRC, "vocab_core.json"))
-    expl = load(os.path.join(SRC, "vocab_exam_phrases.json"))
-    official = load(os.path.join(SRC, "vocab_official.json"))
-    zhenti = load(os.path.join(SRC, "vocab_zhenti.json"))
-
-    # 0) 对拍：同一拼写只保留一条（跨分类去重）
-    seen_en = set()
-
-    # 1) 词库：补全中文释义
-    vocab = []
-    missing = []
-    for it in local_vocab:
-        if it["cat"] == "core":
-            d = core["n"] if it.get("kind") == "n" else core["v"]
-            it["zh"] = d.get(it["en"], "")
-        elif it["cat"] == "exam":
-            it["zh"] = expl.get(it["en"], "")
-        if not it["zh"]:
-            missing.append(it["en"])
-        if it["cat"] == "topic":
-            it["topicLabel"] = TOPIC_LABEL.get(it["topic"], it["topic"])
-        seen_en.add(it["en"].strip().lower())
-        vocab.append(it)
-
-    # 1a) 本地表内部同拼写重复：同一拼写只留一条（core 的 n/v 同形各留一条）；
-    #     跨分类重复按 core > dept/job > phrase > exam > topic 的优先级保留
-    PRIORITY = {"core": 0, "dept": 1, "job": 1, "phrase": 2, "exam": 3, "topic": 4}
-    core_ens = set(x["en"].strip().lower() for x in vocab if x["cat"] == "core")
-    best = {}
-    for it in vocab:
-        en = it["en"].strip().lower()
-        if it["cat"] != "core" and en in core_ens:
-            continue  # 与核心词同拼写的短语/主题词条目：保留核心词条
-        key = (en, it.get("kind", "") if it["cat"] == "core" else "")
-        cur = best.get(key)
-        if cur is None or PRIORITY.get(it["cat"], 9) < PRIORITY.get(cur["cat"], 9):
-            best[key] = it
-    kept = set(id(x) for x in best.values())
-    dropped = [x for x in vocab if id(x) not in kept]
-    vocab = [x for x in vocab if id(x) in kept]
-    seen_en = set(x["en"].strip().lower() for x in vocab)
-
-    # 1b) 官方词表（剑桥 Business Preliminary Wordlist）
-    #     词性 / 释义已在上游按 PDF 列内文本流重解析并逐条校订，这里原样并入
-    for i, it in enumerate(official, 1):
-        k = it["en"].strip().lower()
-        if k in seen_en:
+def build_vocab(vocab):
+    problems = []
+    ok_cats = set(CAT_ORDER)
+    for x in vocab:
+        if not x.get("id") or not x.get("en") or not x.get("zh"):
+            problems.append(("missing", x.get("id"), x.get("en")))
             continue
-        seen_en.add(k)
-        vocab.append({
-            "id": "o%03d" % i, "cat": "official", "en": it["en"], "zh": it.get("zh", ""),
-            "pos": it.get("pos", ""), "src": "官方词表 Business Preliminary",
-        })
-        if not it.get("zh"):
-            missing.append(it["en"])
+        if x.get("cat") not in ok_cats:
+            problems.append(("cat", x.get("en"), x.get("cat")))
+        if x.get("cat") == "theme":
+            if x.get("topic") not in THEME_ORDER:
+                problems.append(("topic", x.get("en"), x.get("topic")))
+        if x.get("origin") != "原创":
+            problems.append(("origin", x.get("en"), x.get("origin")))
+        if x.get("pos") and x.get("cat") != "core" and x.get("pos") not in POS_OK:
+            # 兼容 "n/v"、"adj/adv" 这类简写
+            if not all(p.strip() in POS_OK for p in x["pos"].split("/")):
+                problems.append(("pos", x.get("en"), x.get("pos")))
 
-    # 1c) 真题高频词（真题集第五辑语料）
-    for i, it in enumerate(zhenti, 1):
-        k = it["en"].strip().lower()
-        if k in seen_en:
-            continue
-        seen_en.add(k)
-        vocab.append({
-            "id": "z%03d" % i, "cat": "zhenti", "en": it["en"], "zh": it.get("zh", ""),
-            "pos": it.get("pos", ""), "freq": it.get("freq", 0),
-            "src": "真题集第五辑",
-        })
-        if not it.get("zh"):
-            missing.append(it["en"])
-
-    # 分组标签里的数字一律由数据生成，避免写死后与数据脱节
     def n_of(cat, kind=None):
         return sum(1 for x in vocab if x["cat"] == cat and (kind is None or x.get("kind") == kind))
 
@@ -116,38 +66,180 @@ def main():
         "phrase": {"label": "常用短语", "cat": "phrase", "count": n_of("phrase")},
         "dept": {"label": "部门与职位", "cat": "dept", "count": n_of("dept") + n_of("job")},
         "topic": {"label": "阅读主题词汇", "cat": "topic", "count": n_of("topic")},
-        "exam": {"label": "真题常用短语", "cat": "exam", "count": n_of("exam")},
-        "official": {"label": "官方词表", "cat": "official", "count": n_of("official")},
-        "zhenti": {"label": "真题高频词", "cat": "zhenti", "count": n_of("zhenti")},
+        "exam": {"label": "高频短语", "cat": "exam", "count": n_of("exam")},
+        "theme": {"label": "商务主题词", "cat": "theme", "count": n_of("theme")},
     }
 
-    # 2) 学习路线：媒体扫描 + 单元导读
-    notes = load(os.path.join(SRC, "route_notes.json"))
-    units = []
-    for i, u in enumerate(media["units"], 1):
-        n = notes.get(u["dir"], {})
-        units.append({
-            "idx": i,
-            "dir": u["dir"],
-            "title": n.get("title", u["dir"]),
-            "en": n.get("en", ""),
-            "summary": n.get("summary", ""),
-            "points": n.get("points", []),
-            "exam": n.get("exam", ""),
-            "vocab": n.get("vocab", ""),
-            "videos": len(u["files"]),
-            "sizeMb": u["size_mb"],
-            "files": u["files"],
-        })
+    labels = {}
+    for x in vocab:
+        if x["cat"] == "theme" and x.get("topic") and x.get("topicLabel"):
+            labels[x["topic"]] = x["topicLabel"]
+    themes = []
+    for k in THEME_ORDER:
+        c = sum(1 for x in vocab if x["cat"] == "theme" and x.get("topic") == k)
+        if c:
+            themes.append({"key": k, "label": labels.get(k, k), "count": c})
+    for x in vocab:  # 不在固定顺序表里的主题兜底排到后面
+        if x["cat"] == "theme" and x.get("topic") not in THEME_ORDER:
+            c = sum(1 for v in vocab if v["cat"] == "theme" and v.get("topic") == x["topic"])
+            themes.append({"key": x["topic"], "label": x.get("topicLabel", x["topic"]), "count": c})
+    tlabels = {}
+    for x in vocab:
+        if x["cat"] == "topic":
+            tlabels[x.get("topic", "")] = x.get("topicLabel", x.get("topic", ""))
+    topics = [{"key": k, "label": tlabels.get(k, k), "count": sum(1 for x in vocab if x["cat"] == "topic" and x.get("topic") == k)} for k in TOPIC_ORDER]
+    for x in vocab:
+        if x["cat"] == "topic" and x.get("topic") not in TOPIC_ORDER:
+            topics.append({"key": x["topic"], "label": tlabels.get(x["topic"], x["topic"]), "count": sum(1 for v in vocab if v["cat"] == "topic" and v.get("topic") == x["topic"])})
+    return groups, themes, topics, problems, labels
 
-    # 3) 写作 / 口语 / 阅读 / 听力 / 考试地图
-    exam = load(os.path.join(SRC, "exam.json"))
-    writing = load(os.path.join(SRC, "writing.json"))
-    speaking = load(os.path.join(SRC, "speaking.json"))
-    reading = load(os.path.join(SRC, "reading.json"))
-    listening = load(os.path.join(SRC, "listening.json"))
 
-    # 4) 写作范文词数校验（Part 1: 40–50，Part 2: 120–140）
+def parse_answer_key(ans):
+    """把听力填空的参考答案归一化：小写、去空格、去尾部句点。"""
+    s = str(ans).lower().strip().rstrip(".")
+    s = re.sub(r"\s+", " ", s)
+    return s
+
+
+def build_listening(listening):
+    problems = []
+    for st in listening["sets"]:
+        qn = 0
+        for part in st["parts"]:
+            t = part["type"]
+            if t == "fill":
+                for rec in part["recordings"]:
+                    for it in rec["items"]:
+                        qn += 1
+                        if not it.get("ans"):
+                            problems.append((st["id"], "fill", it.get("n")))
+                        if not it.get("why"):
+                            problems.append((st["id"], "fill-why", it.get("n")))
+            elif t == "match":
+                ids = set(s["id"] for s in part["speakers"])
+                for it in part["items"]:
+                    qn += 1
+                    if it.get("ans") not in ids:
+                        problems.append((st["id"], "match", it.get("n"), it.get("ans")))
+                    if not it.get("why"):
+                        problems.append((st["id"], "match-why", it.get("n")))
+            elif t == "mcq":
+                for it in part["items"]:
+                    qn += 1
+                    if not (0 <= it.get("a", -1) < len(it.get("opts", []))):
+                        problems.append((st["id"], "mcq", it.get("n")))
+                    if not it.get("why"):
+                        problems.append((st["id"], "mcq-why", it.get("n")))
+        st["questionCount"] = qn
+    return problems
+
+
+def build_reading(reading):
+    problems = []
+    for part in reading["parts"]:
+        t = part["type"]
+        if t == "match":
+            ids = set(x["id"] for x in part["texts"])
+            for it in part["items"]:
+                if it.get("ans") not in ids:
+                    problems.append((part["key"], "match", it.get("n")))
+                if not it.get("why"):
+                    problems.append((part["key"], "why", it.get("n")))
+        elif t == "gaps":
+            opts = set(o[0] for o in part["options"])
+            gaps = []
+            for para in part["paragraphs"]:
+                for tok in para:
+                    if isinstance(tok, dict) and "gap" in tok:
+                        gaps.append(str(tok["gap"]))
+            if sorted(gaps) != sorted(part["answers"].keys()):
+                problems.append((part["key"], "gaps-mismatch", gaps, sorted(part["answers"].keys())))
+            for k, v in part["answers"].items():
+                if v not in opts:
+                    problems.append((part["key"], "gap-ans", k, v))
+                if not part.get("explain", {}).get(k):
+                    problems.append((part["key"], "gap-why", k))
+        elif t == "mcq":
+            for it in part["items"]:
+                if not (0 <= it.get("a", -1) < len(it.get("opts", []))):
+                    problems.append((part["key"], "mcq", it.get("n")))
+                if not it.get("why"):
+                    problems.append((part["key"], "why", it.get("n")))
+        elif t == "cloze":
+            # body 允许写成扁平 token 序列（段落之间是两个相邻字符串），这里统一折成段落数组
+            body = part["body"]
+            if not body or not isinstance(body[0], list):
+                paras, cur, prev_str = [], [], False
+                for tok in body:
+                    is_str = isinstance(tok, str)
+                    if is_str and prev_str:
+                        if cur:
+                            paras.append(cur)
+                        cur = []
+                    cur.append(tok)
+                    prev_str = is_str
+                if cur:
+                    paras.append(cur)
+                part["body"] = paras
+            gaps = []
+            for para in part["body"]:
+                for tok in para:
+                    if isinstance(tok, dict) and "gap" in tok:
+                        gaps.append(tok["gap"])
+            ns = [it["n"] for it in part["items"]]
+            if gaps != ns:
+                problems.append((part["key"], "cloze-gaps", gaps, ns))
+            for it in part["items"]:
+                if len(it.get("opts", [])) != 4 or not (0 <= it.get("a", -1) < 4):
+                    problems.append((part["key"], "cloze-opt", it.get("n")))
+                if not it.get("why"):
+                    problems.append((part["key"], "cloze-why", it.get("n")))
+        elif t == "correct":
+            for it in part["items"]:
+                if "ans" not in it or not it.get("why"):
+                    problems.append((part["key"], "correct", it.get("n")))
+                if it["ans"] and it["ans"].lower() not in it["text"].lower().split():
+                    # 允许标点相邻的情况，做一次宽松判断
+                    if not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
+                        problems.append((part["key"], "correct-word", it.get("n"), it["ans"]))
+        else:
+            problems.append((part["key"], "type", t))
+    return problems
+
+
+def build_route(route):
+    problems = []
+    keys = set()
+    for i, l in enumerate(route["lessons"], 1):
+        l["idx"] = i
+        if l["key"] in keys:
+            problems.append(("route-dup", l["key"]))
+        keys.add(l["key"])
+        if l.get("theme") not in THEME_ORDER:
+            problems.append(("route-theme", l["key"], l.get("theme")))
+        if len(l.get("exprs", [])) < 4 or len(l.get("examples", [])) < 1 or len(l.get("quiz", [])) < 1:
+            problems.append(("route-content", l["key"]))
+        for q in l.get("quiz", []):
+            if not (0 <= q.get("a", -1) < len(q.get("opts", []))):
+                problems.append(("route-quiz", l["key"], q.get("q")))
+            if not q.get("why"):
+                problems.append(("route-quiz-why", l["key"]))
+    return problems
+
+
+def main():
+    vocab = load("vocab.json")
+    groups, themes, topics, vprob, _ = build_vocab(vocab)
+    route = load("route.json")
+    rprob = build_route(route)
+    reading = load("reading.json")
+    rdprob = build_reading(reading)
+    listening = load("listening.json")
+    lprob = build_listening(listening)
+    exam = load("exam.json")
+    writing = load("writing.json")
+    speaking = load("speaking.json")
+
     for m in writing["models"]:
         m["words"] = words(m["answer"])
         lo, hi = (40, 50) if m["part"] == 1 else (120, 140)
@@ -160,12 +252,9 @@ def main():
         "links": exam["links"],
         "vocab": vocab,
         "groups": groups,
-        "route": {
-            "units": units,
-            "unitCount": len(units),
-            "lessonCount": sum(u["videos"] for u in units),
-            "sizeMb": round(sum(u["sizeMb"] for u in units), 1),
-        },
+        "vocabThemes": themes,
+        "vocabTopics": topics,
+        "route": {"lessons": route["lessons"], "unitCount": len(route["lessons"])},
         "writing": writing,
         "speaking": speaking,
         "reading": reading,
@@ -173,9 +262,9 @@ def main():
             "method": listening["method"],
             "notes": listening["notes"],
             "resources": listening["resources"],
-            "localSets": listening["localSets"],
-            "media": media["listening_sets"],
-            "mediaCount": sum(s["count"] for s in media["listening_sets"]),
+            "sets": listening["sets"],
+            "setCount": len(listening["sets"]),
+            "questionCount": sum(s["questionCount"] for s in listening["sets"]),
         },
         "generatedBy": "scripts/build_data.py",
     }
@@ -186,21 +275,25 @@ def main():
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
         fh.write(";\n")
 
-    # 统计
+    ids = [x["id"] for x in vocab]
     from collections import Counter
-    c = Counter((x["cat"], x.get("kind", ""), x.get("topic", "")) for x in vocab)
+    c = Counter(x["cat"] for x in vocab)
+    dup_ids = [k for k, v in Counter(ids).items() if v > 1]
     print("data.js:", round(os.path.getsize(OUT) / 1024.0, 1), "KB")
-    print("vocab:", len(vocab), "missing zh:", len(missing), missing[:10])
-    print("  core n/v:", c[("core", "n", "")], c[("core", "v", "")])
-    print("  phrase:", c[("phrase", "", "")], "dept:", c[("dept", "", "")], "job:", c[("job", "", "")])
-    print("  topic:", sum(v for k, v in c.items() if k[0] == "topic"), {k[2]: v for k, v in c.items() if k[0] == "topic"})
-    print("  exam:", c[("exam", "", "")], "official:", c[("official", "", "")], "zhenti:", c[("zhenti", "", "")])
-    print("  total entries:", len(vocab), "unique en:", len(seen_en))
-    print("  merged duplicate spellings:", [(x["id"], x["en"], x["cat"]) for x in dropped])
-    print("route:", len(units), "units,", sum(u["videos"] for u in units), "lessons")
+    print("vocab:", len(vocab), dict(c))
+    print("  groups:", {k: v["count"] for k, v in groups.items()})
+    print("  themes:", len(themes), "topics:", len(topics), "dup ids:", dup_ids[:5])
+    print("route:", len(route["lessons"]), "lessons; quiz items:", sum(len(l["quiz"]) for l in route["lessons"]))
+    print("reading:", len(reading["parts"]), "parts; items:", sum(len(p.get("items", [])) if p["type"] != "gaps" else len(p.get("answers", {})) for p in reading["parts"]))
+    print("listening:", len(listening["sets"]), "sets;", data["listening"]["questionCount"], "questions")
     for m in writing["models"]:
         print("model", m["part"], m["kind"], "words:", m["words"], "OK" if m["inRange"] else "OUT OF RANGE")
-    return 0 if not missing else 1
+    problems = vprob + rprob + rdprob + lprob
+    if problems:
+        print("!! problems:", len(problems))
+        for p in problems[:30]:
+            print("  ", p)
+    return 0 if not problems else 1
 
 
 if __name__ == "__main__":

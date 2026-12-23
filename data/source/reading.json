@@ -1,58 +1,161 @@
 {
- "exercise": {
-  "id": "part2-acquisition",
-  "title": "ACQUISITION — When should a company consider acquisition as a way forward?",
-  "source": "选自《BEC 中级真题精讲》补充资料 · 课后习题（阅读 Part 2 句子填空）",
-  "intro": "下面是一篇 BEC 阅读 Part 2 式文章：6 个空，第 1 个空（0）已给出答案 G 作为示例。请从 A–G 七个句子中为 8–12 各选一句，其中有一个干扰项。",
-  "paragraphs": [
-   ["The need to keep up with a changing environment often dominates thinking about acquisitions. One compelling reason to develop by acquisition is the speed with which it allows the company to enter new product or market areas. ", {"gap": "0", "example": true}, " This is particularly true of e-commerce."],
-   ["The strength of competitors may influence a company to choose acquisition as a way forward. In markets that are static and where market shares of companies are reasonably steady, it can be difficult for a company to break into the market, since its presence may create excess capacity. ", {"gap": "8"}],
-   ["The same arguments also apply when an established supplier in an industry acquires a competitor. This may either be to gain the competitor's market share or, in some cases, to shut down its capacity in order to restore a situation where supply and demand are more balanced."],
-   ["There may be financial motives for acquisition. If the share value of a company is high, the motive may be to spot and acquire a firm with a low share value. ", {"gap": "9"}, " An extreme example is asset stripping, where the main motive for the acquisition is short-term gain by buying up undervalued assets and selling them on bit by bit."],
-   ["There may also be resource considerations. There may be a lack of resources or skills to compete successfully, so they must be acquired. ", {"gap": "10"}, " It may also be that it has knowledge of a particular type of production system, business process or market need. In an international context, acquisition is often a means of gaining market knowledge."],
-   ["Sometimes there are reasons of cost efficiency which make acquisition look attractive. A cost efficiency could arise from the fact that an established company may already be very experienced and have achieved efficiencies which another company would find difficult to achieve quickly by internal means. ", {"gap": "11"}, " In consumer goods industries, cost efficiency is usually the reason for an acquisition."],
-   ["Acquisition can also be driven by the expectations of key shareholders. Shareholders usually expect to see continuing growth, and acquisition may be a quick way to deliver this growth. But there are considerable dangers that an acquisition can lower share price rather than increase it. ", {"gap": "12"}, " This is more likely when the decision to acquire is speculative as opposed to strategic. There are some shareholders who favour acquisition simply to bring a short-term boost to share value."]
+  "parts": [
+    {
+      "key": "p1",
+      "label": "Part 1",
+      "name": "句段配对",
+      "start": 1,
+      "minutes": 12,
+      "type": "match",
+      "instr": "阅读下面五段短文（A–E），把 1–7 句陈述与对应的短文配对。每段短文可被选多次。",
+      "texts": [
+        {"id": "A", "body": "STAFF NOTICE — From next Monday the ground-floor meeting room will be closed for refurbishment. Team meetings should be held in the training room on the third floor instead. Please book it through the shared calendar at least one day in advance."},
+        {"id": "B", "body": "MEMO — All expense claims for travel made in March must reach the finance office by 5 April. Claims that arrive after that date will be processed in the following month's payroll run."},
+        {"id": "C", "body": "EMAIL — Hi Priya, the client has asked to move Thursday's presentation to the week after next. I have checked with the design team and they can manage any day that week except Wednesday. Can you confirm a date?"},
+        {"id": "D", "body": "NOTICE TO VISITORS — The warehouse is a working area. Visitors must be accompanied by a member of staff at all times and must wear a high-visibility jacket, which can be collected from reception."},
+        {"id": "E", "body": "TRAINING — A one-hour workshop on handling customer complaints will run on Friday at 2 p.m. Places are limited to 12, so sign up at reception. Attendance counts towards your annual training hours."}
+      ],
+      "items": [
+        {"n": 1, "text": "You are not allowed to enter this area without someone from the company.", "ans": "D", "why": "D 段写明 visitors must be accompanied by a member of staff at all times（参观者必须全程由员工陪同）。"},
+        {"n": 2, "text": "If you have paid for something yourself for work, there is a deadline for reclaiming the money.", "ans": "B", "why": "B 段讲的是差旅费用报销（expense claims for travel）须在 4 月 5 日前交到财务部。"},
+        {"n": 3, "text": "There is a limit on how many people can take part in this event.", "ans": "E", "why": "E 段写明 Places are limited to 12（名额限 12 人）。"},
+        {"n": 4, "text": "A room will be unavailable for a period of time.", "ans": "A", "why": "A 段通知一楼会议室将关闭装修（closed for refurbishment）。"},
+        {"n": 5, "text": "A meeting with a customer may need to be rescheduled.", "ans": "C", "why": "C 段说客户希望把周四的演示改到下周之后（move ... to the week after next）。"},
+        {"n": 6, "text": "You have to arrange something beforehand in order to use it.", "ans": "A", "why": "A 段要求至少提前一天通过共享日历预约（book it ... at least one day in advance）。"},
+        {"n": 7, "text": "You need to do something before attending this session.", "ans": "E", "why": "E 段要求在工作坊前去前台报名（sign up at reception）。"}
+      ]
+    },
+    {
+      "key": "p2",
+      "label": "Part 2",
+      "name": "补句填空",
+      "start": 8,
+      "minutes": 15,
+      "type": "gaps",
+      "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+      "title": "Learning on the job: why apprenticeship schemes are back",
+      "paragraphs": [
+        ["When Marta Ribeiro joined a mid-sized engineering firm as a trainee accountant, she expected to spend her first year filing documents and making coffee. ", {"gap": 1}, " Her employer instead enrolled her on a two-year apprenticeship programme that combines a professional qualification with paid work in three different departments. 'I learn something new every week,' she says, 'and I can see immediately how it applies to the job.'"],
+        ["Apprenticeships are not new, but for years many companies treated them as a cheap source of labour for school-leavers rather than a serious route into professional roles. ", {"gap": 2}, " Today, however, firms in sectors from insurance to software are using them to fill skills gaps that universities cannot address quickly enough."],
+        ["The appeal is partly financial. Training a new graduate takes time, and recent recruits often leave before they have repaid the investment. ", {"gap": 3}, " Apprentices, by contrast, stay with the business while they study, which means the company keeps the skills it has paid for."],
+        ["There are challenges too. Managers must be prepared to give apprentices real work rather than routine tasks, and mentors need time to coach them. ", {"gap": 4}, " Without that support, the programme becomes a box-ticking exercise, and the apprentice soon looks for a job elsewhere."],
+        ["Marta is clear about the benefits. ", {"gap": 5}, " 'I have a qualification, a salary and a network of people who know my work,' she says. 'I would not have got that from a degree alone.'"]
+      ],
+      "options": [
+        ["A", "Many of the large employers that once ran such schemes closed them in the 1990s."],
+        ["B", "She now spends one day a week at college and four days in the office, and has already been offered a permanent post."],
+        ["C", "If they leave, the company has lost both money and knowledge."],
+        ["D", "Both take time away from the manager's own workload."],
+        ["E", "In practice, the reality was rather different."],
+        ["F", "Universities, in turn, have begun to offer shorter degree courses."]
+      ],
+      "answers": {"1": "E", "2": "A", "3": "C", "4": "D", "5": "B"},
+      "explain": {
+        "1": "前句说她以为第一年只是整理文件、泡咖啡，后句说雇主却送她去读学徒项目，前后是「以为 vs 实际」的转折，E 的 In practice, the reality was rather different 承上启下。",
+        "2": "前句说多年来许多公司把学徒当廉价劳动力，后句用 Today, however 转折说如今各行业重新启用学徒。A 的 closed them in the 1990s 正是「过去的做法」，与 Today, however 形成时间对照。",
+        "3": "前句说新招的毕业生常常在「还没收回投资」前就离职，C 的 If they leave... lost both money and knowledge 直接承接。",
+        "4": "前句说经理要给真活、导师要花时间带人，D 的 Both take time away from the manager's own workload 中的 Both 回指这两项投入。",
+        "5": "后句引号里讲「我现在有证书、有工资、有人脉」，B 的 She now spends one day a week at college and four days in the office 正是承接 benefits 的具体说明。"
+      }
+    },
+    {
+      "key": "p3",
+      "label": "Part 3",
+      "name": "阅读理解",
+      "start": 13,
+      "minutes": 12,
+      "type": "mcq",
+      "instr": "阅读短文，为 13–18 题选出最佳选项。",
+      "title": "Sick and at work: the hidden cost of presenteeism",
+      "body": [
+        "When employees are ill, most managers assume the sensible thing is for them to stay at home. Research on absence suggests otherwise: the bigger problem in many offices is presenteeism — people who come to work with a cold, a bad back or an infection and achieve very little. A survey of 2,000 office workers found that four in five had come to work while feeling unwell at least once in the past year.",
+        "Why do they do it? In some companies, being visibly at your desk is still treated as evidence of commitment. Staff fear that taking a day off will be noticed at a time when jobs are insecure. Others worry about the work that will pile up in their absence, or feel guilty about colleagues who have to cover for them.",
+        "The costs are easy to underestimate. A person with a heavy cold may be working at half their usual speed, and can pass the infection to colleagues who then take genuine sick leave. One study put the cost of presenteeism at several times the cost of absence. There are warning signs, too: mistakes rise, emails become short-tempered, and problems are left until they become urgent.",
+        "What can managers do? Clear policies help, but the most powerful message comes from senior staff. When a director cancels a meeting because she has flu, employees notice. Flexible rules on working from home also make a difference, as do managers who reduce deadlines for a sick team member rather than simply accepting that the work will be done badly.",
+        "None of this means that employers should be relaxed about repeated absence. But as the survey's author argues, a company that counts how many people are at their desks, rather than what they achieve, is measuring the wrong thing."
+      ],
+      "items": [
+        {"n": 1, "q": "What point is made about presenteeism in the first paragraph?", "opts": ["It is less common than absence.", "Managers usually expect it.", "It can be more damaging than absence.", "Employees rarely realise that they do it."], "a": 2, "why": "第一段说 the bigger problem in many offices is presenteeism，并解释是「带病上班却几乎干不出活」，即比缺勤问题更大。"},
+        {"n": 2, "q": "According to the second paragraph, why do some employees come to work when ill?", "opts": ["They are afraid of losing their jobs.", "They are unsure what sick pay they can claim.", "They want to be thanked by their colleagues.", "They believe their illness is not serious."], "a": 0, "why": "第二段提到 Staff fear that taking a day off will be noticed at a time when jobs are insecure（岗位不稳时怕请假被注意到），即担心丢工作。"},
+        {"n": 3, "q": "What does the writer say about the cost of presenteeism?", "opts": ["It is limited to the winter months.", "It is impossible for companies to measure.", "It can be passed on to other staff.", "It is accepted by most managers."], "a": 2, "why": "第三段说带病上班的人 can pass the infection to colleagues，同事随后请真正的病假，成本转嫁给了同事。"},
+        {"n": 4, "q": "Which warning sign of presenteeism is mentioned?", "opts": ["An increase in mistakes.", "Emails being left unanswered.", "Problems being solved too quickly.", "Staff arriving late for work."], "a": 0, "why": "第三段 warning signs 列举：mistakes rise, emails become short-tempered, and problems are left until they become urgent。只有 A 对应 mistakes rise。"},
+        {"n": 5, "q": "What does the writer suggest managers should do for a sick team member?", "opts": ["Allow them to work from home whenever they wish.", "Take over their most urgent tasks.", "Remind them of the company's absence policy.", "Expect less work from them for the time being."], "a": 3, "why": "第四段提到 managers who reduce deadlines for a sick team member（为生病的成员放宽期限），即暂时降低工作量。"},
+        {"n": 6, "q": "What is the writer's view of companies that count how many people are at their desks?", "opts": ["They should reward staff who never take sick leave.", "They are using the wrong measure of performance.", "They need clearer policies on absence.", "They are right to worry about repeated absence."], "a": 1, "why": "末段引用调查作者的观点：counting how many people are at their desks, rather than what they achieve, is measuring the wrong thing。"}
+      ]
+    },
+    {
+      "key": "p4",
+      "label": "Part 4",
+      "name": "完形填空",
+      "start": 19,
+      "minutes": 12,
+      "type": "cloze",
+      "instr": "阅读短文，为 19–33 每个空从 A–D 四个选项中选出最合适的词。",
+      "title": "A short guide to negotiating with suppliers",
+      "body": [
+        "Most businesses buy goods or services from other companies, yet few managers receive any training in how to negotiate with suppliers. As a result, prices are often accepted without question. Good preparation ", {"gap": 1}, " the difference between a fair deal and an expensive one.",
+        "Before any meeting, find out what the market rate is. It also helps to know how much the supplier needs your business: if you are a large customer, you ", {"gap": 2}, " more influence than a small one. Write down your objectives, including the price you are willing to pay and the point at ", {"gap": 3}, " you will walk away.",
+        "At the meeting, let the supplier speak first. The first price they mention may be ", {"gap": 4}, " than you expected, which gives you room to negotiate. You should not simply ", {"gap": 5}, " to a figure because it sounds reasonable. Ask for details of how it was calculated. If the supplier cannot ", {"gap": 6}, " the price, you may be able to reduce it.",
+        "Payment terms matter as much as price. Many suppliers will ", {"gap": 7}, " to a longer payment period if you ", {"gap": 8}, " to place larger orders. It is also worth asking for discounts on delivery, ", {"gap": 9}, " can be surprisingly expensive.",
+        "Finally, do not rush. A deal that is agreed in five minutes is rarely the best one available. Take time to ", {"gap": 10}, " any offer with your colleagues before signing. If you are ", {"gap": 11}, " with the terms, say so politely. A good supplier will not ", {"gap": 12}, " to discuss them, and one that refuses to ", {"gap": 13}, " a compromise may not be worth keeping. In ", {"gap": 14}, ", remember that a good negotiation ends with both sides feeling they have gained something. That is far more ", {"gap": 15}, " than winning a single argument."
+      ],
+      "items": [
+        {"n": 1, "opts": ["takes", "makes", "does", "gives"], "a": 1, "why": "固定搭配 make the difference（起决定性作用）。"},
+        {"n": 2, "opts": ["have", "has", "is", "are"], "a": 0, "why": "主语 you 后用 have；if 条件句里主句用一般现在时表事实。"},
+        {"n": 3, "opts": ["that", "which", "what", "where"], "a": 1, "why": "介词 at 后接 which 引导定语从句，指 the point（at which = 在这一点上）。"},
+        {"n": 4, "opts": ["lower", "cheaper", "smaller", "less"], "a": 0, "why": "修饰 price 用 low/lower；cheap 不修饰 price。"},
+        {"n": 5, "opts": ["agree", "accept", "admit", "allow"], "a": 0, "why": "agree to a figure（同意某个数字）；accept 后直接跟宾语，不接 to。"},
+        {"n": 6, "opts": ["improve", "justify", "explain", "complain"], "a": 1, "why": "justify the price = 为这个价格给出合理依据；explain 不能直接接 price 表示「解释为何这么贵」的语境最贴切的是 justify。"},
+        {"n": 7, "opts": ["agree", "accept", "allow", "approve"], "a": 0, "why": "agree to sth（同意某事）；accept/allow/approve 不与 to 搭配。"},
+        {"n": 8, "opts": ["refuse", "promise", "fail", "hesitate"], "a": 1, "why": "promise to place larger orders（承诺下更大的订单）是供应商愿意放宽账期的条件。"},
+        {"n": 9, "opts": ["that", "what", "which", "who"], "a": 2, "why": "逗号后非限制性定语从句用 which，指 delivery 这件事。"},
+        {"n": 10, "opts": ["discuss", "speak", "tell", "say"], "a": 0, "why": "discuss sth with sb（与某人讨论某事）；speak/say 不能直接接 offer 作宾语，tell 需接人。"},
+        {"n": 11, "opts": ["pleased", "satisfied", "unhappy", "surprised"], "a": 2, "why": "后半句说 politely 提出来，说明是不满意（unhappy with the terms）。"},
+        {"n": 12, "opts": ["refuse", "mind", "deny", "prevent"], "a": 0, "why": "refuse to do sth；mind/deny/prevent 后不接 to do。"},
+        {"n": 13, "opts": ["do", "make", "take", "give"], "a": 1, "why": "make a compromise（作出妥协）是固定搭配。"},
+        {"n": 14, "opts": ["end", "conclusion", "total", "short"], "a": 3, "why": "In short（简而言之）是总结性过渡语。"},
+        {"n": 15, "opts": ["profitable", "costly", "valuable", "expensive"], "a": 2, "why": "far more valuable than...（比……有价值得多）；profitable 指赚钱，不合语境。"}
+      ]
+    },
+    {
+      "key": "p5",
+      "label": "Part 5",
+      "name": "改错",
+      "start": 34,
+      "minutes": 9,
+      "type": "correct",
+      "instr": "下面 12 行取自一份内部报告。每行最多有一个多余的词（多写了一个词）。找出该词并填在横线上；如果这一行没有多余词，请填 CORRECT。",
+      "title": "Report on the proposed move to a new warehouse",
+      "items": [
+        {"n": 1, "text": "I am writing to report on our recent visit to the new warehouse in Leeds.", "ans": "", "why": "本行无多余词。"},
+        {"n": 2, "text": "The building it was completed in March and has been empty since then.", "ans": "it", "why": "The building 是全句主语，it 多余：The building was completed in March..."},
+        {"n": 3, "text": "Although the rent is higher than we had expected, but the location is excellent.", "ans": "but", "why": "Although 已经引导让步状语从句，主句前不能再加 but。"},
+        {"n": 4, "text": "There is a large loading area which can be used for to park delivery vans.", "ans": "to", "why": "be used for doing sth 或 be used to do sth，不能把 for 和 to 叠用；去掉 to 后为 be used for parking。"},
+        {"n": 5, "text": "The office space on the first floor is much more larger than our current one.", "ans": "more", "why": "larger 已是比较级，前面不能再用 more；加强比较用 much larger。"},
+        {"n": 6, "text": "We were shown around by the site manager, who explained us the security system.", "ans": "us", "why": "explain 不接双宾语：explain sth to sb，应改为 explained the security system to us。"},
+        {"n": 7, "text": "All visitors must to sign in at reception before entering the warehouse.", "ans": "to", "why": "情态动词 must 后直接跟动词原形，不加 to。"},
+        {"n": 8, "text": "The heating system works well, although it is quite noisy at the start.", "ans": "", "why": "本行无多余词。"},
+        {"n": 9, "text": "We would need to install additional shelving, that which would cost about £4,000.", "ans": "that", "why": "逗号后非限制性定语从句只能用 which，that 多余（且不能与 which 连用）。"},
+        {"n": 10, "text": "The site is close to the motorway, so staff will not have any difficulty parking their cars.", "ans": "", "why": "本行无多余词（have difficulty doing sth 用法正确）。"},
+        {"n": 11, "text": "I am look forward to hearing your views on this proposal.", "ans": "am", "why": "look forward to 是实义动词短语，不用 be 动词：I look forward to hearing..."},
+        {"n": 12, "text": "Please let me know if you would like any further more information.", "ans": "more", "why": "further information 已是比较含义，more 多余。"}
+      ]
+    }
   ],
-  "options": [
-   ["A", "The necessary development and organisational learning would be too slow."],
-   ["B", "In the same way, an organisation can increase manufacturing opportunities."],
-   ["C", "Indeed, this is one of the major reasons for the more speculative acquisitions that take place."],
-   ["D", "It may be that the parent company may not have sufficient understanding of the acquired business, and this could remove value."],
-   ["E", "For example, a company may be taken over for its research and development expertise."],
-   ["F", "If, however, the company enters by acquisition, the risk of reaction from industry rivals is reduced."],
-   ["G", "In some cases, a market is changing so fast that acquisition becomes the only way of successfully breaking into it."]
-  ],
-  "answers": {"8": "F", "9": "C", "10": "E", "11": "A", "12": "D"},
-  "explain": {
-   "8": "转折 + 同义改写。前句说「市场稳定、份额平稳，很难挤进去，还会造成产能过剩」；F 用 If, however 转折，给出另一条路，并复现 enter = break into、rivals = competitors。",
-   "9": "因果与指代。前句说股价高时会去收购被低估的公司；C 的 Indeed, this is one of the major reasons for… 承接上文，并引出后面 asset stripping 这类投机收购。",
-   "10": "举例关系。前句说「缺乏资源或技能，所以要收购」；E 用 For example 具体说明：为了对方的研发专长而收购。expertise = knowledge = skills。",
-   "11": "因果解释。前句说老牌企业已有效率，新公司靠内部发展很难快速达到；A 说明原因：内部发展太慢。",
-   "12": "总分关系。前句说收购可能拉低股价；D 给出一种可能：母公司不了解被收购的业务，反而毁损价值；后句 This is more likely when… speculative 继续展开。"
-  }
- },
- "proofreadTips": {
-  "title": "Part 5 改错：多余词的常见类型",
-  "note": "BEC 的改错只删多余词，不改写。先把整句读完，再判断哪一行多了一个词。",
-  "items": [
-   ["冠词多余", "特指变泛指、抽象名词被可数化：the advice / an information"],
-   ["介词多余", "discuss about / enter into a market / despite of / return back"],
-   ["连词多余", "although … but … 同时出现；that / whether 重复引导"],
-   ["be 动词多余", "一个句子出现两个谓语：The report is shows…"],
-   ["固定短语多词", "in advance 前多 at；take into account 多 the"],
-   ["语义重复", "rise up / increase up / more better"],
-   ["词性误用", "形容词与副词同现：serious seriously"],
-   ["不定式多余的 to", "make sb to do / let sb to do"],
-   ["so / such 多余", "没有「如此」之意却出现 so"],
-   ["对立词同时出现", "前句说上升、后句多余出现 decline 类词"],
-   ["虚假定语从句", "多出 that / which 造成结构混乱"],
-   ["时态助动词多余", "did not went 之类结构里的多余词"]
+  "proofreadTips": {
+    "title": "改错题（Part 5）常见多余词",
+    "note": "改错题只考「多了一个词」，不考拼写和漏词。下面几类是最高频的多余词。",
+    "items": [
+      ["连词叠用", "although / though 与 but 不能同现；because 与 so 不能同现；定语从句 that 与 which 不连用。"],
+      ["介词与不定式混用", "be used for doing / be used to do 只能二选一；情态动词后不加 to；look forward to doing 不用 am。"],
+      ["比较级重复", "more larger、most best 这类双重比较；further more information 这类重复修饰。"],
+      ["动词搭配", "explain / suggest / describe 等不接双宾语；agree to、discuss sth 等搭配中多余的介词。"]
+    ]
+  },
+  "tips": [
+    "先通读全文把握大意，再逐行判断；每行只找「去掉后句子更通顺」的词。",
+    "看到 although / because 先看主句有没有 but / so；看到比较级先看有没有 more / most。",
+    "时间分配：Part 1 约 12 分钟、Part 2 约 15 分钟、Part 3 约 12 分钟、Part 4 约 12 分钟、Part 5 约 9 分钟。",
+    "Part 5 中没有多余词的行填 CORRECT，不要强行改词。"
   ]
- },
- "tips": [
-  "Part 5 先读整篇再逐行看，只看单行最容易漏。",
-  "把要删的词写大写字母；该行没有多余词就写 CORRECT，不要留空。",
-  "Part 4 完形先通读，靠固定搭配判断，四选一代回原句读一遍。",
-  "Part 1–3 的所有答案都是同义改写：在原文找到「意思一样但词不同」的句子才选。"
- ]
 }

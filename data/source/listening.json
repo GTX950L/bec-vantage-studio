@@ -1,29 +1,146 @@
 {
- "method": {
-  "title": "精听五步法（每段 5–8 分钟）",
-  "steps": [
-   ["盲听一遍", "不看文本，只记下能抓住的 3–5 个关键词（人名、数字、地点、动作）。"],
-   ["对答案", "只对答案，不回听，标出错题与蒙对的题。"],
-   ["逐句精听", "错题对应的句子反复听 2–3 遍，写下听到的原词；听不出来的词才看文本。"],
-   ["跟读", "对着文本跟读 2 遍，注意连读、弱读和词尾（-s / -ed）。"],
-   ["复盘", "把错的题归因：没抓到同义改写？被原词干扰？词尾漏听？写一句就够。"]
+  "method": {
+    "title": "精听五步法（每段 5–8 分钟）",
+    "steps": [
+      ["盲听一遍", "不看文本，只记下能抓住的 3–5 个关键词（人名、数字、地点、动作）。"],
+      ["对答案", "只对答案，不回听，标出错题与蒙对的题。"],
+      ["逐句精听", "错题对应的句子反复听 2–3 遍，写下听到的原词；听不出来的词才看文本。"],
+      ["跟读", "对着文本跟读 2 遍，注意连读、弱读和词尾（-s / -ed）。"],
+      ["复盘", "把错的题归因：没抓到同义改写？被原词干扰？词尾漏听？写一句就够。"]
+    ]
+  },
+  "notes": [
+    "Part 1 填空答案不超过 2 个词，必须拼对；数字、日期、电话要边听边速记。",
+    "Part 2 每段 5 个说话人，选项比人多，听到原词不要马上选，等听完再判断。",
+    "Part 3 一段约 4 分钟，题目顺序与录音一致，前面没听懂就果断跳过跟后面。",
+    "最后有 10 分钟转涂答题卡，不要占用做题时间提前涂。",
+    "本站听力用浏览器语音合成播放（Edge 的英式神经网络音色最接近考试口音），不同角色分配不同音色；播放需要联网。"
+  ],
+  "resources": [
+    ["Cambridge 官方样题（B2 Business Vantage preparation）", "https://www.cambridgeenglish.org/exams-and-tests/business-certificates/business-vantage/preparation/"],
+    ["剑桥商务英语中国官网（报名、公告）", "https://bec.neea.cn/"],
+    ["Cambridge 考试日期与形式说明", "https://www.cambridgeenglish.org/hk/exams-and-tests/exam-dates"]
+  ],
+  "sets": [
+    {
+      "id": "s1",
+      "title": "商务场景模拟 · 套一",
+      "desc": "三部分共 30 题，按考试顺序编排：Part 1 三段录音填空 12 题，Part 2 五人发言匹配 10 题，Part 3 长对话选择 8 题。可先盲听做题，再展开原文核对。",
+      "parts": [
+        {
+          "key": "p1",
+          "label": "Part 1",
+          "name": "填空",
+          "type": "fill",
+          "instr": "听三段录音，在 1–12 题的空格处填入听到的词或数字。每空不超过两个词。",
+          "recordings": [
+            {
+              "title": "录音 1 · 客户留言",
+              "lines": [
+                ["F", "Hello, this is Rachel Payne from Morgan and Hall. I'm calling about the order we placed last week."],
+                ["F", "The reference number is 48219. We asked for twenty desks in oak, but the delivery note says twelve desks arrived in white."],
+                ["F", "Could you call me back on extension 202 before five o'clock? Our office closes at half past three on Fridays, so it is best to try my mobile."]
+              ],
+              "items": [
+                {"n": 1, "before": "The customer's reference number is", "after": ".", "ans": ["48219", "48 219"], "why": "留言开头直接给出单号 48219。"},
+                {"n": 2, "before": "The delivery note says", "after": "desks arrived in white.", "ans": ["twelve", "12"], "why": "原订 20 张橡木桌（oak），送货单却写 12 张白色。"},
+                {"n": 3, "before": "The customer asks for a call back on extension", "after": ".", "ans": ["202"], "why": "分机 202；five o'clock 是回电的最后时限，不是分机号。"},
+                {"n": 4, "before": "On Fridays the office closes at", "after": ".", "ans": ["3.30", "3:30", "half past three", "3 30", "3.30 pm", "3.30 p.m."], "why": "half past three = 3:30，周五提前关门。"}
+              ]
+            },
+            {
+              "title": "录音 2 · 内部通知",
+              "lines": [
+                ["M", "Good morning, everyone. A quick reminder about next week's customer-service workshop."],
+                ["M", "It will be held in the Bramley Room on the second floor, not the main hall as I said on Monday."],
+                ["M", "The session starts at two o'clock and finishes at four. Please bring your staff handbook, as we will be reviewing the returns procedure."],
+                ["M", "The workshop is limited to fifteen people, so if you haven't signed up yet, email the training team today."]
+              ],
+              "items": [
+                {"n": 5, "before": "The workshop will be held in the", "after": "Room on the second floor.", "ans": ["bramley"], "why": "Bramley Room 在二楼，不是周一说的 main hall。"},
+                {"n": 6, "before": "The session begins at", "after": "and finishes at four.", "ans": ["2:00", "2.00", "2", "two", "2 o'clock", "2 oclock", "2 pm", "2 p.m."], "why": "starts at two o'clock，四点结束。"},
+                {"n": 7, "before": "Staff should bring their", "after": ".", "ans": ["staff handbook", "handbook"], "why": "要带 staff handbook，因为要复习退货流程（returns procedure）。"},
+                {"n": 8, "before": "The workshop is limited to", "after": "people.", "ans": ["15", "fifteen"], "why": "limited to fifteen people，所以还没报名的要当天发邮件给培训组。"}
+              ]
+            },
+            {
+              "title": "录音 3 · 同事留言",
+              "lines": [
+                ["M", "Hi, it's Daniel from the logistics team. I've just changed the booking for the trade fair in Munich."],
+                ["M", "Our stand is number 318, and we'll be in Hall 4 instead of Hall 2. The company car will pick us up at twenty to seven on Tuesday morning."],
+                ["M", "I've ordered two vehicles, so we'll have plenty of space. Don't forget to bring the insurance certificate for the stand; the organisers charge a fee if you can't show it on arrival."],
+                ["M", "I've also moved the client dinner to Wednesday evening, because the first day finishes late."]
+              ],
+              "items": [
+                {"n": 9, "before": "The company's stand number at the trade fair is", "after": ".", "ans": ["318"], "why": "展位号 318，在 4 号馆（不是 2 号馆）。"},
+                {"n": 10, "before": "On Tuesday morning the car will collect them at", "after": ".", "ans": ["6:40", "6.40", "twenty to seven", "6 40"], "why": "twenty to seven = 6:40。"},
+                {"n": 11, "before": "For the stand they must bring the", "after": "certificate.", "ans": ["insurance"], "why": "insurance certificate 保险凭证；现场出示不了会被收费。"},
+                {"n": 12, "before": "The client dinner has been moved to", "after": "evening.", "ans": ["wednesday"], "why": "改到周三晚上，因为第一天结束得晚。"}
+              ]
+            }
+          ]
+        },
+        {
+          "key": "p2",
+          "label": "Part 2",
+          "name": "信息匹配",
+          "type": "match",
+          "instr": "听五位说话人（A–E）谈各自上过的商务课程，把 13–22 句陈述与说话人配对。每位说话人会被选中两次。",
+          "speakers": [
+            {"id": "A", "gender": "F", "lines": ["I've run my own design studio for three years, and I signed up for the finance course hoping it would help me price projects properly.", "The tutor was very knowledgeable, but most of the material was about large companies with teams of accountants.", "I did learn one useful thing, though: how to forecast cash several months ahead."]},
+            {"id": "B", "gender": "M", "lines": ["I went on the leadership course because I'd just been made a manager.", "The best part was the practical exercises. We had to give feedback to each other on video.", "Seeing myself on screen was painful, but I've changed the way I run meetings."]},
+            {"id": "C", "gender": "F", "lines": ["My company sent me on the presentation skills course before a big conference.", "I already felt confident presenting, so I chose the advanced level.", "The trouble was, the group was too big and there was hardly any time to practise. I'd have preferred smaller groups."]},
+            {"id": "D", "gender": "M", "lines": ["I booked a negotiation course run over two days in a hotel.", "The content was fine, but the hotel was in the middle of nowhere, and the food was awful.", "Still, I managed to get a discount on a new contract with one of our suppliers the week after, so it paid for itself."]},
+            {"id": "E", "gender": "F", "lines": ["I took an online time-management course because I couldn't spare time away from the office.", "The materials are available for six months, which suits me.", "What surprised me is how much I've cut down on unnecessary emails since I stopped checking my inbox every hour."]}
+          ],
+          "items": [
+            {"n": 13, "text": "The speaker needed help with a part of running a small business.", "ans": "A", "why": "A 说自己开设计工作室，想学会给项目合理定价（price projects properly）。"},
+            {"n": 14, "text": "The speaker found there was not enough opportunity to practise.", "ans": "C", "why": "C 说 the group was too big and there was hardly any time to practise。"},
+            {"n": 15, "text": "The speaker was disappointed with the location of the course.", "ans": "D", "why": "D 说酒店 in the middle of nowhere（前不着村后不着店）。"},
+            {"n": 16, "text": "The speaker chose a course that did not require travelling.", "ans": "E", "why": "E 选了 online course，因为 couldn't spare time away from the office。"},
+            {"n": 17, "text": "The speaker found watching a recording of themselves useful.", "ans": "B", "why": "B 说互相在视频上给反馈：Seeing myself on screen was painful, but I've changed the way I run meetings。A 的 finance 课没有录像环节。"},
+            {"n": 18, "text": "The speaker learned a technique for predicting future income.", "ans": "A", "why": "A 说学会了 how to forecast cash several months ahead（预测未来几个月现金流）。"},
+            {"n": 19, "text": "The speaker has changed a daily habit as a result of the course.", "ans": "E", "why": "E 说不再每小时查收件箱，少发了很多不必要的邮件。"},
+            {"n": 20, "text": "The speaker felt the course paid for itself quickly.", "ans": "D", "why": "D 说一周后就在新合同上拿到折扣，所以 it paid for itself。"},
+            {"n": 21, "text": "The speaker had recently been promoted.", "ans": "B", "why": "B 说因为 I'd just been made a manager 才去上领导力课程。"},
+            {"n": 22, "text": "The speaker felt they were already at a suitable level before starting.", "ans": "C", "why": "C 说自己本来就有信心做演示，所以直接选了 advanced level。"}
+          ]
+        },
+        {
+          "key": "p3",
+          "label": "Part 3",
+          "name": "长对话",
+          "type": "mcq",
+          "instr": "听 Anna 和 Tom 的对话，为 23–30 题选出最佳选项。",
+          "lines": [
+            ["F", "Tom, thanks for coming in early. I wanted to talk about the launch of the new hand cream. We're two weeks away and the packaging still hasn't arrived."],
+            ["M", "I know. I phoned the printer yesterday. They say the delay is because we changed the design twice. They can deliver on the 14th, which is cutting it fine, but still before the launch date."],
+            ["F", "Fine. What about the samples for the press event? We planned to give each journalist a gift box."],
+            ["M", "We've had 80 confirmations, and the venue only holds 100, so I've ordered 100 boxes. That leaves a few spare in case someone brings a colleague."],
+            ["F", "Good. Now, the price. Marketing wanted eighteen pounds. The finance director thinks we'd sell far more at fifteen."],
+            ["M", "Actually the research shows people are willing to pay up to twenty-two pounds for a product described as natural. But at fifteen we'd barely cover costs after the packaging fiasco, so I'd suggest we keep eighteen and offer a smaller trial size at nine pounds instead."],
+            ["F", "That could work for the online shop. What about the supermarkets? They wanted a special offer for the first month."],
+            ["M", "They've agreed to a launch discount of ten per cent, provided we pay for the shelf advertising, which comes to three thousand pounds."],
+            ["F", "Let's check whether the advertising pays for itself. Last year the first-month offer brought in nearly three times that. But the supermarkets paid for shelf space themselves then."],
+            ["M", "True. I'd rather spend the money on social media. The influencer campaign reached two hundred thousand people for half the cost."],
+            ["F", "OK, let's offer them the discount but say no to the shelf fee. Now, staff training: customer services need to be ready for questions about the ingredients."],
+            ["M", "The supplier is sending a trainer next Tuesday for a two-hour session. I'd like everyone to attend, including the warehouse team."],
+            ["F", "They finish at three, so book the session for four o'clock and they can come."],
+            ["M", "And one last thing: the free samples for the magazine advertisement. The magazine goes to print on the 9th, so they need them by Friday. I'll courier them myself if necessary."],
+            ["F", "Please do. Right, I'll send the meeting notes to everyone this afternoon."]
+          ],
+          "items": [
+            {"n": 23, "q": "Why is the packaging late?", "opts": ["The design was changed twice.", "The printer received the wrong artwork.", "The order was placed too late."], "a": 0, "why": "Tom 说 the delay is because we changed the design twice。"},
+            {"n": 24, "q": "What does Tom say about the gift boxes for the press event?", "opts": ["There are too many for the journalists invited.", "A few will be kept spare.", "They have not been ordered yet."], "a": 1, "why": "80 人确认参加，订了 100 盒，leaves a few spare（备用几盒）。"},
+            {"n": 25, "q": "What does Tom suggest about the price of the hand cream?", "opts": ["Lowering it to fifteen pounds.", "Raising it to twenty-two pounds.", "Keeping it at eighteen pounds and adding a cheaper trial size."], "a": 2, "why": "Tom 建议 keep eighteen and offer a smaller trial size at nine pounds。"},
+            {"n": 26, "q": "What condition do the supermarkets attach to the launch discount?", "opts": ["The company must pay for shelf advertising.", "The company must supply free trial sizes.", "The company must pay for the packaging."], "a": 0, "why": "provided we pay for the shelf advertising, which comes to three thousand pounds。"},
+            {"n": 27, "q": "What point does Anna make about the supermarket offer?", "opts": ["It is more expensive than last year's offer.", "The supermarkets paid for shelf advertising themselves last year.", "The first-month offer brought in very little last year."], "a": 1, "why": "Anna 说 But the supermarkets paid for shelf space themselves then（去年是超市自己出的货架广告费）。"},
+            {"n": 28, "q": "Where would Tom rather spend the money?", "opts": ["On social media.", "On press gift boxes.", "On a magazine advertisement."], "a": 0, "why": "Tom 说 I'd rather spend the money on social media，网红活动触达 20 万人，成本只有一半。"},
+            {"n": 29, "q": "What time does Anna suggest for the training session?", "opts": ["Two o'clock.", "Three o'clock.", "Four o'clock."], "a": 2, "why": "仓库团队三点下班，Anna 说 book the session for four o'clock。"},
+            {"n": 30, "q": "Why does Tom mention the magazine?", "opts": ["He wants Anna to write the advertisement.", "The free samples must be sent by Friday.", "The magazine has raised its price."], "a": 1, "why": "杂志 9 号付印，so they need them by Friday，Tom 说必要时自己快递过去。"}
+          ]
+        }
+      ]
+    }
   ]
- },
- "notes": [
-  "Part 1 填空答案不超过 2 个词，必须拼对；数字、日期、电话要边听边速记。",
-  "Part 2 每段 5 个说话人，选项比人多，听到原词不要马上选，等听完再判断。",
-  "Part 3 一段约 4 分钟，题目顺序与录音一致，前面没听懂就果断跳过跟后面。",
-  "最后有 10 分钟转涂答题卡，不要占用做题时间提前涂。"
- ],
- "resources": [
-  ["Cambridge 官方样题与音频（B2 Business Vantage preparation）", "https://www.cambridgeenglish.org/exams-and-tests/business-certificates/business-vantage/preparation/"],
-  ["剑桥商务英语中国官网（报名、公告）", "https://bec.neea.cn/"],
-  ["Cambridge 2026 考试日期与形式说明", "https://www.cambridgeenglish.org/hk/exams-and-tests/exam-dates"]
- ],
- "localSets": [
-  ["1、BEC中级 学生、教师用书 配套听力", "与教材同步，适合课后按单元精听"],
-  ["2–5、真题集 第2–5辑 配套听力", "最接近考试的材料，优先精听"],
-  ["6、BEC中级 模拟试题册 配套听力", "真题之后用来做整套模考"],
-  ["口试必备手册 / 听力必备手册 配套听力", "专项补充"]
- ]
 }
