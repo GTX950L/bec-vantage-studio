@@ -116,13 +116,36 @@ def build_listening(listening):
                         if not it.get("why"):
                             problems.append((st["id"], "fill-why", it.get("n")))
             elif t == "match":
-                ids = set(s["id"] for s in part["speakers"])
-                for it in part["items"]:
-                    qn += 1
-                    if it.get("ans") not in ids:
-                        problems.append((st["id"], "match", it.get("n"), it.get("ans")))
-                    if not it.get("why"):
-                        problems.append((st["id"], "match-why", it.get("n")))
+                # 真考版式：两项任务（Task One / Task Two），每项 5 位说话人 × 8 个选项 A–H（3 个用不上）
+                ids = [s["id"] for s in part["speakers"]]
+                idset = set(ids)
+                letters = list("ABCDEFGH")
+                tasks = part.get("tasks", [])
+                if len(tasks) != 2:
+                    problems.append((st["id"], "match-tasks", len(tasks)))
+                for tk in tasks:
+                    opts = tk.get("options", [])
+                    if [o[0] for o in opts] != letters:
+                        problems.append((st["id"], "match-options", tk.get("label"), [o[0] for o in opts]))
+                    if any(not str(o[1]).strip() for o in opts):
+                        problems.append((st["id"], "match-option-text", tk.get("label")))
+                    ans = tk.get("answers", {})
+                    if sorted(ans.keys()) != sorted(idset):
+                        problems.append((st["id"], "match-ans-keys", tk.get("label"), sorted(ans.keys())))
+                    vals = [ans.get(k) for k in ids]
+                    if len(set(vals)) != len(vals):
+                        problems.append((st["id"], "match-ans-dup", tk.get("label")))
+                    if sum(1 for x in vals if x in letters) != len(ids):
+                        problems.append((st["id"], "match-ans-range", tk.get("label"), vals))
+                    if len(set(x for x in vals if x in letters)) != len(ids) or len(ids) != 5:
+                        problems.append((st["id"], "match-ans-used", tk.get("label"), vals))
+                    whys = tk.get("whys", {})
+                    for k in ids:
+                        qn += 1
+                        if ans.get(k) not in letters:
+                            problems.append((st["id"], "match", tk.get("label"), k, ans.get(k)))
+                        if not whys.get(k):
+                            problems.append((st["id"], "match-why", tk.get("label"), k))
             elif t == "mcq":
                 for it in part["items"]:
                     qn += 1

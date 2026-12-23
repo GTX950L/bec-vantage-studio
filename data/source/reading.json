@@ -9,20 +9,70 @@
       "type": "match",
       "instr": "阅读下面五段短文（A–E），把 1–7 句陈述与对应的短文配对。每段短文可被选多次。",
       "texts": [
-        {"id": "A", "body": "STAFF NOTICE — From next Monday the ground-floor meeting room will be closed for refurbishment. Team meetings should be held in the training room on the third floor instead. Please book it through the shared calendar at least one day in advance."},
-        {"id": "B", "body": "MEMO — All expense claims for travel made in March must reach the finance office by 5 April. Claims that arrive after that date will be processed in the following month's payroll run."},
-        {"id": "C", "body": "EMAIL — Hi Priya, the client has asked to move Thursday's presentation to the week after next. I have checked with the design team and they can manage any day that week except Wednesday. Can you confirm a date?"},
-        {"id": "D", "body": "NOTICE TO VISITORS — The warehouse is a working area. Visitors must be accompanied by a member of staff at all times and must wear a high-visibility jacket, which can be collected from reception."},
-        {"id": "E", "body": "TRAINING — A one-hour workshop on handling customer complaints will run on Friday at 2 p.m. Places are limited to 12, so sign up at reception. Attendance counts towards your annual training hours."}
+        {
+          "id": "A",
+          "body": "STAFF NOTICE — From next Monday the ground-floor meeting room will be closed for refurbishment, and the work is expected to take about three weeks. During that time, team meetings should be held in the training room on the third floor instead. Please book it through the shared calendar at least one day in advance, and cancel any booking you no longer need."
+        },
+        {
+          "id": "B",
+          "body": "MEMO — All expense claims for travel made in March must reach the finance office by 5 April. Claims that arrive after that date will be processed in the following month's payroll run, which may mean a delay of up to six weeks. Please check that every claim has the relevant receipts attached before you send it to us."
+        },
+        {
+          "id": "C",
+          "body": "EMAIL — Hi Priya, the client has asked to move Thursday's presentation to the week after next, as two of their senior managers will be travelling. I have checked with the design team and they can manage any day that week except Wednesday, when half of them are at a trade fair. Can you confirm a date as soon as possible?"
+        },
+        {
+          "id": "D",
+          "body": "NOTICE TO VISITORS — The warehouse is a working area, and the health and safety rules here are stricter than in our offices. Visitors must be accompanied by a member of staff at all times and must wear a high-visibility jacket, which can be collected from reception free of charge. Please return the jacket when you leave."
+        },
+        {
+          "id": "E",
+          "body": "TRAINING — A one-hour workshop on handling customer complaints will run on Friday at 2 p.m. in the seminar room. Places are limited to 12, so sign up at reception as soon as you can. The workshop is open to all staff, including those who have recently joined, and attendance counts towards your annual training hours."
+        }
       ],
       "items": [
-        {"n": 1, "text": "You are not allowed to enter this area without someone from the company.", "ans": "D", "why": "D 段写明 visitors must be accompanied by a member of staff at all times（参观者必须全程由员工陪同）。"},
-        {"n": 2, "text": "If you have paid for something yourself for work, there is a deadline for reclaiming the money.", "ans": "B", "why": "B 段讲的是差旅费用报销（expense claims for travel）须在 4 月 5 日前交到财务部。"},
-        {"n": 3, "text": "There is a limit on how many people can take part in this event.", "ans": "E", "why": "E 段写明 Places are limited to 12（名额限 12 人）。"},
-        {"n": 4, "text": "A room will be unavailable for a period of time.", "ans": "A", "why": "A 段通知一楼会议室将关闭装修（closed for refurbishment）。"},
-        {"n": 5, "text": "A meeting with a customer may need to be rescheduled.", "ans": "C", "why": "C 段说客户希望把周四的演示改到下周之后（move ... to the week after next）。"},
-        {"n": 6, "text": "You have to arrange something beforehand in order to use it.", "ans": "A", "why": "A 段要求至少提前一天通过共享日历预约（book it ... at least one day in advance）。"},
-        {"n": 7, "text": "You need to do something before attending this session.", "ans": "E", "why": "E 段要求在工作坊前去前台报名（sign up at reception）。"}
+        {
+          "n": 1,
+          "text": "You are not allowed to enter this area without someone from the company.",
+          "ans": "D",
+          "why": "D 段写明 visitors must be accompanied by a member of staff at all times（参观者必须全程由员工陪同）。"
+        },
+        {
+          "n": 2,
+          "text": "If you have paid for something yourself for work, there is a deadline for reclaiming the money.",
+          "ans": "B",
+          "why": "B 段写明 All expense claims for travel made in March must reach the finance office by 5 April，自己先垫付的差旅费报销有截止日期。"
+        },
+        {
+          "n": 3,
+          "text": "There is a limit on how many people can take part in this event.",
+          "ans": "E",
+          "why": "E 段写明 Places are limited to 12（名额限 12 人）。"
+        },
+        {
+          "n": 4,
+          "text": "A room will be unavailable for a period of time.",
+          "ans": "A",
+          "why": "A 段通知一楼会议室将关闭装修（closed for refurbishment），工程约持续三周，这段时间都用不了。"
+        },
+        {
+          "n": 5,
+          "text": "A meeting with a customer may need to be rescheduled.",
+          "ans": "C",
+          "why": "C 段说客户希望把周四的演示改到下周之后（move ... to the week after next）。"
+        },
+        {
+          "n": 6,
+          "text": "You have to arrange something beforehand in order to use it.",
+          "ans": "A",
+          "why": "A 段要求至少提前一天通过共享日历预约（book it ... at least one day in advance）。"
+        },
+        {
+          "n": 7,
+          "text": "You need to do something before attending this session.",
+          "ans": "E",
+          "why": "E 段要求在工作坊前去前台报名（sign up at reception）。"
+        }
       ]
     },
     {
@@ -35,26 +85,80 @@
       "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
       "title": "Learning on the job: why apprenticeship schemes are back",
       "paragraphs": [
-        ["When Marta Ribeiro joined a mid-sized engineering firm as a trainee accountant, she expected to spend her first year filing documents and making coffee. ", {"gap": 1}, " Her employer instead enrolled her on a two-year apprenticeship programme that combines a professional qualification with paid work in three different departments. 'I learn something new every week,' she says, 'and I can see immediately how it applies to the job.'"],
-        ["Apprenticeships are not new, but for years many companies treated them as a cheap source of labour for school-leavers rather than a serious route into professional roles. ", {"gap": 2}, " Today, however, firms in sectors from insurance to software are using them to fill skills gaps that universities cannot address quickly enough."],
-        ["The appeal is partly financial. Training a new graduate takes time, and recent recruits often leave before they have repaid the investment. ", {"gap": 3}, " Apprentices, by contrast, stay with the business while they study, which means the company keeps the skills it has paid for."],
-        ["There are challenges too. Managers must be prepared to give apprentices real work rather than routine tasks, and mentors need time to coach them. ", {"gap": 4}, " Without that support, the programme becomes a box-ticking exercise, and the apprentice soon looks for a job elsewhere."],
-        ["Marta is clear about the benefits. ", {"gap": 5}, " 'I have a qualification, a salary and a network of people who know my work,' she says. 'I would not have got that from a degree alone.'"]
+        [
+          "When Marta Ribeiro joined a mid-sized engineering firm as a trainee accountant, she expected to spend her first year filing documents and making coffee. ",
+          {
+            "gap": 1
+          },
+          " Her employer instead enrolled her on a two-year apprenticeship programme that combines a professional qualification with paid work in three different departments, including a six-month placement in the company's finance office in Manchester. 'I learn something new every week,' she says, 'and I can see immediately how it applies to the job.'"
+        ],
+        [
+          "Apprenticeships are not new, but for years many companies treated them as a cheap source of labour for school-leavers rather than a serious route into professional roles. ",
+          {
+            "gap": 2
+          },
+          " Today, however, firms in sectors from insurance to software are using them to fill skills gaps that universities cannot address quickly enough, and to train people in the particular systems and procedures they rely on."
+        ],
+        [
+          "The appeal is partly financial. Training a new graduate takes time, and recent recruits often leave before they have repaid the investment. ",
+          {
+            "gap": 3
+          },
+          " Apprentices, by contrast, stay with the business while they study, which means the company keeps the skills it has paid for and can plan for the long term."
+        ],
+        [
+          "There are challenges too. Managers must be prepared to give apprentices real work rather than routine tasks, and mentors need time to coach them and review their progress. ",
+          {
+            "gap": 4
+          },
+          " Without that support, the programme becomes a box-ticking exercise, and the apprentice soon looks for a job elsewhere."
+        ],
+        [
+          "Marta is clear about the benefits. ",
+          {
+            "gap": 5
+          },
+          " 'I have a qualification, a salary and a network of people who know my work,' she says. 'I would not have got that from a degree alone.'"
+        ]
       ],
       "options": [
-        ["A", "Many of the large employers that once ran such schemes closed them in the 1990s."],
-        ["B", "She now spends one day a week at college and four days in the office, and has already been offered a permanent post."],
-        ["C", "If they leave, the company has lost both money and knowledge."],
-        ["D", "Both take up time that managers and mentors can ill afford."],
-        ["E", "In practice, the reality was rather different."],
-        ["F", "Universities, in turn, have begun to offer shorter degree courses."]
+        [
+          "A",
+          "Many of the large employers that once ran such schemes closed them in the 1990s."
+        ],
+        [
+          "B",
+          "She now spends one day a week at college and four days in the office, and has already been offered a permanent post."
+        ],
+        [
+          "C",
+          "If they leave, the company has lost both money and knowledge."
+        ],
+        [
+          "D",
+          "Both take up time that managers and mentors can ill afford."
+        ],
+        [
+          "E",
+          "In practice, the reality was rather different."
+        ],
+        [
+          "F",
+          "Universities, in turn, have begun to offer shorter degree courses."
+        ]
       ],
-      "answers": {"1": "E", "2": "A", "3": "C", "4": "D", "5": "B"},
+      "answers": {
+        "1": "E",
+        "2": "A",
+        "3": "C",
+        "4": "D",
+        "5": "B"
+      },
       "explain": {
         "1": "前句说她以为第一年只是整理文件、泡咖啡，后句说雇主却送她去读学徒项目，前后是「以为 vs 实际」的转折，E 的 In practice, the reality was rather different 承上启下。",
         "2": "前句说多年来许多公司把学徒当廉价劳动力，后句用 Today, however 转折说如今各行业重新启用学徒。A 的 closed them in the 1990s 正是「过去的做法」，与 Today, however 形成时间对照。",
         "3": "前句说新招的毕业生常常在「还没收回投资」前就离职，C 的 If they leave... lost both money and knowledge 直接承接。",
-        "4": "前句说经理要给真活、导师要花时间带人，D 的 Both take time away from the manager's own workload 中的 Both 回指这两项投入。",
+        "4": "前句说经理要给学徒真活而不是杂事、导师要花时间指导和检查进度，D 的 Both take up time that managers and mentors can ill afford 中的 Both 正回指这两项都要占用经理和导师本已紧张的时间。",
         "5": "后句引号里讲「我现在有证书、有工资、有人脉」，B 的 She now spends one day a week at college and four days in the office 正是承接 benefits 的具体说明。"
       }
     },
@@ -68,19 +172,85 @@
       "instr": "阅读短文，为 13–18 题选出最佳选项。",
       "title": "Sick and at work: the hidden cost of presenteeism",
       "body": [
-        "When employees are ill, most managers assume the sensible thing is for them to stay at home. Research on absence suggests otherwise: the bigger problem in many offices is presenteeism — people who come to work with a cold, a bad back or an infection and achieve very little. A survey of 2,000 office workers found that four in five had come to work while feeling unwell at least once in the past year.",
-        "Why do they do it? In some companies, being visibly at your desk is still treated as evidence of commitment. Staff fear that taking a day off will be noticed at a time when jobs are insecure. Others worry about the work that will pile up in their absence, or feel guilty about colleagues who have to cover for them.",
-        "The costs are easy to underestimate. A person with a heavy cold may be working at half their usual speed, and can pass the infection to colleagues who then take genuine sick leave. One study put the cost of presenteeism at several times the cost of absence. There are warning signs, too: mistakes rise, emails become short-tempered, and problems are left until they become urgent.",
-        "What can managers do? Clear policies help, but the most powerful message comes from senior staff. When a director cancels a meeting because she has flu, employees notice. Flexible rules on working from home also make a difference, as do managers who extend deadlines for a sick team member rather than simply accepting that the work will be done badly.",
-        "None of this means that employers should be relaxed about repeated absence. But as the survey's author argues, a company that counts how many people are at their desks, rather than what they achieve, is measuring the wrong thing."
+        "When employees are ill, most managers assume the sensible thing is for them to stay at home. Research on absence suggests otherwise: the bigger problem in many offices is presenteeism — people who come to work with a cold, a bad back or an infection and achieve very little. Because absence is easy to count and is recorded on every personnel file, it attracts far more attention from senior managers than the work that is quietly not done. A survey of 2,000 office workers found that four in five had come to work while feeling unwell at least once in the past year.",
+        "Why do they do it? In some companies, being visibly at your desk is still treated as evidence of commitment, and anyone who leaves on time is suspected of lacking ambition. Staff fear that taking a day off will be noticed at a time when jobs are insecure. Others worry about the work that will pile up in their absence, or feel guilty about colleagues who have to cover for them.",
+        "The costs are easy to underestimate. A person with a heavy cold may be working at half their usual speed, and can pass the infection to colleagues who then take genuine sick leave. Team projects suffer twice: the work is done badly, and somebody else has to do it again later. One study put the cost of presenteeism at several times the cost of absence. There are warning signs, too: mistakes rise, emails become short-tempered, and problems are left until they become urgent.",
+        "What can managers do? Clear policies help, but the most powerful message comes from senior staff. When a director cancels a meeting because she has flu, employees notice, and the same is true when a team leader goes home at lunchtime rather than sitting at his desk looking miserable. Flexible rules on working from home also make a difference, as do managers who extend deadlines for a sick team member rather than simply accepting that the work will be done badly. Training line managers to spot the early signs is useful, too, though only if they are then trusted to act.",
+        "None of this means that employers should be relaxed about repeated absence, which still needs to be discussed with the individual concerned. But as the survey's author argues, a company that counts how many people are at their desks, rather than what they achieve, is measuring the wrong thing. Staff who feel pressured to come in when they are unwell are unlikely to give such a company their best work."
       ],
       "items": [
-        {"n": 1, "q": "What point is made about presenteeism in the first paragraph?", "opts": ["It is less common than absence.", "Managers usually expect it.", "It can be more damaging than absence.", "Employees rarely realise that they do it."], "a": 2, "why": "第一段说 the bigger problem in many offices is presenteeism，并解释是「带病上班却几乎干不出活」，即比缺勤问题更大。"},
-        {"n": 2, "q": "According to the second paragraph, why do some employees come to work when ill?", "opts": ["They are afraid of losing their jobs.", "They are unsure what sick pay they can claim.", "They want to be thanked by their colleagues.", "They believe their illness is not serious."], "a": 0, "why": "第二段提到 Staff fear that taking a day off will be noticed at a time when jobs are insecure（岗位不稳时怕请假被注意到），即担心丢工作。"},
-        {"n": 3, "q": "What does the writer say about the cost of presenteeism?", "opts": ["It is limited to the winter months.", "It is impossible for companies to measure.", "It can be passed on to other staff.", "It is accepted by most managers."], "a": 2, "why": "第三段说带病上班的人 can pass the infection to colleagues，同事随后请真正的病假，成本转嫁给了同事。"},
-        {"n": 4, "q": "Which warning sign of presenteeism is mentioned?", "opts": ["An increase in mistakes.", "Emails being left unanswered.", "Problems being solved too quickly.", "Staff arriving late for work."], "a": 0, "why": "第三段 warning signs 列举：mistakes rise, emails become short-tempered, and problems are left until they become urgent。只有 A 对应 mistakes rise。"},
-        {"n": 5, "q": "What does the writer suggest managers should do for a sick team member?", "opts": ["Allow them to work from home whenever they wish.", "Take over their most urgent tasks.", "Remind them of the company's absence policy.", "Expect less work from them for the time being."], "a": 3, "why": "第四段提到 managers who extend deadlines for a sick team member（为生病的成员放宽期限），即暂时降低工作量。"},
-        {"n": 6, "q": "What is the writer's view of companies that count how many people are at their desks?", "opts": ["They should reward staff who never take sick leave.", "They are using the wrong measure of performance.", "They need clearer policies on absence.", "They are right to worry about repeated absence."], "a": 1, "why": "末段引用调查作者的观点：counting how many people are at their desks, rather than what they achieve, is measuring the wrong thing。"}
+        {
+          "n": 1,
+          "q": "What point is made about presenteeism in the first paragraph?",
+          "opts": [
+            "It is less common than absence.",
+            "Managers usually expect it.",
+            "It can be more damaging than absence.",
+            "Employees rarely realise that they do it."
+          ],
+          "a": 2,
+          "why": "第一段说 the bigger problem in many offices is presenteeism，并解释是「带病上班却几乎干不出活」，即比缺勤问题更大。"
+        },
+        {
+          "n": 2,
+          "q": "According to the second paragraph, why do some employees come to work when ill?",
+          "opts": [
+            "They are afraid of losing their jobs.",
+            "They are unsure what sick pay they can claim.",
+            "They want to be thanked by their colleagues.",
+            "They believe their illness is not serious."
+          ],
+          "a": 0,
+          "why": "第二段提到 Staff fear that taking a day off will be noticed at a time when jobs are insecure（岗位不稳时怕请假被注意到），即担心丢工作。"
+        },
+        {
+          "n": 3,
+          "q": "What does the writer say about the cost of presenteeism?",
+          "opts": [
+            "It is limited to the winter months.",
+            "It is impossible for companies to measure.",
+            "It can be passed on to other staff.",
+            "It is accepted by most managers."
+          ],
+          "a": 2,
+          "why": "第三段说带病上班的人 can pass the infection to colleagues，同事随后请真正的病假，成本转嫁给了同事。"
+        },
+        {
+          "n": 4,
+          "q": "Which warning sign of presenteeism is mentioned?",
+          "opts": [
+            "An increase in mistakes.",
+            "Emails being left unanswered.",
+            "Problems being solved too quickly.",
+            "Staff arriving late for work."
+          ],
+          "a": 0,
+          "why": "第三段 warning signs 列举：mistakes rise, emails become short-tempered, and problems are left until they become urgent。只有 A 对应 mistakes rise。"
+        },
+        {
+          "n": 5,
+          "q": "What does the writer suggest managers should do for a sick team member?",
+          "opts": [
+            "Allow them to work from home whenever they wish.",
+            "Take over their most urgent tasks.",
+            "Remind them of the company's absence policy.",
+            "Expect less work from them for the time being."
+          ],
+          "a": 3,
+          "why": "第四段提到 managers who extend deadlines for a sick team member（为生病的成员放宽期限），即暂时降低工作量。"
+        },
+        {
+          "n": 6,
+          "q": "What is the writer's view of companies that count how many people are at their desks?",
+          "opts": [
+            "They should reward staff who never take sick leave.",
+            "They are using the wrong measure of performance.",
+            "They need clearer policies on absence.",
+            "They are right to worry about repeated absence."
+          ],
+          "a": 1,
+          "why": "末段引用调查作者的观点：counting how many people are at their desks, rather than what they achieve, is measuring the wrong thing。"
+        }
       ]
     },
     {
@@ -93,28 +263,238 @@
       "instr": "阅读短文，为 19–33 每个空从 A–D 四个选项中选出最合适的词。",
       "title": "A short guide to negotiating with suppliers",
       "body": [
-        "Most businesses buy goods or services from other companies, yet few managers receive any training in how to negotiate with suppliers. As a result, prices are often accepted without question. Good preparation ", {"gap": 1}, " the difference between a fair deal and an expensive one.",
-        "Before any meeting, find out what the market rate is. It also helps to know how much the supplier needs your business: if you are a large customer, you ", {"gap": 2}, " more influence than a small one. Write down your objectives, including the price you are willing to pay and the point at ", {"gap": 3}, " you will walk away.",
-        "At the meeting, let the supplier speak first. The first price they mention may be ", {"gap": 4}, " than you expected, which gives you room to negotiate. You should not simply ", {"gap": 5}, " to a figure because it sounds reasonable. Ask for details of how it was calculated. If the supplier cannot ", {"gap": 6}, " the price, you may be able to reduce it.",
-        "Payment terms matter as much as price. Many suppliers will ", {"gap": 7}, " to a longer payment period if you ", {"gap": 8}, " to place larger orders. It is also worth asking for discounts on delivery, ", {"gap": 9}, " can be surprisingly expensive.",
-        "Finally, do not rush. A deal that is agreed in five minutes is rarely the best one available. Take time to ", {"gap": 10}, " any offer with your colleagues before signing. If you are ", {"gap": 11}, " with the terms, say so politely. A good supplier will not ", {"gap": 12}, " to discuss them, and one that refuses to ", {"gap": 13}, " a compromise may not be worth keeping. In ", {"gap": 14}, ", remember that a good negotiation ends with both sides feeling they have gained something. That is far more ", {"gap": 15}, " than winning a single argument."
+        "Most businesses buy goods or services from other companies, yet few managers receive any training in how to negotiate with suppliers. As a result, prices are often accepted without question. Good preparation ",
+        {
+          "gap": 1
+        },
+        " the difference between a fair deal and an expensive one.",
+        "Before any meeting, find out what the market rate is. It also helps to know how much the supplier needs your business: if you are a large customer, you ",
+        {
+          "gap": 2
+        },
+        " more influence than a small one. Write down your objectives, including the price you are willing to pay and the point at ",
+        {
+          "gap": 3
+        },
+        " you will walk away.",
+        "At the meeting, let the supplier speak first. The first price they mention may be ",
+        {
+          "gap": 4
+        },
+        " than you expected, which gives you room to negotiate. You should not simply ",
+        {
+          "gap": 5
+        },
+        " to a figure because it sounds reasonable. Ask for details of how it was calculated. If the supplier cannot ",
+        {
+          "gap": 6
+        },
+        " the price, you may be able to reduce it.",
+        "Payment terms matter as much as price. Many suppliers will ",
+        {
+          "gap": 7
+        },
+        " to a longer payment period if you ",
+        {
+          "gap": 8
+        },
+        " to place larger orders. It is also worth asking for discounts on delivery, ",
+        {
+          "gap": 9
+        },
+        " can be surprisingly expensive.",
+        "Finally, do not rush. A deal that is agreed in five minutes is rarely the best one available. Take time to ",
+        {
+          "gap": 10
+        },
+        " any offer with your colleagues before signing. If you are ",
+        {
+          "gap": 11
+        },
+        " with the terms, say so politely. A good supplier will not ",
+        {
+          "gap": 12
+        },
+        " to discuss them, and one that refuses to ",
+        {
+          "gap": 13
+        },
+        " a compromise may not be worth keeping. In ",
+        {
+          "gap": 14
+        },
+        ", remember that a good negotiation ends with both sides feeling they have gained something. That is far more ",
+        {
+          "gap": 15
+        },
+        " than winning a single argument."
       ],
       "items": [
-        {"n": 1, "opts": ["takes", "makes", "does", "gives"], "a": 1, "why": "固定搭配 make the difference（起决定性作用）。"},
-        {"n": 2, "opts": ["have", "has", "is", "are"], "a": 0, "why": "主语 you 后用 have；if 条件句里主句用一般现在时表事实。"},
-        {"n": 3, "opts": ["that", "which", "what", "where"], "a": 1, "why": "介词 at 后接 which 引导定语从句，指 the point（at which = 在这一点上）。"},
-        {"n": 4, "opts": ["lower", "cheaper", "smaller", "less"], "a": 0, "why": "修饰 price 用 low/lower；cheap 不修饰 price。"},
-        {"n": 5, "opts": ["agree", "accept", "admit", "allow"], "a": 0, "why": "agree to a figure（同意某个数字）；accept 后直接跟宾语，不接 to。"},
-        {"n": 6, "opts": ["improve", "justify", "complain", "deny"], "a": 1, "why": "justify the price = 为这个报价给出合理依据；improve / complain / deny 都不能直接以 price 作宾语表达这个意思（complain 要说 complain about）。"},
-        {"n": 7, "opts": ["agree", "accept", "allow", "approve"], "a": 0, "why": "agree to sth（同意某事）；accept/allow/approve 不与 to 搭配。"},
-        {"n": 8, "opts": ["refuse", "promise", "fail", "hesitate"], "a": 1, "why": "promise to place larger orders（承诺下更大的订单）是供应商愿意放宽账期的条件。"},
-        {"n": 9, "opts": ["that", "what", "which", "who"], "a": 2, "why": "逗号后非限制性定语从句用 which，指 delivery 这件事。"},
-        {"n": 10, "opts": ["discuss", "speak", "tell", "say"], "a": 0, "why": "discuss sth with sb（与某人讨论某事）；speak/say 不能直接接 offer 作宾语，tell 需接人。"},
-        {"n": 11, "opts": ["pleased", "satisfied", "unhappy", "surprised"], "a": 2, "why": "后半句说 politely 提出来，说明是不满意（unhappy with the terms）。"},
-        {"n": 12, "opts": ["refuse", "mind", "deny", "prevent"], "a": 0, "why": "refuse to do sth；mind/deny/prevent 后不接 to do。"},
-        {"n": 13, "opts": ["do", "make", "take", "give"], "a": 1, "why": "make a compromise（作出妥协）是固定搭配。"},
-        {"n": 14, "opts": ["end", "conclusion", "total", "short"], "a": 3, "why": "In short（简而言之）是总结性过渡语。"},
-        {"n": 15, "opts": ["profitable", "costly", "valuable", "expensive"], "a": 2, "why": "far more valuable than...（比……有价值得多）；profitable 指赚钱，不合语境。"}
+        {
+          "n": 1,
+          "opts": [
+            "takes",
+            "makes",
+            "does",
+            "gives"
+          ],
+          "a": 1,
+          "why": "固定搭配 make the difference（起决定性作用）。"
+        },
+        {
+          "n": 2,
+          "opts": [
+            "have",
+            "has",
+            "is",
+            "are"
+          ],
+          "a": 0,
+          "why": "主语 you 后用 have；if 条件句里主句用一般现在时表事实。"
+        },
+        {
+          "n": 3,
+          "opts": [
+            "that",
+            "which",
+            "what",
+            "where"
+          ],
+          "a": 1,
+          "why": "介词 at 后接 which 引导定语从句，指 the point（at which = 在这一点上）。"
+        },
+        {
+          "n": 4,
+          "opts": [
+            "lower",
+            "cheaper",
+            "smaller",
+            "less"
+          ],
+          "a": 0,
+          "why": "修饰 price 用 low/lower；cheap 不修饰 price。"
+        },
+        {
+          "n": 5,
+          "opts": [
+            "agree",
+            "accept",
+            "admit",
+            "allow"
+          ],
+          "a": 0,
+          "why": "agree to a figure（同意某个数字）；accept 后直接跟宾语，不接 to。"
+        },
+        {
+          "n": 6,
+          "opts": [
+            "improve",
+            "justify",
+            "complain",
+            "deny"
+          ],
+          "a": 1,
+          "why": "justify the price = 为这个报价给出合理依据；improve / complain / deny 都不能直接以 price 作宾语表达这个意思（complain 要说 complain about）。"
+        },
+        {
+          "n": 7,
+          "opts": [
+            "agree",
+            "accept",
+            "allow",
+            "approve"
+          ],
+          "a": 0,
+          "why": "agree to sth（同意某事）；accept/allow/approve 不与 to 搭配。"
+        },
+        {
+          "n": 8,
+          "opts": [
+            "refuse",
+            "promise",
+            "fail",
+            "hesitate"
+          ],
+          "a": 1,
+          "why": "promise to place larger orders（承诺下更大的订单）是供应商愿意放宽账期的条件。"
+        },
+        {
+          "n": 9,
+          "opts": [
+            "that",
+            "what",
+            "which",
+            "who"
+          ],
+          "a": 2,
+          "why": "逗号后非限制性定语从句用 which，指 delivery 这件事。"
+        },
+        {
+          "n": 10,
+          "opts": [
+            "discuss",
+            "speak",
+            "tell",
+            "say"
+          ],
+          "a": 0,
+          "why": "discuss sth with sb（与某人讨论某事）；speak/say 不能直接接 offer 作宾语，tell 需接人。"
+        },
+        {
+          "n": 11,
+          "opts": [
+            "pleased",
+            "satisfied",
+            "unhappy",
+            "surprised"
+          ],
+          "a": 2,
+          "why": "后半句说 politely 提出来，说明是不满意（unhappy with the terms）。"
+        },
+        {
+          "n": 12,
+          "opts": [
+            "refuse",
+            "mind",
+            "deny",
+            "prevent"
+          ],
+          "a": 0,
+          "why": "refuse to do sth；mind/deny/prevent 后不接 to do。"
+        },
+        {
+          "n": 13,
+          "opts": [
+            "do",
+            "make",
+            "take",
+            "give"
+          ],
+          "a": 1,
+          "why": "make a compromise（作出妥协）是固定搭配。"
+        },
+        {
+          "n": 14,
+          "opts": [
+            "end",
+            "conclusion",
+            "total",
+            "short"
+          ],
+          "a": 3,
+          "why": "In short（简而言之）是总结性过渡语。"
+        },
+        {
+          "n": 15,
+          "opts": [
+            "profitable",
+            "costly",
+            "valuable",
+            "expensive"
+          ],
+          "a": 2,
+          "why": "far more valuable than...（比……有价值得多）；profitable 指赚钱，不合语境。"
+        }
       ]
     },
     {
@@ -127,18 +507,78 @@
       "instr": "下面 12 行取自一份内部报告。每行最多有一个多余的词（多写了一个词）。找出该词并填在横线上；如果这一行没有多余词，请填 CORRECT。",
       "title": "Report on the proposed move to a new warehouse",
       "items": [
-        {"n": 1, "text": "I am writing to report on our recent visit to the new warehouse in Leeds.", "ans": "", "why": "本行无多余词。"},
-        {"n": 2, "text": "The building it was completed in March and has been empty since then.", "ans": "it", "why": "The building 是全句主语，it 多余：The building was completed in March..."},
-        {"n": 3, "text": "Although the rent is higher than we had expected, but the location is excellent.", "ans": "but", "why": "Although 已经引导让步状语从句，主句前不能再加 but。"},
-        {"n": 4, "text": "The loading area is large enough to park to ten delivery vans at the same time.", "ans": "to", "why": "enough to do sth 后直接跟动词原形：large enough to park ten delivery vans；第二个 to 多余。"},
-        {"n": 5, "text": "The office space on the first floor is much more larger than our current one.", "ans": "more", "why": "larger 已是比较级，前面不能再用 more；加强比较用 much larger。"},
-        {"n": 6, "text": "We were shown around by the site manager, who explained us the security system.", "ans": "us", "why": "explain 不接双宾语：explain sth to sb，应改为 explained the security system to us。"},
-        {"n": 7, "text": "All visitors must to sign in at reception before entering the warehouse.", "ans": "to", "why": "情态动词 must 后直接跟动词原形，不加 to。"},
-        {"n": 8, "text": "The heating system works well, although it is quite noisy at the start.", "ans": "", "why": "本行无多余词。"},
-        {"n": 9, "text": "We would need to install additional shelving, that which would cost about £4,000.", "ans": "that", "why": "逗号后非限制性定语从句只能用 which，that 多余（且不能与 which 连用）。"},
-        {"n": 10, "text": "The site is close to the motorway, so staff will not have any difficulty parking their cars.", "ans": "", "why": "本行无多余词（have difficulty doing sth 用法正确）。"},
-        {"n": 11, "text": "I am look forward to hearing your views on this proposal.", "ans": "am", "why": "look forward to 是实义动词短语，不用 be 动词：I look forward to hearing..."},
-        {"n": 12, "text": "Please let me know if you would like any further more information.", "ans": "more", "why": "further information 已是比较含义，more 多余。"}
+        {
+          "n": 1,
+          "text": "I am writing to report on our recent visit to the new warehouse in Leeds.",
+          "ans": "",
+          "why": "本行无多余词。"
+        },
+        {
+          "n": 2,
+          "text": "The building it was completed in March and has been empty since then.",
+          "ans": "it",
+          "why": "The building 是全句主语，it 多余：The building was completed in March..."
+        },
+        {
+          "n": 3,
+          "text": "Although the rent is higher than we had expected, but the location is excellent.",
+          "ans": "but",
+          "why": "Although 已经引导让步状语从句，主句前不能再加 but。"
+        },
+        {
+          "n": 4,
+          "text": "The loading area is large enough to park to ten delivery vans at the same time.",
+          "ans": "to",
+          "why": "enough to do sth 后直接跟动词原形：large enough to park ten delivery vans；第二个 to 多余。"
+        },
+        {
+          "n": 5,
+          "text": "The office space on the first floor is much more larger than our current one.",
+          "ans": "more",
+          "why": "larger 已是比较级，前面不能再用 more；加强比较用 much larger。"
+        },
+        {
+          "n": 6,
+          "text": "We were shown around by the site manager, who explained us the security system.",
+          "ans": "us",
+          "why": "explain 不接双宾语：explain sth to sb，应改为 explained the security system to us。"
+        },
+        {
+          "n": 7,
+          "text": "All visitors must to sign in at reception before entering the warehouse.",
+          "ans": "to",
+          "why": "情态动词 must 后直接跟动词原形，不加 to。"
+        },
+        {
+          "n": 8,
+          "text": "The heating system works well, although it is quite noisy at the start.",
+          "ans": "",
+          "why": "本行无多余词。"
+        },
+        {
+          "n": 9,
+          "text": "We would need to install additional shelving, that which would cost about £4,000.",
+          "ans": "that",
+          "why": "逗号后非限制性定语从句只能用 which，that 多余（且不能与 which 连用）。"
+        },
+        {
+          "n": 10,
+          "text": "The site is close to the motorway, so staff will not have any difficulty parking their cars.",
+          "ans": "",
+          "why": "本行无多余词（have difficulty doing sth 用法正确）。"
+        },
+        {
+          "n": 11,
+          "text": "I am look forward to hearing your views on this proposal.",
+          "ans": "am",
+          "why": "look forward to 是实义动词短语，不用 be 动词：I look forward to hearing..."
+        },
+        {
+          "n": 12,
+          "text": "Please let me know if you would like any further more information.",
+          "ans": "more",
+          "why": "further information 已是比较含义，more 多余。"
+        }
       ]
     }
   ],
@@ -146,10 +586,22 @@
     "title": "改错题（Part 5）常见多余词",
     "note": "改错题只考「多了一个词」，不考拼写和漏词。下面几类是最高频的多余词。",
     "items": [
-      ["连词叠用", "although / though 与 but 不能同现；because 与 so 不能同现；定语从句 that 与 which 不连用。"],
-      ["介词与不定式混用", "be used for doing / be used to do 只能二选一；情态动词后不加 to；look forward to doing 不用 am。"],
-      ["比较级重复", "more larger、most best 这类双重比较；further more information 这类重复修饰。"],
-      ["动词搭配", "explain / suggest / describe 等不接双宾语；agree to、discuss sth 等搭配中多余的介词。"]
+      [
+        "连词叠用",
+        "although / though 与 but 不能同现；because 与 so 不能同现；定语从句 that 与 which 不连用。"
+      ],
+      [
+        "介词与不定式混用",
+        "be used for doing / be used to do 只能二选一；情态动词后不加 to；look forward to doing 不用 am。"
+      ],
+      [
+        "比较级重复",
+        "more larger、most best 这类双重比较；further more information 这类重复修饰。"
+      ],
+      [
+        "动词搭配",
+        "explain / suggest / describe 等不接双宾语；agree to、discuss sth 等搭配中多余的介词。"
+      ]
     ]
   },
   "tips": [

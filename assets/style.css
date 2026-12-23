@@ -820,6 +820,12 @@ footer {
   .to-top { right: 14px; bottom: 16px; }
 }
 
+/* 听力：正在播放提示 */
+.l-now { margin: 6px 0 0; min-height: 20px; font-size: 13px; font-weight: 600; color: var(--blue-d); }
+/* 对答案后下拉框标出对错 */
+select.ok { border-color: #86d3a4; background: var(--ok-l); color: #14532d; }
+select.bad { border-color: #f0a6a6; background: var(--bad-l); color: #7f1d1d; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }

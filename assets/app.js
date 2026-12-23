@@ -538,10 +538,15 @@
       btns[i].title = on ? '停止朗读' : '朗读（英式发音）';
     }
   }
+  function setLNow(txt) {
+    var el = document.getElementById('lNow');
+    if (el) el.textContent = txt || '';
+  }
   function stopSpeak() {
     spkToken++;
     spkText = '';
     spkKeep = [];
+    setLNow('');
     if (lPlay) { lPlay = ''; syncListenBtns(); }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     refreshSayBtns();
@@ -596,22 +601,28 @@
   }
   /* ---------------- 听力模拟：按角色分配音色、顺序播放 ---------------- */
   var lPlay = ''; // 正在播放的听力条目标识（setIdx|partKey|recIdx）
-  function pickSpkVoice(gender) {
+  /* 同性别也要「一人一音色」：把英语音色按女声 / 男声各列成一队，
+     第 slot 位同性别角色取该队第 slot 个（不够长就循环）。 */
+  function pickSpkVoice(gender, slot) {
     var ev = enVoices(), i, v;
     var fem = /sonia|libby|maisie|hazel|susan|serena|kate|charlotte|female|emma|aria|jenny|michelle|samantha|victoria|karen|moira|tessa/i;
     var mal = /ryan|thomas|george|daniel|oliver|arthur|male[^a-z]|david|mark|guy|james|eric|brian|alex/i;
+    var fems = [], mals = [];
     for (i = 0; i < ev.length; i++) {
       v = ev[i];
-      if (gender === 'F' && fem.test(v.name)) return v;
-      if (gender === 'M' && mal.test(v.name)) return v;
+      if (fem.test(v.name)) fems.push(v);
+      else if (mal.test(v.name)) mals.push(v);
     }
+    var idx = Math.max(0, slot || 0);
+    if (gender === 'F' && fems.length) return fems[idx % fems.length];
+    if (gender === 'M' && mals.length) return mals[idx % mals.length];
     // 没有明显性别标识的音色池：按可用音色轮流分配，保证不同角色声音不同
     var gb = [];
     for (i = 0; i < ev.length; i++) if (/^en[-_]GB/i.test(ev[i].lang)) gb.push(ev[i]);
     var pool = gb.length >= 2 ? gb : ev;
     if (!pool.length) return pickVoice();
     var off = gender === 'F' ? 0 : 1;
-    return pool[off % pool.length];
+    return pool[(idx + off) % pool.length];
   }
   function syncListenBtns() {
     var btns = document.querySelectorAll('[data-act="l-play"]');
@@ -627,8 +638,10 @@
     stopSpeak();
     syncListenBtns();
   }
-  /* lines: [['F', '文本'], ...]；同一段内相邻同角色台词合并成一条 utterance，减少停顿 */
-  function playListen(key, lines, rate) {
+  /* lines: [['F', '文本'], ...]（Part 2 里说话人标记是 A–E）；
+     cast（可选）：{ 说话人标记: { g: 'F'|'M', name: '说话人 A' } }，用来确定性别与界面显示名。
+     同一段内相邻同角色台词合并成一条 utterance，减少停顿。 */
+  function playListen(key, lines, rate, cast) {
     if (lPlay === key) { stopListen(); return; }
     if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') { toast('当前浏览器不支持朗读'); return; }
     try {
@@ -640,31 +653,41 @@
       stopSpeak();
       var token = spkToken;
       lPlay = key;
-      var chunks = [], cur = null;
+      var chunks = [], cur = null, spkSlot = {}, spkCnt = { F: 0, M: 0 };
       for (var i = 0; i < lines.length; i++) {
         var spk = lines[i][0], txt = String(lines[i][1] || '').trim();
         if (!txt) continue;
+        if (!(spk in spkSlot)) {
+          var info = cast && cast[spk] ? cast[spk] : { g: spk === 'M' ? 'M' : 'F', name: spk === 'M' ? '男声' : '女声' };
+          var g = info.g === 'M' ? 'M' : 'F';
+          spkSlot[spk] = spkCnt[g]++;
+          spkSlot['#' + spk] = info.name || spk;
+        }
         if (cur && cur.spk === spk && (cur.text.length + txt.length) < 220) cur.text += ' ' + txt;
-        else { cur = { spk: spk, text: txt }; chunks.push(cur); }
+        else { cur = { spk: spk, text: txt, g: cast && cast[spk] ? (cast[spk].g === 'M' ? 'M' : 'F') : (spk === 'M' ? 'M' : 'F'), slot: spkSlot[spk], name: spkSlot['#' + spk] }; chunks.push(cur); }
       }
       var last = chunks.length - 1;
       for (var c = 0; c < chunks.length; c++) {
         var u = new SpeechSynthesisUtterance(chunks[c].text);
-        var v = pickSpkVoice(chunks[c].spk);
+        var v = pickSpkVoice(chunks[c].g, chunks[c].slot);
         u.lang = v && v.lang ? v.lang : 'en-GB';
         u.rate = rate || 1;
         if (v) u.voice = v;
+        setLNow('▶ 正在播放：' + chunks[c].name);
+        u.onstart = (function (nm) {
+          return function () { if (token === spkToken) setLNow('▶ 正在播放：' + nm); };
+        })(chunks[c].name);
         if (c === last) {
           u.onend = u.onerror = function () {
             if (token !== spkToken) return;
-            lPlay = ''; spkKeep = []; syncListenBtns();
+            lPlay = ''; spkKeep = []; setLNow(''); syncListenBtns();
           };
         }
         spkKeep.push(u);
         synth.speak(u);
       }
       syncListenBtns();
-    } catch (e) { lPlay = ''; syncListenBtns(); }
+    } catch (e) { lPlay = ''; setLNow(''); syncListenBtns(); }
   }
   if (window.speechSynthesis) {
     loadVoices();
@@ -1879,10 +1902,23 @@
     return String(v == null ? '' : v).toLowerCase().trim().replace(/[.,!?;]+$/g, '').replace(/\s+/g, ' ');
   }
   function lAllItems(part) {
+    if (part.type === 'match') {
+      // Part 2 真考版式：两项任务，每项 5 位说话人 → 10 题，题号接在 Part 1 之后（13–22）
+      var out = [], n = 13;
+      part.tasks.forEach(function (tk) {
+        var optTxt = {};
+        tk.options.forEach(function (o) { optTxt[o[0]] = o[1]; });
+        part.speakers.forEach(function (sp) {
+          var a = tk.answers[sp.id];
+          out.push({ n: n++, spk: sp.id, task: tk.label, prompt: tk.prompt, ans: a, ansTxt: optTxt[a] || '', optTxt: optTxt, why: tk.whys[sp.id] });
+        });
+      });
+      return out;
+    }
     if (part.type !== 'fill') return part.items;
-    var out = [];
-    part.recordings.forEach(function (r) { r.items.forEach(function (it) { out.push(it); }); });
-    return out;
+    var res = [];
+    part.recordings.forEach(function (r) { r.items.forEach(function (it) { res.push(it); }); });
+    return res;
   }
   function listenTotal(part) { return lAllItems(part).length; }
   function lIsRight(part, it, ans, norm) {
@@ -1907,7 +1943,11 @@
     var inner = lAllItems(part).map(function (it) {
       var ok = lIsRight(part, it, ans, lNorm), right = '', mine = '';
       if (part.type === 'fill') { right = it.ans[0]; mine = String(ans[it.n] == null ? '' : ans[it.n]).trim() || '空'; }
-      else if (part.type === 'match') { right = it.ans; mine = ans[it.n] || '空'; }
+      else if (part.type === 'match') {
+        right = it.ans + '. ' + it.ansTxt;
+        var mv = ans[it.n];
+        mine = mv ? (mv + '. ' + (it.optTxt[mv] || '')) : '空';
+      }
       else { var L = ['A', 'B', 'C', 'D']; right = L[it.a] + '. ' + it.opts[it.a]; mine = ans[it.n] == null ? '空' : (L[ans[it.n]] + '. ' + it.opts[ans[it.n]]); }
       return '<div class="ex"><b>' + it.n + '</b> ' + (ok ? '<span class="pill ok">正确</span>' :
         '<span class="pill bad">你选了 ' + esc(mine) + '</span> <span class="small muted">正确答案：' + esc(right) + '</span>') +
@@ -1976,21 +2016,28 @@
       });
       body += '<div class="small muted">每空不超过两个词；数字可写阿拉伯数字（如 12）或英文单词（twelve），带不带标点都可以。</div>';
     } else if (part.type === 'match') {
-      var spkLines = [];
-      part.speakers.forEach(function (sp) { sp.lines.forEach(function (t) { spkLines.push([sp.id, t]); }); });
       body += '<div style="margin:6px 0 10px"><button class="btn sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 连播五位说话人">▶ 连播五位说话人</button></div>';
       body += '<div class="grid g2">' + part.speakers.map(function (sp) {
         return '<div class="tpl"><div style="display:flex;gap:8px;align-items:center"><b>说话人 ' + esc(sp.id) + '</b>' +
           '<button class="btn sm" data-act="l-play" data-k="' + base + '|s' + sp.id + '" data-lab="▶ 播放 ' + esc(sp.id) + '">▶ 播放 ' + esc(sp.id) + '</button></div></div>';
       }).join('') + '</div>';
-      body += '<div style="margin-top:12px">' + part.items.map(function (it) {
-        var val = ans[it.n] || '';
-        var cls = st.checked ? (val === it.ans ? 'ok' : 'bad') : '';
-        var opts = '<option value="">(' + it.n + ') 选 A–E</option>' + part.speakers.map(function (sp) {
-          return '<option value="' + sp.id + '"' + (val === sp.id ? ' selected' : '') + '>' + sp.id + '</option>';
+      var mitems = lAllItems(part), mi = 0;
+      body += '<div style="margin-top:12px">' + part.tasks.map(function (tk) {
+        var rows = part.speakers.map(function (sp) {
+          var it = mitems[mi++], n = it.n, val = ans[n] || '';
+          var cls = st.checked ? (val === it.ans ? 'ok' : 'bad') : '';
+          var opts = '<option value="">(' + n + ') 选 A–H</option>' + tk.options.map(function (o) {
+            return '<option value="' + o[0] + '"' + (val === o[0] ? ' selected' : '') + '>' + o[0] + (val === o[0] ? '. ' + esc(o[1]) : '') + '</option>';
+          }).join('');
+          return '<div class="small" style="margin:6px 0;display:flex;gap:8px;align-items:center"><b style="min-width:28px">' + n + '.</b>' +
+            '<span style="min-width:66px">说话人 ' + esc(sp.id) + '</span>' +
+            '<select data-lk="' + set.id + '|' + part.key + '|' + n + '" class="' + cls + '" style="max-width:100%;min-width:0;flex:1"' + dis + '>' + opts + '</select></div>';
         }).join('');
-        return '<div class="small" style="margin:6px 0;display:flex;gap:8px;align-items:center"><b style="min-width:28px">' + it.n + '.</b><span style="flex:1">' + esc(it.text) + '</span>' +
-          '<select data-lk="' + set.id + '|' + part.key + '|' + it.n + '" class="' + cls + '"' + dis + '>' + opts + '</select></div>';
+        var tbl = '<table class="tbl small" style="margin:8px 0"><tbody>' + tk.options.map(function (o) {
+          return '<tr><td style="width:26px"><b>' + o[0] + '</b></td><td>' + esc(o[1]) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+        return '<div class="tpl" style="margin-bottom:12px"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + esc(tk.label) + '</b><span class="small">' + esc(tk.prompt) + '</span></div>' +
+          tbl + '<div class="small muted" style="margin:0 0 6px">8 个选项 A–H 中只有 5 个是答案，另外 3 个用不上；每位说话人各选一项。</div>' + rows + '</div>';
       }).join('') + '</div>';
     } else if (part.type === 'mcq') {
       var L4 = ['A', 'B', 'C', 'D'];
@@ -2010,10 +2057,10 @@
     return '' +
       '<div class="card">' +
         '<h2 class="sec">听力模拟 · 40 分钟 30 题</h2>' +
-        '<p class="lead">三部分：填空 12 题、信息匹配 10 题、长对话选择 8 题；约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（不同角色分配不同音色），按考试流程练节奏。</p>' +
+        '<p class="lead">三部分：填空 12 题、信息匹配 10 题（两项任务，每项 5 位说话人配 8 个选项 A–H，其中 3 个用不上）、长对话选择 8 题；约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（每位说话人分配不同音色，播放时下方会显示正在播放谁），按考试流程练节奏。</p>' +
         '<div class="small muted" style="margin-top:4px">说明：录音文本、人名、公司与数字均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
         '<div class="vocab-bar">' + setChips + '</div>' +
-        '<div class="small muted" style="margin-top:6px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
+        '<div class="small muted" style="margin-top:6px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 信息匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
       '</div>' +
       '<div class="card">' +
         '<h2 class="sec">' + esc(set.title) + '</h2>' +
@@ -2029,6 +2076,7 @@
           '<label class="chk"><input type="checkbox" data-act="l-done" data-v="' + esc(set.id) + '" ' + (lst.done ? 'checked' : '') + '> 本套已练完</label>' +
         '</div>' +
         '<p class="small muted" style="margin:8px 0 0">' + esc(part.instr) + '</p>' +
+        '<div id="lNow" class="l-now" aria-live="polite"></div>' +
         (ui.lshow ? listenScriptHTML(part) : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
@@ -2292,17 +2340,20 @@
         for (p = 0; p < set.parts.length; p++) if (set.parts[p].key === ui.lpart) part = set.parts[p];
         if (!part) return;
         var kk = el.getAttribute('data-k') || '', suffix = kk.split('|')[2] || 'all';
-        var lines = [];
+        var lines = [], cast = {};
         if (part.type === 'fill') {
+          cast.F = { g: 'F', name: '女声' }; cast.M = { g: 'M', name: '男声' };
           if (suffix === 'all') part.recordings.forEach(function (r) { lines = lines.concat(r.lines); });
           else { var ri = parseInt(suffix.slice(1), 10); if (part.recordings[ri]) lines = part.recordings[ri].lines; }
         } else if (part.type === 'match') {
+          part.speakers.forEach(function (sp) { cast[sp.id] = { g: sp.gender === 'M' ? 'M' : 'F', name: '说话人 ' + sp.id }; });
           if (suffix === 'all') part.speakers.forEach(function (sp) { sp.lines.forEach(function (t) { lines.push([sp.id, t]); }); });
           else { var sid = suffix.slice(1); part.speakers.forEach(function (sp) { if (sp.id === sid) sp.lines.forEach(function (t) { lines.push([sp.id, t]); }); }); }
         } else {
+          cast.F = { g: 'F', name: '女声' }; cast.M = { g: 'M', name: '男声' };
           lines = part.lines;
         }
-        playListen(kk, lines, ui.lrate || 1);
+        playListen(kk, lines, ui.lrate || 1, cast);
         return;
       }
       if (act === 'lpick') {

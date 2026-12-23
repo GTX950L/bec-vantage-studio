@@ -179,14 +179,29 @@ def check_listening(listening):
                         if not it.get("ans") or not it.get("why"):
                             errors.append("听力 %s 填空 %s 缺答案或解析" % (st.get("id"), it.get("n")))
             elif t == "match":
-                ids = set(s["id"] for s in p["speakers"])
+                ids = [s["id"] for s in p["speakers"]]
+                if len(ids) != 5 or len(set(ids)) != 5:
+                    errors.append("听力 %s 匹配应有 5 位说话人，实际 %s" % (st.get("id"), ids))
                 for sp in p["speakers"]:
                     if not sp.get("lines"):
                         errors.append("听力 %s 说话人 %s 缺文本" % (st.get("id"), sp.get("id")))
-                for it in p.get("items", []):
-                    total += 1
-                    if it.get("ans") not in ids or not it.get("why"):
-                        errors.append("听力 %s 匹配 %s 答案或解析有误" % (st.get("id"), it.get("n")))
+                tasks = p.get("tasks", [])
+                if len(tasks) != 2:
+                    errors.append("听力 %s 匹配应有 Task One / Task Two 两项任务，实际 %d" % (st.get("id"), len(tasks)))
+                for tk in tasks:
+                    if [o[0] for o in tk.get("options", [])] != list("ABCDEFGH"):
+                        errors.append("听力 %s %s 选项不是 A–H 八个" % (st.get("id"), tk.get("label")))
+                    ans = tk.get("answers", {})
+                    whys = tk.get("whys", {})
+                    vals = [ans.get(k) for k in ids]
+                    if sorted(ans.keys()) != sorted(ids):
+                        errors.append("听力 %s %s 答案键不是全部说话人" % (st.get("id"), tk.get("label")))
+                    if len(set(vals)) != len(vals) or any(x not in "ABCDEFGH" or len(str(x)) != 1 for x in vals):
+                        errors.append("听力 %s %s 答案有重复或超出 A–H：%s" % (st.get("id"), tk.get("label"), vals))
+                    for k in ids:
+                        total += 1
+                        if not ans.get(k) or not whys.get(k):
+                            errors.append("听力 %s 匹配 %s 说话人 %s 缺答案或解析" % (st.get("id"), tk.get("label"), k))
             elif t == "mcq":
                 if not p.get("lines"):
                     errors.append("听力 %s 长对话缺文本" % st.get("id"))
