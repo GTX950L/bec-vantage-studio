@@ -1835,6 +1835,7 @@
         '<h2 class="sec">阅读训练 · ' + esc(part.label + ' ' + part.name) + '</h2>' +
         rHeadHTML(parts, part) +
         '<p class="lead" style="margin-top:8px">' + esc(part.instr) + ' 建议用时约 ' + part.minutes + ' 分钟；五个部分共 45 题，做完一个部分就可以对答案。</p>' +
+        '<div class="small muted" style="margin-top:6px">说明：本页短文、人物、公司与数据均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
         (part.title ? '<div class="callout">' + esc(part.title) + '</div>' : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
@@ -2010,6 +2011,7 @@
       '<div class="card">' +
         '<h2 class="sec">听力模拟 · 40 分钟 30 题</h2>' +
         '<p class="lead">三部分：填空 12 题、信息匹配 10 题、长对话选择 8 题；约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（不同角色分配不同音色），按考试流程练节奏。</p>' +
+        '<div class="small muted" style="margin-top:4px">说明：录音文本、人名、公司与数字均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
         '<div class="vocab-bar">' + setChips + '</div>' +
         '<div class="small muted" style="margin-top:6px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
       '</div>' +

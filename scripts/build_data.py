@@ -224,6 +224,15 @@ def build_route(route):
                 problems.append(("route-quiz", l["key"], q.get("q")))
             if not q.get("why"):
                 problems.append(("route-quiz-why", l["key"]))
+        # 选项位置做确定性轮换：源数据里正确答案都写在第一个，直接输出会让「永远选第一个」也能全对。
+        # 轮换量由课序号与题序号决定，每次构建结果一致；解析文字不引用选项字母，不受影响。
+        for qi, q in enumerate(l.get("quiz", [])):
+            opts = q.get("opts", [])
+            n = len(opts)
+            if n > 1:
+                k = (i + qi) % n
+                q["opts"] = opts[k:] + opts[:k]
+                q["a"] = (q["a"] - k) % n
     return problems
 
 
