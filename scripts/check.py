@@ -205,6 +205,8 @@ def check_reading(reading):
     if not sets:
         errors.append("阅读没有模拟套")
     grand = 0
+    mcq_refs = [0]
+    mcq_total = [0]
     for st in sets:
         parts = st.get("parts", [])
         sid = st.get("id")
@@ -222,6 +224,10 @@ def check_reading(reading):
                 lens["P1"] = n
                 if not (250 <= n <= 350):
                     errors.append("阅读 %s 四段合计 %d 词，超出真考篇幅 250–350" % (label, n))
+                for x in p.get("texts", []):
+                    m = words(flat_text(x.get("body")))
+                    if not (60 <= m <= 85):
+                        errors.append("阅读 %s %s 段 %d 词，超出每段 60–85" % (label, x.get("id"), m))
             elif t == "gaps":
                 n = words(flat_text(p.get("paragraphs", [])))
                 lens["P2"] = n
@@ -232,6 +238,17 @@ def check_reading(reading):
                 lens["P3"] = n
                 if not (450 <= n <= 550):
                     errors.append("阅读 %s 短文 %d 词，超出真考篇幅 450–550" % (label, n))
+                refs = sum(1 for it in p.get("items", []) if re.search(
+                    r"(first|second|third|fourth|fifth|last|final)\s+paragraph|paragraph\s+\d",
+                    it.get("q", ""), re.I))
+                mcq_refs[0] += refs
+                mcq_total[0] += len(p.get("items", []))
+                if refs > 2:
+                    errors.append("阅读 %s Part 3 有 %d 题题干点名段落（应 ≤ 2）" % (label, refs))
+            elif t == "cloze":
+                n = words(flat_text(p.get("body", [])))
+                if not (280 <= n <= 330):
+                    errors.append("阅读 %s 完形正文 %d 词，超出 280–330" % (label, n))
             if t == "gaps":
                 oids = [o[0] for o in p["options"]]
                 if oids != list("ABCDEFG"):
@@ -249,6 +266,8 @@ def check_reading(reading):
                         errors.append("阅读 %s 空 (%s) 答案不在选项内" % (label, g))
                     if not p.get("explain", {}).get(g):
                         errors.append("阅读 %s 空 (%s) 缺解析" % (label, g))
+                    elif re.search(r"[A-G] 的", p.get("explain", {}).get(g, "")):
+                        errors.append("阅读 %s 空 (%s) 解析引用了选项字母（重排后会错位）" % (label, g))
                 unused = [x for x in oids if x not in set(p["answers"].values())]
                 if len(unused) != 2:
                     errors.append("阅读 %s 应有 2 个用不上的干扰句，实际 %d 个" % (label, len(unused)))
@@ -269,8 +288,13 @@ def check_reading(reading):
                     if t == "correct":
                         if "ans" not in it or not it.get("why"):
                             errors.append("阅读 %s 题 %s 缺答案或解析" % (label, it.get("n")))
-                        elif it["ans"] and not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
-                            errors.append("阅读 %s 题 %s 的多余词不在句子里：%s" % (label, it.get("n"), it["ans"]))
+                        elif it["ans"]:
+                            if not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
+                                errors.append("阅读 %s 题 %s 的多余词不在句子里：%s" % (label, it.get("n"), it["ans"]))
+                            if len(re.findall(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I)) != 1:
+                                errors.append("阅读 %s 题 %s 的多余词在句中出现了多次：%s" % (label, it.get("n"), it["ans"]))
+                            if re.search(r"应改为|应改成|改成|改为|不用", it.get("why", "")):
+                                errors.append("阅读 %s 题 %s 的解析按改错写而非删词（应写去掉）" % (label, it.get("n")))
                     else:
                         if not (0 <= it.get("a", -1) < len(it.get("opts", []))) or not it.get("why"):
                             errors.append("阅读 %s 题 %s 答案或解析有误" % (label, it.get("n")))
@@ -288,11 +312,13 @@ def check_reading(reading):
         grand += total
         print("阅读 %s：5 个 Part，%d 题；篇幅 P1 %d / P2 %d / P3 %d 词" % (
             sid, total, lens.get("P1", 0), lens.get("P2", 0), lens.get("P3", 0)))
-    print("阅读：%d 套，共 %d 题" % (len(sets), grand))
+    if mcq_total[0] and mcq_refs[0] / float(mcq_total[0]) > 0.20:
+        errors.append("阅读 Part 3 题干点名段落占比 %.0f%%（应 ≤ 20%%）" % (mcq_refs[0] * 100.0 / mcq_total[0]))
+    print("阅读：%d 套，共 %d 题；Part 3 题干点名段落 %d / %d" % (len(sets), grand, mcq_refs[0], mcq_total[0]))
 
 
 def check_reading_layout(rd):
-    """构建后门禁：完形 / 阅读选择两类题，各套答案序列互不相同，选项占比不过分偏斜。"""
+    """构建后门禁：答案分布 / 序列去重 / 选项长度偏差 / 完形答案重复 / 改错答案词频。"""
     sets = rd.get("sets", [])
     for t in ("cloze", "mcq"):
         seqs = {}
@@ -320,6 +346,70 @@ def check_reading_layout(rd):
                 errors.append("阅读 %s 总体选项 %s 占比 %.1f%% 超出 20–30%%" % (t, "ABCD"[k], counts[k] * 100.0 / tot))
         print("阅读 %s 答案分布：A/B/C/D = %s%%；%d 套序列互异：%s" % (
             t, "/".join(str(x) for x in shares), len(seqs), "OK" if len(seqs) == len(sets) else "DUP"))
+
+    # Part 2：A–G 每个字母都要能当答案，且各套未用字母不要总落在同样两个上
+    gap_letters, unused_pairs = [], set()
+    for st in sets:
+        part = [p for p in st["parts"] if p.get("type") == "gaps"][0]
+        ans = [part["answers"][str(k)] for k in range(1, 6)]
+        gap_letters.extend(ans)
+        unused = "".join(x for x in "ABCDEFG" if x not in ans)
+        if len(unused) != 2:
+            errors.append("阅读 %s/Part 2 未用选项应为 2 个，实际 %s" % (st["id"], unused))
+        unused_pairs.add(unused)
+    dist = dict((x, gap_letters.count(x)) for x in "ABCDEFG")
+    for x in "ABCDEFG":
+        if not (5 <= dist[x] <= 9):
+            errors.append("阅读 Part 2 答案字母 %s 出现 %d 次，应落在 5–9 次" % (x, dist[x]))
+    if len(unused_pairs) < 4:
+        errors.append("阅读 Part 2 各套未用字母组合仅 %d 种（应 ≥ 4 种）" % len(unused_pairs))
+    print("阅读 Part 2 答案字母分布：%s；未用字母组合 %d 种" % (
+        " ".join("%s%d" % (k, dist[k]) for k in "ABCDEFG"), len(unused_pairs)))
+
+    # Part 3：正确项不能总是唯一最长 / 唯一最短（防「选最长」或「选最短」猜题）
+    total_long, total_short, total_q = 0, 0, 0
+    for st in sets:
+        part = [p for p in st["parts"] if p.get("type") == "mcq"][0]
+        nlong = 0; nshort = 0
+        for it in part["items"]:
+            Ls = [words(o) for o in it["opts"]]
+            if Ls[it["a"]] == max(Ls) and Ls.count(max(Ls)) == 1:
+                nlong += 1; total_long += 1
+            if Ls[it["a"]] == min(Ls) and Ls.count(min(Ls)) == 1:
+                nshort += 1; total_short += 1
+            total_q += 1
+        if nlong > 3:
+            errors.append("阅读 %s/Part 3 正确项唯一最长 %d 题（应 ≤ 3）" % (st["id"], nlong))
+        if nshort > 3:
+            errors.append("阅读 %s/Part 3 正确项唯一最短 %d 题（应 ≤ 3）" % (st["id"], nshort))
+    if total_q and total_long / float(total_q) > 0.35:
+        errors.append("阅读 Part 3 正确项唯一最长 %d/%d 题（应 ≤ 35%%）" % (total_long, total_q))
+    if total_q and total_short / float(total_q) > 0.35:
+        errors.append("阅读 Part 3 正确项唯一最短 %d/%d 题（应 ≤ 35%%）" % (total_short, total_q))
+    print("阅读 Part 3 正确项唯一最长 %d / 唯一最短 %d / 共 %d 题" % (total_long, total_short, total_q))
+
+    # Part 4：同一套完形答案词不得重复
+    for st in sets:
+        part = [p for p in st["parts"] if p.get("type") == "cloze"][0]
+        words_ans = [it["opts"][it["a"]].lower() for it in part["items"]]
+        dups = sorted(set(x for x in words_ans if words_ans.count(x) > 1))
+        if dups:
+            errors.append("阅读 %s/Part 4 同一套出现重复答案：%s" % (st["id"], ", ".join(dups)))
+
+    # Part 5：答案词跨套不要过度集中（to / it 等不要占掉一大片）
+    p5freq = {}
+    for st in sets:
+        part = [p for p in st["parts"] if p.get("type") == "correct"][0]
+        for it in part["items"]:
+            a = (it.get("ans") or "").strip().lower()
+            if a:
+                p5freq[a] = p5freq.get(a, 0) + 1
+    if p5freq:
+        top = max(p5freq.values())
+        if top > 10:
+            errors.append("阅读 Part 5 同一多余词最多出现 %d 次（应 ≤ 10）" % top)
+        print("阅读 Part 5 多余词最高频：%s × %d" % (
+            max(p5freq, key=p5freq.get), top))
 
 
 def check_route(route):
