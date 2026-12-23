@@ -1029,12 +1029,50 @@ body.vdet-on { overflow: hidden; }
   .brk { padding: 4px 8px; }
 }
 
+/* ---------- 划词查词浮层（本地词库） ---------- */
+.gloss-pop {
+  position: fixed; z-index: 150;
+  width: max-content; max-width: min(320px, calc(100vw - 16px));
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-h);
+  padding: 10px 12px;
+  animation: fadeUp .14s ease-out;
+}
+.gp-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-right: 20px; position: relative; }
+.gp-en { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+.gp-zh { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin-top: 4px; overflow-wrap: anywhere; }
+.gp-zh.gp-miss { color: var(--muted); }
+.gp-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+.gp-act {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
+}
+.gp-act .btn { padding: 2px 8px; font-size: 12px; }
+.gp-in { font-size: 12px; color: var(--ok); font-weight: 600; }
+.gp-tip { margin-left: auto; font-size: 11px; }
+.gp-x {
+  position: absolute; right: -4px; top: -2px;
+  border: 0; background: transparent; color: var(--muted);
+  cursor: pointer; font-size: 12px; line-height: 1; padding: 3px 5px; border-radius: 6px;
+}
+.gp-x:hover { background: var(--line-2); color: var(--ink); }
+
+/* ---------- 逐句 / 逐词朗读高亮 ---------- */
+.sp-seg { border-radius: 4px; transition: background .12s; }
+[data-sp-click] .sp-seg { cursor: pointer; }
+[data-sp-click] .sp-seg:hover { background: var(--accent-l); }
+.sp-now { background: var(--accent-l2) !important; box-shadow: 0 0 0 1px var(--accent-line); color: var(--ink); }
+::highlight(bec-word) { background: #ffd98a; color: inherit; }
+.ls-tx { border-radius: 4px; transition: background .12s; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
 
 @media print {
-  .top, .tabs-bar, .net-bar, .no-print, .to-top, .toast, .vdet { display: none !important; }
+  .top, .tabs-bar, .net-bar, .no-print, .to-top, .toast, .vdet, .gloss-pop { display: none !important; }
   body { background: #fff; }
   .card { box-shadow: none; }
   .card.stat::after { content: none; }

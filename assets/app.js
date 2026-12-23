@@ -489,6 +489,7 @@
   var spkToken = 0;
   var spkText = '';
   var spkKeep = [];
+  var spkRunning = false;
   function loadVoices() {
     try {
       if (!window.speechSynthesis) return;
@@ -586,6 +587,207 @@
     if (cur) out.push(cur);
     return out;
   }
+
+  /* ---------------- 逐句朗读高亮（.sp-seg） ----------------
+     把范文 / 听力原文的英文切成句子 span：朗读时当前句高亮；
+     单句朗读时用 utterance 的 boundary 事件再高亮当前词（CSS Custom Highlight API，
+     浏览器 / 音色不支持 boundary 时自动退化为只高亮整句）。 */
+  function splitSentences(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return [];
+    var out = [], start = 0, i = 0, n = s.length;
+    var abbr = /^(mr|mrs|ms|dr|prof|st|no|vs|etc|e\.g|i\.e|a\.m|p\.m)$/i;
+    function boundary(end) {
+      while (end < n && /\s/.test(s.charAt(end))) end++; // 边界后的空白并进本段，保证拼回原文一字不差
+      if (end > start) out.push(s.slice(start, end));
+      start = end; i = end;
+    }
+    while (i < n) {
+      var ch = s.charAt(i);
+      if (ch === '\n') { boundary(i + 1); continue; }
+      if (ch === '.' || ch === '!' || ch === '?') {
+        var j = i + 1;
+        while (j < n && /["')\]\u201d]/.test(s.charAt(j))) j++;
+        if (j >= n || /\s/.test(s.charAt(j))) {
+          var m = s.slice(start, i).match(/([A-Za-z][A-Za-z.]*)$/);
+          var w = m ? m[1].replace(/\.$/, '') : '';
+          if (!(ch === '.' && abbr.test(w))) { boundary(j); continue; }
+        }
+      }
+      i++;
+    }
+    if (start < n) out.push(s.slice(start));
+    return out;
+  }
+  /* 单段超过 150 字符时在逗号 / 分号 / 冒号或空格处再切，避免 Chromium 对超长 utterance 中途停读 */
+  function splitLongPiece(p) {
+    if (p.replace(/\s+/g, ' ').trim().length <= 150) return [p];
+    var res = [], rest = p;
+    while (rest.replace(/\s+/g, ' ').trim().length > 150) {
+      var lim = Math.min(rest.length - 1, 148), cut = -1, k;
+      for (k = lim; k >= 40; k--) {
+        var c = rest.charAt(k);
+        if (c === ',' || c === ';' || c === ':' || c === '\u2014') { cut = k + 1; break; }
+      }
+      if (cut < 0) {
+        for (k = lim; k >= 40; k--) if (/\s/.test(rest.charAt(k))) { cut = k + 1; break; }
+      }
+      if (cut < 0) cut = Math.min(rest.length, 150);
+      res.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    if (rest) res.push(rest);
+    return res;
+  }
+  function segHTML(text) {
+    var raw = [], pieces = splitSentences(text);
+    for (var i = 0; i < pieces.length; i++) {
+      var ps = splitLongPiece(pieces[i]);
+      for (var k = 0; k < ps.length; k++) raw.push(ps[k]);
+    }
+    var segs = [];
+    for (var j = 0; j < raw.length; j++) {
+      var p = raw[j];
+      if (!p) continue;
+      if (!p.replace(/\s+/g, '')) { // 纯空白并入相邻句，避免出现空白 span
+        if (j + 1 < raw.length) { raw[j + 1] = p + raw[j + 1]; continue; }
+        if (segs.length) { segs[segs.length - 1] += p; continue; }
+      }
+      segs.push(p);
+    }
+    return segs.map(function (t, si) {
+      return '<span class="sp-seg" data-sp="' + si + '">' + esc(t) + '</span>';
+    }).join('');
+  }
+  function clearWordHl() {
+    try { if (window.CSS && CSS.highlights) CSS.highlights.delete('bec-word'); } catch (e) { /* ignore */ }
+  }
+  function clearSpHl() {
+    try {
+      var els = app.querySelectorAll('.sp-now');
+      for (var i = 0; i < els.length; i++) els[i].classList.remove('sp-now');
+    } catch (e) { /* ignore */ }
+    clearWordHl();
+  }
+  function markSeg(seg) {
+    clearSpHl();
+    if (seg) seg.classList.add('sp-now');
+  }
+  /* 把规范化文本（空白折叠 / trim）的下标映射回 span 内文本节点的原始下标 */
+  function segRawOffset(segEl, normIdx) {
+    var node = segEl.firstChild;
+    if (!node || node.nodeType !== 3) return -1;
+    var raw = node.nodeValue, r = 0, n = 0;
+    while (r < raw.length && /\s/.test(raw.charAt(r))) r++;
+    while (n < normIdx && r < raw.length) {
+      if (/\s/.test(raw.charAt(r))) {
+        while (r < raw.length && /\s/.test(raw.charAt(r))) r++;
+        n++;
+      } else { r++; n++; }
+    }
+    return r;
+  }
+  function hlSegWord(seg, txt, ev) {
+    clearWordHl();
+    if (!seg || !ev || ev.name !== 'word') return;
+    if (!(window.CSS && CSS.highlights && typeof Highlight !== 'undefined')) return;
+    var node = seg.firstChild;
+    if (!node || node.nodeType !== 3) return;
+    var isW = function (ch) { return /[A-Za-z0-9'\u2019\-]/.test(ch || ''); };
+    var ci = Math.max(0, Math.min(txt.length, ev.charIndex == null ? 0 : ev.charIndex | 0));
+    if (ci < txt.length && !isW(txt.charAt(ci))) {
+      while (ci < txt.length && !isW(txt.charAt(ci))) ci++;
+      if (ci >= txt.length) return;
+    }
+    var a = ci, b = ci;
+    while (a > 0 && isW(txt.charAt(a - 1))) a--;
+    while (b < txt.length && isW(txt.charAt(b))) b++;
+    var r0 = segRawOffset(seg, a), r1 = segRawOffset(seg, b);
+    if (r0 < 0 || r1 <= r0 || r1 > node.nodeValue.length) return;
+    try {
+      var range = document.createRange();
+      range.setStart(node, r0);
+      range.setEnd(node, r1);
+      CSS.highlights.set('bec-word', new Highlight(range));
+    } catch (e) { /* ignore */ }
+  }
+  /* 听力播放中按行高亮原文对照（lids 与 playListen 的 lines 一一对应） */
+  function markListenLines(lids) {
+    clearSpHl();
+    if (!lids || !lids.length) return;
+    var want = {};
+    for (var i = 0; i < lids.length; i++) want[lids[i]] = 1;
+    var lines = app.querySelectorAll('.ls-line');
+    for (var j = 0; j < lines.length; j++) {
+      if (want[lines[j].getAttribute('data-lid')]) {
+        var tx = lines[j].querySelector('.ls-tx');
+        if (tx) tx.classList.add('sp-now');
+      }
+    }
+  }
+  /* 逐句朗读：每句一个 utterance，句级高亮不依赖 boundary；
+     boundary 可用时再给当前词加 Highlight。label 用于「朗读范文」按钮再次点击停止。 */
+  function speakSegs(container, fromIdx, label) {
+    if (!container) return;
+    var segs = [].slice.call(container.querySelectorAll('.sp-seg'));
+    if (!segs.length) {
+      var fb = (container.textContent || '').replace(/\s+/g, ' ').trim();
+      if (fb) speak(fb);
+      return;
+    }
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') { toast('当前浏览器不支持朗读'); return; }
+    var s = String(label == null ? '' : label).replace(/\s+/g, ' ').trim();
+    var synth = window.speechSynthesis;
+    if (fromIdx === 0 && s && spkRunning && spkText === s) { stopSpeak(); return; }
+    try {
+      if (isOffline() && !hasLocalEnVoice()) {
+        var warnAt = Date.now();
+        if (warnAt - (speakSegs._warnAt || 0) > 8000) { speakSegs._warnAt = warnAt; toast('当前离线，英文朗读可能无声（联网后恢复）'); }
+      }
+      stopSpeak();
+      var v = pickVoice();
+      var token = spkToken;
+      spkRunning = true;
+      spkText = fromIdx === 0 ? s : '';
+      refreshSayBtns();
+      var list = segs.slice(Math.max(0, fromIdx || 0));
+      var i = 0;
+      var finish = function () {
+        if (token !== spkToken) return;
+        spkRunning = false;
+        spkText = '';
+        spkKeep = [];
+        clearSpHl();
+        refreshSayBtns();
+      };
+      var next = function () {
+        if (token !== spkToken) return;
+        if (i >= list.length) { finish(); return; }
+        var seg = list[i++];
+        var txt = String(seg.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt) { next(); return; }
+        var u = new SpeechSynthesisUtterance(txt);
+        u.lang = v && v.lang ? v.lang : 'en-GB';
+        u.rate = 0.92;
+        if (v) u.voice = v;
+        u.onstart = function () { if (token === spkToken) markSeg(seg); };
+        u.onboundary = function (ev) { if (token === spkToken) hlSegWord(seg, txt, ev); };
+        var ended = false;
+        var advance = function () {
+          if (ended) return;
+          ended = true;
+          if (token !== spkToken) return;
+          clearWordHl();
+          if (i < list.length) next(); else finish();
+        };
+        u.onend = advance;
+        u.onerror = advance;
+        spkKeep.push(u);
+        synth.speak(u);
+      };
+      next();
+    } catch (e) { spkRunning = false; spkText = ''; }
+  }
   function refreshSayBtns() {
     var btns = document.querySelectorAll('.say[data-act="speak"]');
     for (var i = 0; i < btns.length; i++) {
@@ -603,6 +805,8 @@
     spkToken++;
     spkText = '';
     spkKeep = [];
+    spkRunning = false;
+    clearSpHl();
     setLNow('');
     if (lPlay) { lPlay = ''; syncListenBtns(); }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
@@ -638,6 +842,7 @@
       refreshSayBtns();
       var done = function () {
         if (token !== spkToken) return;
+        spkRunning = false;
         spkText = '';
         spkKeep = [];
         refreshSayBtns();
@@ -656,6 +861,123 @@
   function autoSpeak(text) {
     if (state.settings && state.settings.speak !== false) speak(text);
   }
+
+  /* ---------------- 划词查词（只用本机词库，不联网） ----------------
+     阅读原文 / 听力原文里选中或双击英文词 → 浮层给释义、朗读、加入错词本、打开学习解析。
+     词形还原只做常见变化（所有格 / 复数 / -ed / -ing / -ly），短语按整条匹配。 */
+  var GIDX = null;
+  function glossIndex() {
+    if (GIDX) return GIDX;
+    GIDX = {};
+    for (var i = 0; i < D.vocab.length; i++) {
+      var it = D.vocab[i], k = String(it.en || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (k && !GIDX[k]) GIDX[k] = it;
+    }
+    return GIDX;
+  }
+  function lookupGloss(raw) {
+    var w = String(raw || '').replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!w) return null;
+    var idx = glossIndex();
+    if (idx[w]) return { it: idx[w], note: '' };
+    var cands = [];
+    var add = function (c) { if (c && c.length > 1 && cands.indexOf(c) < 0) cands.push(c); };
+    if (/'s$/.test(w)) add(w.slice(0, -2));
+    if (/s'$/.test(w)) add(w.slice(0, -1));
+    if (!/\s/.test(w)) {
+      var s = w;
+      if (/ies$/.test(s)) add(s.replace(/ies$/, 'y'));
+      if (/ied$/.test(s)) add(s.replace(/ied$/, 'y'));
+      if (/es$/.test(s)) add(s.slice(0, -2));
+      if (/s$/.test(s) && !/ss$/.test(s)) add(s.slice(0, -1));
+      if (/ed$/.test(s)) {
+        add(s.slice(0, -2));
+        add(s.slice(0, -1));
+        if (/([pbmtsdgnrlz])\1ed$/.test(s)) add(s.slice(0, -3));
+      }
+      if (/ing$/.test(s)) {
+        add(s.slice(0, -3));
+        add(s.slice(0, -3) + 'e');
+        if (/([pbmtsdgnrlz])\1ing$/.test(s)) add(s.slice(0, -4));
+      }
+      if (/ily$/.test(s)) add(s.slice(0, -3) + 'y');
+      else if (/ly$/.test(s)) add(s.slice(0, -2));
+    }
+    for (var i = 0; i < cands.length; i++) {
+      if (idx[cands[i]]) return { it: idx[cands[i]], note: '词形还原：' + w + ' → ' + cands[i] };
+    }
+    return null;
+  }
+  function closeGloss() {
+    var p = $('glossPop');
+    if (p && p.parentNode) p.parentNode.removeChild(p);
+  }
+  function glossPopHTML(raw, hit) {
+    if (!hit) {
+      return '<div class="gp-head"><b class="gp-en" lang="en-GB">' + esc(raw) + '</b>' +
+        '<button class="gp-x" data-act="gloss-close" title="关闭" aria-label="关闭">✕</button></div>' +
+        '<div class="gp-zh gp-miss">未收录在本站词库（' + D.vocab.length + ' 条）中。' +
+        (/\s/.test(raw) ? '短语要整条收录；可只选其中一个词试试。' : '只还原常见词形（-s / -ed / -ing / 所有格），不规则变化请到词库搜索原形。') + '</div>';
+    }
+    var it = hit.it, wrong = isWrong(it);
+    return '<div class="gp-head"><b class="gp-en" lang="en-GB">' + esc(it.en) + '</b>' + posTag(it) +
+      '<button class="say sm" data-act="speak" data-v="' + esc(it.en) + '" title="朗读" aria-label="朗读">🔊</button>' +
+      '<button class="gp-x" data-act="gloss-close" title="关闭" aria-label="关闭">✕</button></div>' +
+      '<div class="gp-zh">' + esc(it.zh) + '</div>' +
+      '<div class="gp-meta">' + esc(srcLabel(it) || '本站词库') + (hit.note ? ' · ' + esc(hit.note) : '') + '</div>' +
+      '<div class="gp-act">' +
+        (wrong ? '<span class="gp-in small muted">✓ 已在错词本</span>'
+               : '<button class="btn ghost sm" data-act="gloss-add" data-v="' + esc(it.id) + '">加入错词本</button>') +
+        '<button class="btn ghost sm" data-act="gloss-detail" data-v="' + esc(it.id) + '">学习解析</button>' +
+        '<span class="gp-tip small muted">本机词库 · 不联网</span>' +
+      '</div>';
+  }
+  function showGloss(raw, rect) {
+    if (spkRunning) stopSpeak(); // 正在点句朗读时先停，避免与查词打架
+    closeGloss();
+    var pop = document.createElement('div');
+    pop.className = 'gloss-pop';
+    pop.id = 'glossPop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', '划词查词');
+    pop.innerHTML = glossPopHTML(raw, lookupGloss(raw));
+    app.appendChild(pop);
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    var w = pop.offsetWidth || 300, h = pop.offsetHeight || 130;
+    var left = Math.min(Math.max(8, rect.left), Math.max(8, vw - w - 8));
+    var top = rect.bottom + 8;
+    if (top + h > vh - 8) top = Math.max(8, rect.top - h - 8);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+  function onGlossSelect(e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('.gloss-pop, input, textarea, select, button, a, summary')) return;
+    var sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+    var txt = String(sel.toString() || '').replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim();
+    if (!txt || txt.length > 60) return;
+    var node = sel.anchorNode;
+    var host = node && node.nodeType === 3 ? node.parentNode : node;
+    if (!host || !host.closest || !host.closest('[data-gloss]')) return;
+    if (!/[A-Za-z]/.test(txt) || /[\u4e00-\u9fff]/.test(txt)) return;
+    txt = txt.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+    if (!txt) return;
+    var rect = null;
+    try {
+      var r = sel.getRangeAt(0).getBoundingClientRect();
+      if (r && (r.width || r.height)) rect = { left: r.left, top: r.top, bottom: r.bottom };
+    } catch (err) { /* ignore */ }
+    if (!rect && typeof e.clientX === 'number') rect = { left: e.clientX, top: e.clientY, bottom: e.clientY };
+    if (!rect) return;
+    setTimeout(function () {
+      var s2 = window.getSelection ? window.getSelection() : null;
+      if (!s2 || s2.isCollapsed) return; // 只是单击、选区已折叠
+      showGloss(txt, rect);
+    }, 0);
+  }
+
   /* ---------------- 听力模拟：按角色分配音色、顺序播放 ---------------- */
   var lPlay = ''; // 正在播放的听力条目标识（setIdx|partKey|recIdx）
   /* 同性别也要「一人一音色」：把英语音色按女声 / 男声各列成一队，
@@ -697,8 +1019,9 @@
   }
   /* lines: [['F', '文本'], ...]（Part 2 里说话人标记是 A–E）；
      cast（可选）：{ 说话人标记: { g: 'F'|'M', name: '说话人 A' } }，用来确定性别与界面显示名。
+     lids（可选）：与 lines 一一对应的原文行标识（<span class="ls-line" data-lid="…">），播放时高亮当前行。
      同一段内相邻同角色台词合并成一条 utterance，减少停顿。 */
-  function playListen(key, lines, rate, cast) {
+  function playListen(key, lines, rate, cast, lids) {
     if (lPlay === key) { stopListen(); return; }
     if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') { toast('当前浏览器不支持朗读'); return; }
     try {
@@ -720,8 +1043,8 @@
           spkSlot[spk] = spkCnt[g]++;
           spkSlot['#' + spk] = info.name || spk;
         }
-        if (cur && cur.spk === spk && (cur.text.length + txt.length) < 220) cur.text += ' ' + txt;
-        else { cur = { spk: spk, text: txt, g: cast && cast[spk] ? (cast[spk].g === 'M' ? 'M' : 'F') : (spk === 'M' ? 'M' : 'F'), slot: spkSlot[spk], name: spkSlot['#' + spk] }; chunks.push(cur); }
+        if (cur && cur.spk === spk && (cur.text.length + txt.length) < 220) { cur.text += ' ' + txt; cur.to = i; }
+        else { cur = { spk: spk, text: txt, g: cast && cast[spk] ? (cast[spk].g === 'M' ? 'M' : 'F') : (spk === 'M' ? 'M' : 'F'), slot: spkSlot[spk], name: spkSlot['#' + spk], from: i, to: i }; chunks.push(cur); }
       }
       var last = chunks.length - 1;
       for (var c = 0; c < chunks.length; c++) {
@@ -731,13 +1054,17 @@
         u.rate = rate || 1;
         if (v) u.voice = v;
         setLNow('▶ 正在播放：' + chunks[c].name);
-        u.onstart = (function (nm) {
-          return function () { if (token === spkToken) setLNow('▶ 正在播放：' + nm); };
-        })(chunks[c].name);
+        u.onstart = (function (nm, f, t) {
+          return function () {
+            if (token !== spkToken) return;
+            setLNow('▶ 正在播放：' + nm);
+            if (lids && lids.length) markListenLines(lids.slice(f, t + 1));
+          };
+        })(chunks[c].name, chunks[c].from, chunks[c].to);
         if (c === last) {
           u.onend = u.onerror = function () {
             if (token !== spkToken) return;
-            lPlay = ''; spkKeep = []; setLNow(''); syncListenBtns();
+            lPlay = ''; spkKeep = []; setLNow(''); clearSpHl(); syncListenBtns();
           };
         }
         spkKeep.push(u);
@@ -1764,14 +2091,15 @@
           }).join('') + '</div></details>';
       }).join('') + '</div>';
     } else if (ui.wsub === 'model') {
-      body = D.writing.models.map(function (m) {
+      body = D.writing.models.map(function (m, mi) {
         return '<div class="card model" style="margin-top:12px"><div class="part-head">' +
           '<span class="part-no">Part ' + m.part + '</span><span class="part-title">' + esc(m.kind) + '</span>' +
           '<span class="pill gray">自编示例</span>' +
           '<span class="part-q">' + m.words + ' 词 <span class="pill ' + (m.inRange ? 'ok' : 'warn') + '">' + (m.inRange ? '符合字数' : '字数超出') + '</span></span></div>' +
           '<div class="small muted" style="margin-top:6px"><b>题目：</b>' + esc(m.task) + '</div>' +
-          '<pre lang="en-GB">' + esc(m.answer) + '</pre>' +
-          '<div style="margin:-2px 0 10px"><button class="btn ghost sm" data-act="speak" data-v="' + esc(m.answer) + '">🔊 朗读范文</button></div>' +
+          '<pre lang="en-GB" id="wmodel-' + mi + '" data-sp-click="1">' + segHTML(m.answer) + '</pre>' +
+          '<div style="margin:-2px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="speak-el" data-v="wmodel-' + mi + '" data-txt="' + esc(m.answer) + '">🔊 朗读范文</button>' +
+            '<span class="small muted">朗读时逐句高亮，点任意一句从该句读；再点按钮停止</span></div>' +
           '<ul style="margin:0;padding-left:18px;font-size:13.5px">' + m.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
       }).join('');
     } else {
@@ -1836,7 +2164,8 @@
             '<button class="chip ' + (ui.wfull ? 'on' : '') + '" data-act="tmode" data-v="full">两篇连做 45 分钟</button>' +
             '<span class="small muted">官方建议：Part 1 约 12 分钟，Part 2 约 30 分钟，留 3 分钟检查</span>' +
           '</div>' +
-          '<textarea id="wdraft" placeholder="在这里写你的答案…">' + esc(rec.text || '') + '</textarea>' +
+          '<textarea id="wdraft" lang="en-GB" spellcheck="true" placeholder="在这里写你的答案…">' + esc(rec.text || '') + '</textarea>' +
+          '<div class="small muted" style="margin-top:4px">浏览器拼写检查：拼错的英文会标红，右键看建议（若没有红线，检查 Edge / 浏览器设置里的拼写检查开关；不是语法评分）。</div>' +
           '<div class="wc"><span>词数：<b id="wCount" class="' + (inRange ? 'ok' : 'bad') + '">' + n + '</b> / 要求 ' + p.min + '–' + p.max + '</span>' +
             '<span id="wRange" class="' + (inRange ? 'ok' : 'bad') + '">' + (inRange ? '字数在要求区间内' : (n < p.min ? '还差 ' + (p.min - n) + ' 词' : '超出 ' + (n - p.max) + ' 词')) + '</span>' +
             '<span style="flex:1"></span>' +
@@ -2208,7 +2537,7 @@
     var body = '';
     if (part.type === 'match') {
       body = '<div class="grid g2">' + part.texts.map(function (t) {
-        return '<div class="tpl"><b>' + esc(t.id) + '</b><div lang="en-GB" style="margin-top:4px">' + esc(t.body) + '</div></div>';
+        return '<div class="tpl"><b>' + esc(t.id) + '</b><div lang="en-GB" data-gloss="1" style="margin-top:4px">' + esc(t.body) + '</div></div>';
       }).join('') + '</div>' +
       '<div style="margin-top:12px">' + part.items.map(function (it) {
         var val = ans[it.n] || '';
@@ -2239,12 +2568,12 @@
       body = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
         '<button class="btn ghost sm" data-act="speak" data-v="' + esc(part.title + '. ' + speech.join(' ')) + '">🔊 朗读短文</button>' +
         '<span class="small muted">空位读作题号；长文自动按句分段</span></div>' +
-        '<div class="passage" lang="en-GB">' + paras + '</div>' +
+        '<div class="passage" lang="en-GB" data-gloss="1">' + paras + '</div>' +
         '<div style="margin-top:10px"><table class="tbl" lang="en-GB">' + part.options.map(function (o) {
           return '<tr><td class="nowrap" style="width:28px"><b>' + esc(o[0]) + '</b></td><td>' + esc(o[1]) + '</td></tr>';
         }).join('') + '</table></div>';
     } else if (part.type === 'mcq') {
-      body = '<div class="passage" lang="en-GB">' + part.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      body = '<div class="passage" lang="en-GB" data-gloss="1">' + part.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
         '<div style="margin-top:8px"><button class="btn ghost sm" data-act="speak" data-v="' + esc(part.title + '. ' + part.body.join(' ')) + '">🔊 朗读短文</button></div>' +
         '<div style="margin-top:10px">' + part.items.map(function (it) {
           var sel = ans[it.n] != null ? String(ans[it.n]) : '';
@@ -2275,9 +2604,9 @@
       body = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
         '<button class="btn ghost sm" data-act="speak" data-v="' + esc(part.title + '. ' + part.body.map(function (p) { return p.filter(function (t) { return typeof t === 'string'; }).join(' '); }).join(' ')) + '">🔊 朗读短文</button>' +
         '<span class="small muted">每个空的下拉框里就是 A–D 四个选项</span></div>' +
-        '<div class="passage" lang="en-GB">' + paras2 + '</div>';
+        '<div class="passage" lang="en-GB" data-gloss="1">' + paras2 + '</div>';
     } else if (part.type === 'correct') {
-      body = '<div class="passage" lang="en-GB">' + part.items.map(function (it) {
+      body = '<div class="passage" lang="en-GB" data-gloss="1">' + part.items.map(function (it) {
         var val = ans[it.n] != null ? ans[it.n] : '';
         var cls = st.checked ? (readItemOk(part, it, ans) ? 'ok' : 'bad') : '';
         return '<div style="margin:8px 0;display:flex;gap:8px;align-items:baseline"><b style="min-width:28px">' + (part.start + it.n - 1) + '.</b>' +
@@ -2299,6 +2628,7 @@
           '<span class="small muted">整卷 60 分钟：五个部分一起计时，按考试节奏做</span>' +
         '</div>' +
         '<div class="small muted" style="margin-top:6px">说明：本页短文、人物、公司与数据均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
+        '<div class="small muted" style="margin-top:4px">划词查词：选中或双击短文里的英文词，可看本机词库释义、听发音、加入错词本（不联网；未收录会提示）。</div>' +
         (part.title ? '<div class="callout">' + esc(part.title) + '</div>' : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
@@ -2429,19 +2759,20 @@
   }
   function listenScriptHTML(part) {
     var out = '';
-    function block(title, lines) {
-      return '<div style="margin:8px 0"><b>' + esc(title) + '</b><div lang="en-GB" style="margin-top:2px">' + lines.map(function (ln) {
-        return '<span class="small muted">' + esc(ln[0]) + '：</span>' + esc(ln[1]);
+    function block(title, lines, prefix) {
+      return '<div class="ls-block" style="margin:8px 0"><b>' + esc(title) + '</b><div lang="en-GB" class="ls-body" style="margin-top:2px">' + lines.map(function (ln, li) {
+        return '<span class="ls-line" data-lid="' + esc(prefix + '-' + li) + '"><span class="small muted ls-spk">' + esc(ln[0]) + '：</span>' +
+          '<span class="ls-tx" data-sp-click="1">' + segHTML(ln[1]) + '</span></span>';
       }).join(' ') + '</div></div>';
     }
     if (part.type === 'fill') {
-      part.recordings.forEach(function (r) { out += block(r.title, r.lines); });
+      part.recordings.forEach(function (r, ri) { out += block(r.title, r.lines, 'r' + ri); });
     } else if (part.type === 'match') {
-      part.speakers.forEach(function (sp) { out += block('说话人 ' + sp.id, sp.lines.map(function (t) { return [sp.id, t]; })); });
+      part.speakers.forEach(function (sp) { out += block('说话人 ' + sp.id, sp.lines.map(function (t) { return [sp.id, t]; }), 'sp' + sp.id); });
     } else {
-      out = block('对话原文', part.lines);
+      out = block('对话原文', part.lines, 'd');
     }
-    return '<div class="sb small" style="margin-top:10px;line-height:1.7">' + out + '</div>';
+    return '<div class="sb small" style="margin-top:10px;line-height:1.7" data-gloss="1">' + out + '</div>';
   }
   views.listening = function () {
     var L = D.listening;
@@ -2555,7 +2886,7 @@
         '</div>' +
         '<p class="small muted" style="margin:8px 0 0">' + esc(part.instr) + '</p>' +
         '<div id="lNow" class="l-now" aria-live="polite"></div>' +
-        (ui.lshow ? listenScriptHTML(part) : '') +
+        (ui.lshow ? '<div class="small muted" style="margin-top:6px">原文对照：点句子从该句读；双击或选中英文词可查释义（本机词库，不联网）。</div>' + listenScriptHTML(part) : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
           (st.checked
@@ -2625,6 +2956,7 @@
   /* ---------------- render ---------------- */
   function render() {
     ensureDaily();
+    clearSpHl();
     document.body.setAttribute('data-tab', ui.tab);
     renderTabs();
     applyTitle();
@@ -2637,6 +2969,31 @@
     onScroll();
   }
 
+  /* 点句子朗读：只在带 data-sp-click 的英文块（范文句子 / 听力原文行）生效；
+     稍等 240ms 再读，双击选词查词或拖选文字时不触发（mousedown / 选区非空即取消）。 */
+  var segClickTimer = null;
+  function onSegClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('button, a, input, textarea, select, [data-act], .gloss-pop')) return;
+    var seg = t.closest('.sp-seg');
+    if (!seg) return;
+    var host = seg.closest('[data-sp-click]');
+    if (!host) return;
+    var sel = window.getSelection ? window.getSelection() : null;
+    if (sel && !sel.isCollapsed && String(sel).trim()) return;
+    var segs = [].slice.call(host.querySelectorAll('.sp-seg'));
+    var idx = segs.indexOf(seg);
+    if (idx < 0) return;
+    clearTimeout(segClickTimer);
+    segClickTimer = setTimeout(function () {
+      segClickTimer = null;
+      var s2 = window.getSelection ? window.getSelection() : null;
+      if (s2 && !s2.isCollapsed && String(s2).trim()) return; // 双击 / 拖选查词
+      speakSegs(host, idx, null);
+    }, 240);
+  }
+
   /* ---------------- events ---------------- */
   function onClick(e) {
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
@@ -2646,6 +3003,27 @@
     if (el.tagName === 'INPUT' && (el.type === 'checkbox')) return; // 由 change 处理
 
     if (act === 'speak') { e.preventDefault(); speak(v); return; }
+    if (act === 'speak-el') {
+      var shost = $(v);
+      if (shost) {
+        var stxt = (el.getAttribute('data-txt') || shost.textContent || '').replace(/\s+/g, ' ').trim();
+        speakSegs(shost, 0, stxt);
+      }
+      return;
+    }
+    if (act === 'gloss-close') { closeGloss(); return; }
+    if (act === 'gloss-add') {
+      var git = vocabById(v);
+      if (git) {
+        state.vocab[git.id] = { lvl: 0, due: Date.now(), w: 1 };
+        save();
+        if (ui.tab === 'vocab') { renderVocabBody(); updateVocabStats(); }
+        if (el.parentNode) el.outerHTML = '<span class="gp-in small muted">✓ 已在错词本</span>';
+        toast('已加入错词本（词库答对到掌握后自动移出）');
+      }
+      return;
+    }
+    if (act === 'gloss-detail') { closeGloss(); openDetail(v); return; }
     if (act === 'voice-test') { speak('Good morning, everyone. Thank you for attending the meeting. The new marketing plan will be discussed next week.'); return; }
     if (act === 'sound-test') { beep('ok'); return; }
 
@@ -2899,20 +3277,31 @@
         }
         for (p = 0; p < set.parts.length; p++) if (set.parts[p].key === ui.lpart) part = set.parts[p];
         if (!part) return;
-        var lines = [], cast = {};
+        var lines = [], cast = {}, lids = [];
         if (part.type === 'fill') {
           cast.F = { g: 'F', name: '女声' }; cast.M = { g: 'M', name: '男声' };
-          if (suffix === 'all') part.recordings.forEach(function (r) { lines = lines.concat(r.lines); });
-          else { var ri = parseInt(suffix.slice(1), 10); if (part.recordings[ri]) lines = part.recordings[ri].lines; }
+          if (suffix === 'all') {
+            part.recordings.forEach(function (r, ri2) {
+              r.lines.forEach(function (ln, li) { lines.push(ln); lids.push('r' + ri2 + '-' + li); });
+            });
+          } else {
+            var ri = parseInt(suffix.slice(1), 10);
+            if (part.recordings[ri]) part.recordings[ri].lines.forEach(function (ln, li) { lines.push(ln); lids.push('r' + ri + '-' + li); });
+          }
         } else if (part.type === 'match') {
           part.speakers.forEach(function (sp) { cast[sp.id] = { g: sp.gender === 'M' ? 'M' : 'F', name: '说话人 ' + sp.id }; });
-          if (suffix === 'all') part.speakers.forEach(function (sp) { sp.lines.forEach(function (t) { lines.push([sp.id, t]); }); });
-          else { var sid = suffix.slice(1); part.speakers.forEach(function (sp) { if (sp.id === sid) sp.lines.forEach(function (t) { lines.push([sp.id, t]); }); }); }
+          if (suffix === 'all') {
+            part.speakers.forEach(function (sp) { sp.lines.forEach(function (t, li) { lines.push([sp.id, t]); lids.push('sp' + sp.id + '-' + li); }); });
+          } else {
+            var sid = suffix.slice(1);
+            part.speakers.forEach(function (sp) { if (sp.id === sid) sp.lines.forEach(function (t, li) { lines.push([sp.id, t]); lids.push('sp' + sp.id + '-' + li); }); });
+          }
         } else {
           cast.F = { g: 'F', name: '女声' }; cast.M = { g: 'M', name: '男声' };
           lines = part.lines;
+          part.lines.forEach(function (ln, li) { lids.push('d-' + li); });
         }
-        playListen(kk, lines, ui.lrate || 1, cast);
+        playListen(kk, lines, ui.lrate || 1, cast, lids);
         return;
       }
       if (act === 'lpick') {
@@ -3219,6 +3608,8 @@
   function onKeydown(e) {
     var t = e.target || {};
     var tag = t.tagName || '';
+    // 划词浮层：Esc 关闭（先于学习解析层判断）
+    if (e.key === 'Escape' && $('glossPop')) { e.preventDefault(); closeGloss(); return; }
     // 学习解析层打开时：Esc 关闭，Backspace 返回上一个词条；其余词库快捷键屏蔽
     if (ui.vdet) {
       if (e.key === 'Escape') { e.preventDefault(); closeDetail(); return; }
@@ -3299,8 +3690,19 @@
     if (t !== ui.tab) { ui.tab = t; render(); window.scrollTo(0, 0); }
   });
 
+  /* 划词浮层：点外面 / 滚动 / 缩放窗口时收掉 */
+  document.addEventListener('mousedown', function (e) {
+    var pop = $('glossPop');
+    if (pop && !pop.contains(e.target)) closeGloss();
+  });
+  window.addEventListener('scroll', closeGloss, { passive: true });
+  window.addEventListener('resize', closeGloss);
+
   /* ---------------- boot ---------------- */
   app.addEventListener('click', onClick);
+  app.addEventListener('click', onSegClick);
+  app.addEventListener('mousedown', function () { clearTimeout(segClickTimer); segClickTimer = null; });
+  app.addEventListener('mouseup', onGlossSelect);
   tabsEl.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
   app.addEventListener('change', onDraftChange);
