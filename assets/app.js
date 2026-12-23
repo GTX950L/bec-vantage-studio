@@ -2011,7 +2011,7 @@
         '<h2 class="sec">听力模拟 · 40 分钟 30 题</h2>' +
         '<p class="lead">三部分：填空 12 题、信息匹配 10 题、长对话选择 8 题；约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（不同角色分配不同音色），按考试流程练节奏。</p>' +
         '<div class="vocab-bar">' + setChips + '</div>' +
-        (D.listening.sets.length === 1 ? '<div class="small muted" style="margin-top:6px">当前有 ' + D.listening.sets.length + ' 套模拟，后续会继续补充。</div>' : '') +
+        '<div class="small muted" style="margin-top:6px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
       '</div>' +
       '<div class="card">' +
         '<h2 class="sec">' + esc(set.title) + '</h2>' +
