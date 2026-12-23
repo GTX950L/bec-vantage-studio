@@ -47,6 +47,8 @@
     lset: 0,
     lshow: false,
     lrate: 1,
+    rbsel: 'p2:0',
+    prepHi: -1,
     ioMsg: ''
   };
 
@@ -165,6 +167,8 @@
       writing: s.writing || {},
       speaking: s.speaking || {},
       rubric: s.rubric || {},
+      rubricBy: (s.rubricBy && typeof s.rubricBy === 'object' && !Array.isArray(s.rubricBy)) ? s.rubricBy : {},
+      prep: (s.prep && typeof s.prep === 'object' && !Array.isArray(s.prep)) ? s.prep : {},
       reading: normReading(s.reading),
       listening: normListening(s.listening),
       wrong: normWrong(s.wrong),
@@ -1690,7 +1694,7 @@
 
     if (ui.ssub === 'p1') {
       body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 1 · 约 3 分钟 · 个人情况 + 商务话题</h3>' +
-        '<p class="small muted">回答长度：观点 + 1 个理由或例子（两三句）。点开看参考回答，用自己的情况替换。</p>' +
+        '<p class="small muted">回答长度：观点 + 1 个理由或例子（两三句）。先在心里默想约 15 秒（不必出声）：我的观点是什么、配哪个理由或例子，再点开对照参考回答，换成自己的情况。</p>' +
         D.speaking.part1.map(function (qa) {
           return '<details class="acc"><summary><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a" lang="en-GB">' + esc(qa[1]) + ' ' + sayBtn(qa[1], 'sm') + '</div></div></details>';
         }).join('') + '</div>';
@@ -1712,47 +1716,126 @@
         '<div style="display:flex;align-items:center;gap:12px;margin:18px 0 10px;flex-wrap:wrap">' +
           '<h3 class="sub" style="margin:0">' + D.speaking.part2.length + ' 个话题卡</h3>' +
           '<span class="timer" id="spTimer" style="font-size:20px">' + pad(Math.floor(spTimer.left / 60)) + ':' + pad(spTimer.left % 60) + '</span>' +
-          '<button class="btn sm" data-act="sp-start">开始 1 分钟</button>' +
+          '<button class="btn sm" data-act="sp-start">开始 1 分钟准备</button>' +
           '<button class="btn ghost sm" data-act="sp-reset">重置</button>' +
-          '<span class="small muted">练完打勾，进度自动记录</span>' +
+          '<button class="btn ghost sm" data-act="sp-draw">🎲 随机抽一张</button>' +
+          '<span class="small muted">在卡片下方只写 3–5 个关键词（不出声也能练）；1 分钟到再点开「思路点拨」对照；练完打勾</span>' +
         '</div>' +
         '<div class="grid g3">' + D.speaking.part2.map(function (t, i) {
           var dn = !!state.speaking['t' + i];
+          var hint = (t[2] && t[2].length) ? t[2] : [];
+          var prep = (state.prep && state.prep['t' + i]) || '';
+          var pwc = wc(prep);
           var qt = 'What is important when ' + t[0].charAt(0).toLowerCase() + t[0].slice(1) + '?';
-          return '<div class="topic-card ' + (dn ? 'done' : '') + '">' +
+          return '<div class="topic-card ' + (dn ? 'done' : '') + (ui.prepHi === i ? ' hi' : '') + '" data-tc="' + i + '">' +
             '<div class="t" lang="en-GB">' + esc(qt) + ' ' + sayBtn(qt + ' ' + t[1].join('. ') + '.', 'sm') + '</div>' +
             '<ul class="b">' + t[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+            (hint.length ? '<details class="thint"><summary>思路点拨（先自己想，再展开）</summary><ul>' + hint.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul></details>' : '') +
+            '<div class="prepline"><input type="text" data-prep="' + i + '" value="' + esc(prep) + '" placeholder="关键词：只写 3–5 个词" maxlength="80">' +
+              '<span class="prepwc' + (pwc > 5 ? ' over' : '') + '" data-prepwc="' + i + '">' + pwc + '/5</span></div>' +
             '<div class="f"><label class="chk"><input type="checkbox" data-act="sp-done" data-v="' + i + '" ' + (dn ? 'checked' : '') + '> 已练</label></div>' +
             '</div>';
         }).join('') + '</div></div>';
     } else if (ui.ssub === 'p3') {
       body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 3 · 约 5 分钟 · 双人讨论并做决定</h3>' +
-        '<p class="small muted">两个人要讨论到结论，不能各说各的，也不能一个人讲完。下面每个情景都给出两个必须决定的问题。</p>' +
-        D.speaking.part3.map(function (s) {
+        '<p class="small muted">两个人要讨论到结论，不能各说各的，也不能一个人讲完。下面每个情景都给出两个必须决定的问题；点开「示范对话」看 10 轮讨论怎么开、怎么接、怎么收（A / B 两人，逐句有喇叭可听）。</p>' +
+        D.speaking.part3.map(function (s, si) {
+          var demo = s.demo || [];
+          var demoAll = demo.map(function (l) { return l[1]; }).join(' ');
           return '<div class="tpl" style="margin-bottom:10px"><b>' + esc(s.title) + '</b>' +
             '<div style="font-size:13.5px;margin:4px 0" lang="en-GB">' + esc(s.situation) + ' ' + sayBtn(s.situation, 'sm') + '</div>' +
             '<div class="small muted">要决定：</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">' +
-            s.decide.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>';
+            s.decide.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
+            (demo.length ? '<details class="p3demo"><summary>示范对话 · ' + demo.length + ' 轮（A / B 两人）</summary>' +
+              '<div style="margin:8px 0"><button class="btn ghost sm" data-act="speak" data-v="' + esc(demoAll) + '">🔊 朗读整段</button>' +
+              '<span class="small muted" style="margin-left:6px">也可以逐句点句尾的喇叭</span></div>' +
+              '<div class="demo" lang="en-GB">' + demo.map(function (ln) {
+                return '<div class="dline"><b>' + esc(ln[0]) + '</b><span>' + esc(ln[1]) + '</span>' + sayBtn(ln[1], 'sm') + '</div>';
+              }).join('') + '</div>' +
+              (s.moves && s.moves.length ? '<div class="small muted" style="margin-top:8px">三个互动动作：</div><ul class="moves">' +
+                s.moves.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' : '') +
+              '</details>' : '') +
+            '</div>';
         }).join('') +
         '<h3 class="sub" style="margin-top:16px">互动用语</h3>' +
         D.speaking.part3frame.map(function (x) {
           return '<div class="frame-step"><div class="k">' + esc(x[0]) + '</div><div>' + esc(x[1]) + '</div></div>';
         }).join('') + '</div>';
     } else {
-      body = '<div class="card" style="margin-top:12px"><h3 class="sub">四个评分维度 · 自评（0–5 分）</h3>' +
-        '<p class="small muted">官方每个维度按 0–5 分打分；这里是自评参考，不是官方成绩。每次开口后给自己打个分，最低的一项作为下次重点。</p>' +
-        D.speaking.rubric.map(function (r, ci) {
-          var has = Object.prototype.hasOwnProperty.call(state.rubric, ci);
-          var cur = has ? state.rubric[ci] : null;
-          return '<div class="tpl" style="margin-bottom:10px"><b>' + esc(r[0]) + '</b>' +
-            '<div class="small muted">' + esc(r[1]) + '</div>' +
-            '<div style="margin-top:8px;display:flex;gap:6px">' + [0, 1, 2, 3, 4, 5].map(function (v) {
-              return '<button class="chip ' + (cur === v ? 'on' : '') + '" data-act="rate" data-v="' + ci + '-' + v + '">' + v + '</button>';
-            }).join('') + '</div></div>';
-        }).join('') + '</div>';
+      body = rubSpeakHTML();
     }
     return head + body;
   };
+
+  /* 口语自评：按「题目」分别存（p2:12 / p3:3），看得到做过的题与各维均分，不再一份覆盖全局 */
+  function rubKeyOf() {
+    var k = ui.rbsel || 'p2:0';
+    var parts = String(k).split(':');
+    var idx = parseInt(parts[1], 10);
+    var list = parts[0] === 'p3' ? D.speaking.part3 : D.speaking.part2;
+    if (!list || !(idx >= 0 && idx < list.length)) return 'p2:0';
+    return parts[0] + ':' + idx;
+  }
+  function rubItemOf(k) {
+    var parts = k.split(':'), idx = parseInt(parts[1], 10);
+    if (parts[0] === 'p3') {
+      var p = D.speaking.part3[idx];
+      return p ? { label: 'Part 3 · 情景 ' + (idx + 1) + '：' + p.title, sub: p.situation } : null;
+    }
+    var t = D.speaking.part2[idx];
+    if (!t) return null;
+    return { label: 'Part 2 · 话题卡 ' + (idx + 1) + '：' + t[0], sub: t[1].join(' / ') };
+  }
+  function rubSpeakHTML() {
+    var key = rubKeyOf();
+    var it = rubItemOf(key);
+    var cur = (state.rubricBy && state.rubricBy[key]) || {};
+    var opts = [];
+    D.speaking.part2.forEach(function (t, i) {
+      opts.push('<option value="p2:' + i + '"' + (key === 'p2:' + i ? ' selected' : '') + '>Part 2 · 话题卡 ' + (i + 1) + '：' + esc(t[0]) + '</option>');
+    });
+    D.speaking.part3.forEach(function (p, i) {
+      opts.push('<option value="p3:' + i + '"' + (key === 'p3:' + i ? ' selected' : '') + '>Part 3 · 情景 ' + (i + 1) + '：' + esc(p.title) + '</option>');
+    });
+    var done = 0, sumAll = [0, 0, 0, 0], cntAll = 0;
+    for (var k in (state.rubricBy || {})) {
+      var r = state.rubricBy[k];
+      if (!r || typeof r !== 'object') continue;
+      var has = false;
+      for (var ci0 = 0; ci0 < 4; ci0++) if (r[ci0] != null) { sumAll[ci0] += r[ci0]; has = true; }
+      if (has) { done++; cntAll++; }
+    }
+    var html = '<div class="card" style="margin-top:12px"><h3 class="sub">四个评分维度 · 按题自评（0–5 分）</h3>' +
+      '<p class="small muted">官方每个维度按 0–5 分打分；这里是自评参考，不是官方成绩。一次只评一道题：先在脑子里把这道题说一遍（不出声也行），再给自己打分；最低的一维作为下次重点。</p>' +
+      '<div class="vocab-bar" style="margin:8px 0"><span class="small muted">自评哪道题</span>' +
+      '<select data-rbsel="1" style="flex:1;min-width:0">' + opts.join('') + '</select>' +
+      '<span class="small muted">已评 ' + done + ' 题</span></div>' +
+      (it ? '<div class="callout"><b>' + esc(it.label) + '</b><div class="small muted" style="margin-top:4px" lang="en-GB">' + esc(it.sub) + '</div></div>' : '') +
+      D.speaking.rubric.map(function (r, ci) {
+        return '<div class="tpl" style="margin-top:10px"><b>' + esc(r[0]) + '</b>' +
+          '<div class="small muted">' + esc(r[1]) + '</div>' +
+          '<div style="margin-top:8px;display:flex;gap:6px">' + [0, 1, 2, 3, 4, 5].map(function (v) {
+            return '<button class="chip ' + (cur[ci] === v ? 'on' : '') + '" data-act="rate" data-v="' + ci + '-' + v + '">' + v + '</button>';
+          }).join('') + '</div></div>';
+      }).join('');
+    var low = -1, lowVal = 99, any = false;
+    D.speaking.rubric.forEach(function (r, ci) { if (cur[ci] != null) { any = true; if (cur[ci] < lowVal) { lowVal = cur[ci]; low = ci; } } });
+    if (any && low >= 0) {
+      var tip = D.speaking.rubric[low][2] || '';
+      html += '<div class="note" style="margin-top:12px"><b>这道题最低一维：' + esc(D.speaking.rubric[low][0]) + '（' + lowVal + ' 分）</b>' +
+        (tip ? '<div style="margin-top:4px">' + esc(tip) + '</div>' : '') + '</div>';
+    } else {
+      html += '<div class="small muted" style="margin-top:12px">还没给这道题打分。给四维各点一个 0–5，最低的一维会给出下一步该练什么。</div>';
+    }
+    if (cntAll) {
+      html += '<div class="small muted" style="margin-top:10px">已评 ' + cntAll + ' 题，各维均分：' +
+        D.speaking.rubric.map(function (r, ci) { return esc(r[0]) + ' ' + (sumAll[ci] / cntAll).toFixed(1); }).join(' · ') + '</div>';
+    }
+    var oldN = 0;
+    for (var ok in (state.rubric || {})) if (state.rubric[ok] != null) oldN++;
+    if (!cntAll && oldN) html += '<div class="small muted" style="margin-top:6px">旧版自评没有绑定题目；从这次起按题目分别记录，旧记录不再沿用。</div>';
+    return html + '</div>';
+  }
 
   /* ---------------- 阅读训练（多套模拟，每套 5 个 Part 45 题） ---------------- */
   function readSetIdx() {
@@ -2531,8 +2614,26 @@
     if (ui.tab === 'speaking') {
       if (act === 'ssub') { ui.ssub = v; render(); return; }
       if (act === 'rate') {
-        var parts = v.split('-');
-        state.rubric[parts[0]] = parseInt(parts[1], 10); save(); render(); return;
+        var rateParts = v.split('-');
+        var rateCi = rateParts[0], rateVal = parseInt(rateParts[1], 10);
+        var rateKey = rubKeyOf();
+        if (!state.rubricBy || typeof state.rubricBy !== 'object') state.rubricBy = {};
+        if (!state.rubricBy[rateKey] || typeof state.rubricBy[rateKey] !== 'object') state.rubricBy[rateKey] = {};
+        state.rubricBy[rateKey][rateCi] = rateVal;
+        state.rubricBy[rateKey].ts = Date.now();
+        state.rubric[rateCi] = rateVal; // 旧字段照写，老版本页面仍能读
+        save(); render(); return;
+      }
+      if (act === 'sp-draw') {
+        var dTotal = D.speaking.part2.length;
+        var dIdx = Math.floor(Math.random() * dTotal);
+        if (dTotal > 1 && dIdx === ui.prepHi) dIdx = (dIdx + 1) % dTotal;
+        ui.prepHi = dIdx;
+        render();
+        var dEl = document.querySelector('.topic-card[data-tc="' + dIdx + '"]');
+        if (dEl && dEl.scrollIntoView) { try { dEl.scrollIntoView({ block: 'center' }); } catch (e2) {} }
+        toast('抽到第 ' + (dIdx + 1) + ' 张：' + D.speaking.part2[dIdx][0]);
+        return;
       }
       if (act === 'sp-start') { startSpTimer(); return; }
       if (act === 'sp-reset') { stopSpTimer(); spTimer.left = spTimer.total; updateSpDom(); return; }
@@ -2692,6 +2793,12 @@
     if (el.id === 'examDate') {
       state.examDate = el.value; save(); render(); return;
     }
+    if (el.getAttribute('data-rbsel') != null) { ui.rbsel = el.value; render(); return; }
+    if (el.getAttribute('data-prep') != null) {
+      if (!state.prep || typeof state.prep !== 'object') state.prep = {};
+      state.prep['t' + el.getAttribute('data-prep')] = el.value;
+      save(); return;
+    }
     if (el.id === 'ioFile') { importProgress(el.files && el.files[0]); el.value = ''; return; }
     if (el.id === 'voiceSel') {
       state.settings = state.settings || {};
@@ -2780,9 +2887,20 @@
   }
 
   var vsearchTimer = null;
+  var prepTimer = null;
   function onInput(e) {
     var el = e.target;
     if (!el || !el.getAttribute) return;
+    if (el.getAttribute('data-prep') != null) {
+      var pIdx = el.getAttribute('data-prep');
+      var pCnt = wc(el.value);
+      var pWc = document.querySelector('[data-prepwc="' + pIdx + '"]');
+      if (pWc) { pWc.textContent = pCnt + '/5'; pWc.className = 'prepwc' + (pCnt > 5 ? ' over' : ''); }
+      clearTimeout(prepTimer);
+      var pVal = el.value;
+      prepTimer = setTimeout(function () { if (!state.prep || typeof state.prep !== 'object') state.prep = {}; state.prep['t' + pIdx] = pVal; save(); }, 300);
+      return;
+    }
     if (el.id === 'vsearch') {
       ui.vq = el.value; ui.vlimit = 200;
       clearTimeout(vsearchTimer);

@@ -9,7 +9,7 @@
   3. 阅读：每套 5 个 Part 共 45 题，每个答案 / 解析齐全且选项合法
   4. 学习路线：18 课，每课有讲义、例句与小练，小练答案合法
   5. 听力：每套 3 个部分 30 题，答案 / 解析齐全
-  6. 口语：Part 2 话题数 > 0
+  6. 口语：Part 2 话题数 > 0 且每题 3 条思路点拨；Part 3 每个情景 2 个待决定问题 + 10 轮 A/B 示范对话 + 3 条互动动作；评分维度 4 项且各带练习提示
   7. assets/data.js 存在、格式正确、与数据源一致
   8. 禁词门禁：data/、页面与文档（README / NOTICE 等）中不得出现本地路径或第三方来源字样
 """
@@ -250,8 +250,25 @@ def main():
     speaking = load(os.path.join(SRC, "speaking.json"))
     if not speaking.get("part2"):
         errors.append("口语 Part 2 话题为空")
-    print("口语：Part 1 %d 组，Part 2 %d 题，Part 3 %d 任务" % (
-        len(speaking.get("part1", [])), len(speaking.get("part2", [])), len(speaking.get("part3", []))))
+    for i, t in enumerate(speaking.get("part2", [])):
+        hint = t[2] if len(t) > 2 and isinstance(t[2], list) else []
+        if len(hint) != 3 or any((not isinstance(h, str)) or not h.strip() for h in hint):
+            errors.append("口语 Part 2 第 %d 题缺少 3 条思路点拨" % (i + 1))
+    for i, p in enumerate(speaking.get("part3", [])):
+        demo = p.get("demo") or []
+        moves = p.get("moves") or []
+        if len(demo) != 10 or any((not isinstance(l, list)) or len(l) != 2 or l[0] not in ("A", "B") or not str(l[1]).strip() for l in demo):
+            errors.append("口语 Part 3 第 %d 个情景的示范对话不是 10 轮 A/B 对白" % (i + 1))
+        if len(p.get("decide") or []) != 2:
+            errors.append("口语 Part 3 第 %d 个情景不是 2 个待决定问题" % (i + 1))
+        if len(moves) != 3 or any((not isinstance(m, str)) or not m.strip() for m in moves):
+            errors.append("口语 Part 3 第 %d 个情景缺少 3 条互动动作" % (i + 1))
+    for i, r in enumerate(speaking.get("rubric", [])):
+        if len(r) < 3 or not str(r[2]).strip():
+            errors.append("口语评分维度 %d 缺少下一步练习提示" % (i + 1))
+    print("口语：Part 1 %d 组，Part 2 %d 题，Part 3 %d 任务（示范对话 %d 轮），评分维度 %d 项" % (
+        len(speaking.get("part1", [])), len(speaking.get("part2", [])), len(speaking.get("part3", [])),
+        sum(len(p.get("demo") or []) for p in speaking.get("part3", [])), len(speaking.get("rubric", []))))
 
     if not os.path.exists(BUNDLE):
         errors.append("缺少 assets/data.js，请运行 python scripts/build_data.py")
