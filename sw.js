@@ -1,12 +1,13 @@
 /* BEC Vantage Studio - service worker
    策略：网络优先，成功就顺手更新缓存；断网时回退到缓存。
    这样每次部署后第一次联网打开就是最新版，同时保留离线可用。 */
-var CACHE = 'bec-vantage-v3';
+var CACHE = 'bec-vantage-v4';
 var ASSETS = [
   './',
   './index.html',
   './assets/style.css',
   './assets/data.js',
+  './assets/learning.js',
   './assets/app.js',
   './assets/icon-192.png',
   './assets/icon-512.png',

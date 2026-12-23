@@ -1125,8 +1125,8 @@
     });
     cats.push(['wrong', '错词本 ' + wrongCount()]);
     var s = stats();
-    var lc = { ipa: 0, brk: 0, near: 0 };
-    if (D.learning) { for (var lk in D.learning) { var lv = D.learning[lk]; if (lv.ipa) lc.ipa++; if (lv.brk) lc.brk++; if (lv.near) lc.near++; } }
+    var lc = D.learningMeta || { ipa: 0, brk: 0, near: 0 };
+    ensureLearning(); // 词库页打开后在后台预取学习解析（assets/learning.js），点词条时不必等
     var topicRow = ui.vcat === 'topic' ? '<div class="vocab-bar" style="margin-top:-4px">' +
       '<button class="chip ' + (!ui.vtopic ? 'on' : '') + '" data-act="vtopic" data-v="">全部主题</button>' +
       (D.vocabTopics || []).map(function (t) {
@@ -1142,7 +1142,7 @@
       '<div class="card">' +
         '<h2 class="sec">词库 · ' + D.vocab.length + ' 条</h2>' +
         '<p class="lead">核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、高频短语 ' + D.groups.exam.count + '，再加按 14 个商务主题归类的商务主题词 ' + D.groups.theme.count + ' 条，合计 ' + D.vocab.length + ' 条。全部词条为本站自编释义（原创）。已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b>。</p>' +
-        '<p class="small muted" style="margin:-4px 0 10px">每条词条都带<b>学习解析</b>：' + lc.ipa + ' 条英式音标、' + D.vocab.length + ' 条例句（含译文与出处），其中 ' + lc.brk + ' 条有构词拆解或短语逐词释义、' + lc.near + ' 条列有形近 / 易混词。点词条任意位置即可打开。</p>' +
+        '<p class="small muted" style="margin:-4px 0 10px">每条词条都带<b>学习解析</b>：' + lc.ipa + ' 条英式音标、' + (lc.ex || D.vocab.length) + ' 条例句（含译文与出处），其中 ' + lc.brk + ' 条有构词拆解或短语逐词释义、' + lc.near + ' 条列有形近 / 易混词。点词条任意位置即可打开。</p>' +
         '<div class="vocab-bar">' + cats.map(function (c) {
           return '<button class="chip ' + (ui.vcat === c[0] ? 'on' : '') + '" data-act="vcat" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
         }).join('') +
@@ -1254,7 +1254,34 @@
     if (!VBY) { VBY = {}; for (var i = 0; i < D.vocab.length; i++) VBY[D.vocab[i].id] = D.vocab[i]; }
     return VBY[id] || null;
   }
-  function learnOf(id) { return (D.learning && D.learning[id]) || null; }
+  /* 学习解析（音标 / 构词 / 形近词 / 例句）不随首屏打包，放在 assets/learning.js（window.BEC_LEARNING），
+     进入词库页时预取、点开词条时若还没到就显示加载态，加载完自动重绘当前词条。 */
+  var LEARN = (typeof window !== 'undefined' && window.BEC_LEARNING) || null;
+  var learnState = 0; // 0 未加载 / 1 加载中 / 2 失败
+  var learnQueue = [];
+  function ensureLearning(cb) {
+    if (LEARN) { if (cb) cb(); return; }
+    if (cb) learnQueue.push(cb);
+    if (learnState === 1) return;
+    learnState = 1;
+    var sc = document.createElement('script');
+    sc.src = (D.learningMeta && D.learningMeta.file) || 'assets/learning.js';
+    sc.async = true;
+    sc.onload = function () {
+      LEARN = window.BEC_LEARNING || null;
+      if (!LEARN) { learnState = 2; learnQueue = []; toast('学习解析加载失败，请检查网络后重试'); return; }
+      learnState = 0;
+      var q = learnQueue; learnQueue = [];
+      q.forEach(function (fn) { try { fn(); } catch (e) {} });
+    };
+    sc.onerror = function () {
+      learnState = 2;
+      learnQueue = [];
+      toast('学习解析加载失败，请检查网络后重试');
+    };
+    document.head.appendChild(sc);
+  }
+  function learnOf(id) { return (LEARN && LEARN[id]) || null; }
   var BRK_LABEL = { pre: '前缀', root: '词根', suf: '后缀', word: '词' };
   function isPhraseEntry(it) { return /[\s/()（）]/.test(it.en); }
 
@@ -1329,10 +1356,11 @@
           (ui.dstack.length ? '<button class="btn ghost sm" data-act="vdet-back">‹ 返回上一个</button>' : '') +
           '<button class="btn ghost sm vdet-x" data-act="vdet-close" aria-label="关闭解析">✕ 关闭</button>' +
         '</div>' +
-        '<div class="vdet-body">' + detailHTML(it) + '</div>' +
+        '<div class="vdet-body">' + (LEARN ? detailHTML(it) : '<div class="small muted vdet-loading">正在加载学习解析（音标 · 构词拆解 · 形近词 · 例句）…</div>') + '</div>' +
       '</div>';
     el.classList.add('on');
     document.body.classList.add('vdet-on');
+    if (!LEARN) ensureLearning(function () { if (ui.vdet) openDetail(ui.vdet); });
     var x = el.querySelector('.vdet-x');
     if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -2491,7 +2519,7 @@
     return '' +
       '<div class="card">' +
         '<h2 class="sec">听力模拟 · 40 分钟 30 题</h2>' +
-        '<p class="lead">三部分：填空 12 题、信息匹配 10 题（两项任务，每项 5 位说话人配 8 个选项 A–H，其中 3 个用不上）、长对话选择 8 题；约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（每位说话人分配不同音色，播放时下方会显示正在播放谁），按考试流程练节奏。</p>' +
+        '<p class="lead">三部分：填空 12 题、信息匹配 10 题（两项任务，每项 5 位说话人配 8 个选项 A–H，其中 3 个用不上）、长对话选择 8 题；正式考试约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（每位说话人分配不同音色，播放时下方会显示正在播放谁），每套录音连播约 10 分钟，可按考试流程反复听练节奏。</p>' +
         '<div class="small muted" style="margin-top:4px">说明：录音文本、人名、公司与数字均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
         '<div class="vocab-bar">' + setChips + '</div>' +
         '<div class="small muted" style="margin-top:6px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 信息匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
@@ -2504,7 +2532,7 @@
           '<button class="btn sm" data-act="etimer" data-v="ls-start">' + etLabel('ls') + '</button>' +
           '<button class="btn ghost sm" data-act="etimer" data-v="ls-reset">重置</button>' +
           '<button class="btn sm" data-act="l-play" data-k="' + ui.lset + '|full|all" data-lab="▶ 整套连播（三部分）">▶ 整套连播（三部分）</button>' +
-          '<span class="small muted">整套 40 分钟：约 30 分钟录音 + 10 分钟转涂</span>' +
+          '<span class="small muted">每套约 10 分钟音频（整套连播一次听完）；正式考试整套 40 分钟，可反复播放</span>' +
         '</div>' +
         '<div class="vocab-bar">' + partChips + '</div>' +
         '<div class="vocab-bar" style="margin-top:6px">' +

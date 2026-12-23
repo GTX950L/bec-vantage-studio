@@ -18,10 +18,12 @@ import json
 import os
 import re
 import sys
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "source")
 OUT = os.path.join(ROOT, "assets", "data.js")
+OUT_LEARNING = os.path.join(ROOT, "assets", "learning.js")
 
 THEME_ORDER = ["work", "org", "finance", "bank", "trade", "sales", "mkt", "prod",
                "office", "tech", "travel", "law", "econ", "gen"]
@@ -115,7 +117,7 @@ def build_learning(learning, vocab):
     if extra:
         problems.append(("learning-extra", len(extra), extra[:5]))
     brk_types = {"pre", "root", "suf", "word"}
-    stat = {"ipa": 0, "brk": 0, "near": 0, "ex": 0}
+    stat = {"ipa": 0, "brk": 0, "near": 0, "ex": 0, "exEntries": 0}
     for k, L in learning.items():
         if not isinstance(L, dict):
             problems.append(("learning-entry", k))
@@ -159,7 +161,8 @@ def build_learning(learning, vocab):
                     problems.append(("learning-ex-item", k, e))
                 elif len(str(e["en"])) > 320:
                     problems.append(("learning-ex-long", k, len(str(e["en"]))))
-            stat["ex"] += 1
+            stat["ex"] += len(ex)
+            stat["exEntries"] += 1
     return problems, stat
 
 
@@ -226,8 +229,56 @@ def build_listening(listening):
     return problems
 
 
+def _opt_rng(seed):
+    """线性同余发生器：只用于把 4 个选项洗牌，结果与平台、Python 版本无关。"""
+    state = [seed & 0xFFFFFFFF]
+
+    def nxt(n):
+        state[0] = (1664525 * state[0] + 1013904223) & 0xFFFFFFFF
+        return (state[0] >> 16) % n
+
+    return nxt
+
+
+def shuffle_choice_items(items, seed_text, used_seqs):
+    """对四选一题目（阅读 Part 3 mcq / Part 4 cloze）做确定性重排。
+
+    - 每道题的整组选项一起洗牌并同步答案下标，选项内容本身不变；
+    - 各选项作为答案的出现次数尽量均衡（均分后最多差 1），避免全卷答案集中在某个字母；
+    - 整套答案序列在全站内不得与其它套重复（used_seqs 跨套共享）；
+    - 种子由套号 + Part 号经 crc32 得出，重复构建结果一致，失败尝试次数加 7919 递增。
+    """
+    total = len(items)
+    lo = total // 4
+    hi = lo + (1 if total % 4 else 0)
+    base = zlib.crc32(seed_text.encode("utf-8"))
+    for attempt in range(100000):
+        rng = _opt_rng(base + attempt * 7919)
+        plan, seq = [], []
+        for it in items:
+            n = len(it["opts"])
+            perm = list(range(n))
+            for i in range(n - 1, 0, -1):
+                j = rng(i + 1)
+                perm[i], perm[j] = perm[j], perm[i]
+            na = perm.index(it["a"])
+            plan.append((perm, na))
+            seq.append(na)
+        counts = [seq.count(k) for k in range(4)]
+        key = "".join("ABCD"[k] for k in seq)
+        if all(lo <= c <= hi for c in counts) and key not in used_seqs:
+            for it, (perm, na) in zip(items, plan):
+                it["opts"] = [it["opts"][i] for i in perm]
+                it["a"] = na
+            used_seqs.add(key)
+            return key
+    problems = [("shuffle-failed", seed_text)]
+    return None
+
+
 def build_reading(reading):
     problems = []
+    used_cloze, used_mcq = set(), set()
     sets = reading.get("sets", [])
     if not sets:
         problems.append(("reading", "no-sets"))
@@ -269,6 +320,9 @@ def build_reading(reading):
                         problems.append((tag, "mcq", it.get("n")))
                     if not it.get("why"):
                         problems.append((tag, "why", it.get("n")))
+                if all(len(it.get("opts", [])) == 4 and 0 <= it.get("a", -1) < 4 for it in part["items"]):
+                    if shuffle_choice_items(part["items"], tag, used_mcq) is None:
+                        problems.append((tag, "shuffle-failed"))
                 nq += len(part["items"])
             elif t == "cloze":
                 # body 允许写成扁平 token 序列（段落之间是两个相邻字符串），这里统一折成段落数组
@@ -299,6 +353,9 @@ def build_reading(reading):
                         problems.append((tag, "cloze-opt", it.get("n")))
                     if not it.get("why"):
                         problems.append((tag, "cloze-why", it.get("n")))
+                if all(len(it.get("opts", [])) == 4 and 0 <= it.get("a", -1) < 4 for it in part["items"]):
+                    if shuffle_choice_items(part["items"], tag, used_cloze) is None:
+                        problems.append((tag, "shuffle-failed"))
                 nq += len(ns)
             elif t == "correct":
                 for it in part["items"]:
@@ -364,13 +421,24 @@ def main():
         lo, hi = (40, 50) if m["part"] == 1 else (120, 140)
         m["inRange"] = lo <= m["words"] <= hi
 
+    # 学习解析体积大（约 1 MB），拆成 assets/learning.js 按需加载；data.js 只放统计数给词库页展示。
+    learning_meta = {
+        "count": len(learning),
+        "ipa": sum(1 for v in learning.values() if isinstance(v, dict) and v.get("ipa")),
+        "brk": sum(1 for v in learning.values() if isinstance(v, dict) and v.get("brk")),
+        "near": sum(1 for v in learning.values() if isinstance(v, dict) and v.get("near")),
+        "ex": sum(len(v.get("ex") or []) for v in learning.values() if isinstance(v, dict)),
+        "exZh": sum(1 for v in learning.values() if isinstance(v, dict) for e in (v.get("ex") or []) if e.get("zh")),
+        "file": "assets/learning.js",
+    }
+
     data = {
         "meta": exam["meta"],
         "papers": exam["papers"],
         "schedule": exam["schedule"],
         "links": exam["links"],
         "vocab": vocab,
-        "learning": learning,
+        "learningMeta": learning_meta,
         "groups": groups,
         "vocabThemes": themes,
         "vocabTopics": topics,
@@ -400,16 +468,22 @@ def main():
         fh.write("window.BEC_DATA = ")
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
         fh.write(";\n")
+    with open(OUT_LEARNING, "w", encoding="utf-8") as fh:
+        fh.write("window.BEC_LEARNING = ")
+        json.dump(learning, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write(";\n")
 
     ids = [x["id"] for x in vocab]
     from collections import Counter
     c = Counter(x["cat"] for x in vocab)
     dup_ids = [k for k, v in Counter(ids).items() if v > 1]
     print("data.js:", round(os.path.getsize(OUT) / 1024.0, 1), "KB")
+    print("learning.js:", round(os.path.getsize(OUT_LEARNING) / 1024.0, 1), "KB (按需加载)")
     print("vocab:", len(vocab), dict(c))
     print("  groups:", {k: v["count"] for k, v in groups.items()})
     print("  themes:", len(themes), "topics:", len(topics), "dup ids:", dup_ids[:5])
-    print("learning:", lnstat)
+    print("learning: 音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 例句 %d 条（%d 条词条）" % (
+        lnstat["ipa"], lnstat["brk"], lnstat["near"], lnstat["ex"], lnstat["exEntries"]))
     print("route:", len(route["lessons"]), "lessons; quiz items:", sum(len(l["quiz"]) for l in route["lessons"]))
     print("reading:", len(reading["sets"]), "sets;", data["reading"]["questionCount"], "questions; per set:", [s["questionCount"] for s in reading["sets"]])
     print("listening:", len(listening["sets"]), "sets;", data["listening"]["questionCount"], "questions")

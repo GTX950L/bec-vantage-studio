@@ -16,19 +16,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "NOTICE — From next Monday the ground-floor meeting room will be closed for refurbishment, and the work is expected to take about three weeks. Team meetings should be held in the training room on the third floor instead; please book it through the shared calendar at least one day in advance."
+              "body": "NOTICE — From next Monday the ground-floor meeting room will be closed for refurbishment, and the work is expected to take about three weeks. Team meetings should be held in the training room on the third floor instead; please book it through the shared calendar at least one day in advance. The training room has the same projector and video-conferencing equipment, and any bookings already made for the ground-floor room will be moved automatically."
             },
             {
               "id": "B",
-              "body": "MEMO — All expense claims for travel made in March must reach the finance office by 5 April. Claims that arrive after that date will be processed in the following month's payroll run, which may mean a delay of up to six weeks. Please check that every claim has the relevant receipts attached before you send it to us."
+              "body": "MEMO — All expense claims for travel made in March must reach the finance office by 5 April. Claims that arrive after that date will be processed in the following month's payroll run, which may mean a delay of up to six weeks. Please check that every claim has the relevant receipts attached before you send it to us. Please do not hand claims to your manager; send them straight to the finance office in Room 12."
             },
             {
               "id": "C",
-              "body": "TRAINING — A one-hour workshop on handling customer complaints will run on Friday at 2 p.m. in the seminar room. Places are limited to 12, so sign up at reception as soon as you can. The workshop is open to all staff, including those who have recently joined, and attendance counts towards your annual training hours."
+              "body": "TRAINING — A one-hour workshop on handling customer complaints will run on Friday at 2 p.m. in the seminar room. Places are limited to 12, so sign up at reception as soon as you can. The workshop is open to all staff, including those who have recently joined, and attendance counts towards your annual training hours. Tea and coffee will be provided, and everyone who attends will receive a short checklist to take back to their desk."
             },
             {
               "id": "D",
-              "body": "EMAIL — The client has asked to move Thursday's presentation to the week after next, and the design team can manage any day that week except Wednesday. Could you confirm a date? Please also remind your teams that visitors must be accompanied by a member of staff at all times and must wear a high-visibility jacket, which can be collected from reception."
+              "body": "EMAIL — The client has asked to move Thursday's presentation to the week after next, and the design team can manage any day that week except Wednesday. Could you confirm a date? Please also remind your teams that visitors must be accompanied by a member of staff at all times and must wear a high-visibility jacket, which can be collected from reception. The client's team has asked for an updated agenda by Friday, so please send any changes to me before then."
             }
           ],
           "items": [
@@ -83,7 +83,7 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "Learning on the job: why apprenticeship schemes are back",
           "paragraphs": [
             [
@@ -91,35 +91,35 @@
               {
                 "gap": 1
               },
-              " Her employer instead enrolled her on a two-year apprenticeship programme that combines a professional qualification with paid work in three different departments, including a six-month placement in the company's finance office in Manchester. 'I learn something new every week,' she says, 'and I can see immediately how it applies to the job.'"
+              " Her employer instead enrolled her on a two-year apprenticeship programme that combines a professional qualification with paid work in three different departments, including a six-month placement in the company's finance office in Manchester. 'I learn something new every week,' she says, 'and I can see immediately how it applies to the job.' Her starting salary is lower than that of a graduate recruit, but the firm pays her course fees, so she has no student debt to repay. In Britain, the number of higher-level apprenticeship places has grown steadily over the past decade."
             ],
             [
               "Apprenticeships are not new, but for years many companies treated them as a cheap source of labour for school-leavers rather than a serious route into professional roles. ",
               {
                 "gap": 2
               },
-              " Today, however, firms in sectors from insurance to software are using them to fill skills gaps that universities cannot address quickly enough, and to train people in the particular systems and procedures they rely on."
+              " Today, however, firms in sectors from insurance to software are using them to fill skills gaps that universities cannot address quickly enough, and to train people in the particular systems and procedures they rely on. The change is visible in the people taking part, too: many apprentices today are already in their thirties and are retraining after years in another industry. For them, the appeal lies in earning a wage while they learn, instead of taking on debt for a full-time degree."
             ],
             [
               "The appeal is partly financial. Training a new graduate takes time, and recent recruits often leave before they have repaid the investment. ",
               {
                 "gap": 3
               },
-              " Apprentices, by contrast, stay with the business while they study, which means the company keeps the skills it has paid for and can plan for the long term."
+              " Apprentices, by contrast, stay with the business while they study, which means the company keeps the skills it has paid for and can plan for the long term. A survey of employers found that the average apprentice stayed with the same company for more than five years, which is twice as long as the typical graduate trainee. Part of the cost of the training is also met by the government."
             ],
             [
               "There are challenges too. Managers must be prepared to give apprentices real work rather than routine tasks, and mentors need time to coach them and review their progress. ",
               {
                 "gap": 4
               },
-              " Without that support, the programme becomes a box-ticking exercise, and the apprentice soon looks for a job elsewhere."
+              " Without that support, the programme becomes a box-ticking exercise, and the apprentice soon looks for a job elsewhere. One manufacturing firm in the Midlands now limits each mentor to four apprentices and pays a small bonus when they complete the programme. Apprentices, for their part, are asked every month to rate the support they have received."
             ],
             [
               "Marta is clear about the benefits. ",
               {
                 "gap": 5
               },
-              " 'I have a qualification, a salary and a network of people who know my work,' she says. 'I would not have got that from a degree alone.'"
+              " 'I have a qualification, a salary and a network of people who know my work,' she says. 'I would not have got that from a degree alone.' She has also been asked to speak at a careers evening at her old school, where she says she would never have considered an apprenticeship five years ago. When she finishes, she plans to take a further qualification in management, which her employer will also support."
             ]
           ],
           "options": [
@@ -146,6 +146,10 @@
             [
               "F",
               "Universities, in turn, have begun to offer shorter degree courses."
+            ],
+            [
+              "G",
+              "Several of the firm's own managers began their careers as apprentices."
             ]
           ],
           "answers": {
@@ -173,11 +177,11 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "Sick and at work: the hidden cost of presenteeism",
           "body": [
-            "When employees are ill, most managers assume the sensible thing is for them to stay at home. Research on absence suggests otherwise: the bigger problem in many offices is presenteeism — people who come to work with a cold, a bad back or an infection and achieve very little. Because absence is easy to count and is recorded on every personnel file, it attracts far more attention from senior managers than the work that is quietly not done. A survey of 2,000 office workers found that four in five had come to work while feeling unwell at least once in the past year.",
-            "Why do they do it? In some companies, being visibly at your desk is still treated as evidence of commitment, and anyone who leaves on time is suspected of lacking ambition. Staff fear that taking a day off will be noticed at a time when jobs are insecure. Others worry about the work that will pile up in their absence, or feel guilty about colleagues who have to cover for them.",
-            "The costs are easy to underestimate. A person with a heavy cold may be working at half their usual speed, and can pass the infection to colleagues who then take genuine sick leave. Team projects suffer twice: the work is done badly, and somebody else has to do it again later. One study put the cost of presenteeism at several times the cost of absence. There are warning signs, too: mistakes rise, emails become short-tempered, and problems are left until they become urgent.",
-            "What can managers do? Clear policies help, but the most powerful message comes from senior staff. When a director cancels a meeting because she has flu, employees notice, and the same is true when a team leader goes home at lunchtime rather than sitting at his desk looking miserable. Flexible rules on working from home also make a difference, as do managers who extend deadlines for a sick team member rather than simply accepting that the work will be done badly. Training line managers to spot the early signs is useful, too, though only if they are then trusted to act.",
-            "None of this means that employers should be relaxed about repeated absence, which still needs to be discussed with the individual concerned. But as the survey's author argues, a company that counts how many people are at their desks, rather than what they achieve, is measuring the wrong thing. Staff who feel pressured to come in when they are unwell are unlikely to give such a company their best work."
+            "When employees are ill, most managers assume the sensible thing is for them to stay at home. Research on absence suggests otherwise: the bigger problem in many offices is presenteeism — people who come to work with a cold, a bad back or an infection and achieve very little. Because absence is easy to count and is recorded on every personnel file, it attracts far more attention from senior managers than the work that is quietly not done. A survey of 2,000 office workers found that four in five had come to work while feeling unwell at least once in the past year. The same survey found that only one in three of those people told their manager how ill they really felt.",
+            "Why do they do it? In some companies, being visibly at your desk is still treated as evidence of commitment, and anyone who leaves on time is suspected of lacking ambition. Staff fear that taking a day off will be noticed at a time when jobs are insecure. Others worry about the work that will pile up in their absence, or feel guilty about colleagues who have to cover for them. In some teams, people who work through illness are praised as heroes, which only makes the pressure stronger.",
+            "The costs are easy to underestimate. A person with a heavy cold may be working at half their usual speed, and can pass the infection to colleagues who then take genuine sick leave. Team projects suffer twice: the work is done badly, and somebody else has to do it again later. One study put the cost of presenteeism at several times the cost of absence. There are warning signs, too: mistakes rise, emails become short-tempered, and problems are left until they become urgent. Yet few companies keep any record of the work that is started badly or finished late for this reason.",
+            "What can managers do? Clear policies help, but the most powerful message comes from senior staff. When a director cancels a meeting because she has flu, employees notice, and the same is true when a team leader goes home at lunchtime rather than sitting at his desk looking miserable. Flexible rules on working from home also make a difference, as do managers who extend deadlines for a sick team member rather than simply accepting that the work will be done badly. Training line managers to spot the early signs is useful, too, though only if they are then trusted to act. Simple steps help too: a note from the chief executive at the start of winter saying she would rather staff stayed at home costs nothing.",
+            "None of this means that employers should be relaxed about repeated absence, which still needs to be discussed with the individual concerned. But as the survey's author argues, a company that counts how many people are at their desks, rather than what they achieve, is measuring the wrong thing. Staff who feel pressured to come in when they are unwell are unlikely to give such a company their best work. The survey's authors suggest that firms should compare what teams produce, not just who is at their desks."
           ],
           "items": [
             {
@@ -226,7 +230,7 @@
                 "Staff arriving late for work."
               ],
               "a": 0,
-              "why": "第三段 warning signs 列举：mistakes rise, emails become short-tempered, and problems are left until they become urgent。只有 A 对应 mistakes rise。"
+              "why": "第三段 warning signs 列举：mistakes rise, emails become short-tempered, and problems are left until they become urgent。由此可知对应的是「错误增多」；其余「邮件无人回复」「问题解决太快」「员工迟到」原文均未提及。"
             },
             {
               "n": 5,
@@ -610,19 +614,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "STAFF NOTICE — From 1 June the staff car park will be resurfaced and will remain closed for about two weeks. During that time, staff who normally drive to work are encouraged to use the tram stop opposite the main gate, which is only a five-minute walk from the office. A limited number of spaces will be available at the nearby leisure centre; please ask reception to reserve one."
+              "body": "STAFF NOTICE — From 1 June the staff car park will be resurfaced and will remain closed for about two weeks. During that time, staff who normally drive to work are encouraged to use the tram stop opposite the main gate, which is only a five-minute walk from the office. A limited number of spaces will be available at the nearby leisure centre; please ask reception to reserve one. Drivers who need a space at the leisure centre should collect a permit from reception before the end of May."
             },
             {
               "id": "B",
-              "body": "MEMO — From next month, payslips will no longer be sent to departments in printed form. All staff will receive theirs by email to their company address instead. Anyone who has not received a payslip by the 28th of the month should contact the payroll team directly, rather than asking their line manager."
+              "body": "MEMO — From next month, payslips will no longer be sent to departments in printed form. All staff will receive theirs by email to their company address instead. Anyone who has not received a payslip by the 28th of the month should contact the payroll team directly, rather than asking their line manager. Printed copies can still be requested from the payroll team, but only for staff without access to a company email account."
             },
             {
               "id": "C",
-              "body": "NOTICE — All staff: our visitors from the partner firm in Japan arrive on Tuesday the 14th. Please make sure your areas are tidy before they arrive, and avoid using the main entrance during the morning. A group photograph will be taken in the atrium at 3 p.m., and everyone is welcome to join."
+              "body": "NOTICE — All staff: our visitors from the partner firm in Japan arrive on Tuesday the 14th. Please make sure your areas are tidy before they arrive, and avoid using the main entrance during the morning. A group photograph will be taken in the atrium at 3 p.m., and everyone is welcome to join. The visitors will be given a tour of the building after lunch, so please keep the corridors clear between 1 and 2 p.m."
             },
             {
               "id": "D",
-              "body": "EMAIL — Hi Sam, I have booked a place for you on the advanced spreadsheet course on 9 July. The fee is £180, which the department will pay, but you need to complete an expenses form before you go. If you cannot attend, please give at least a week's notice so that someone else can take your place."
+              "body": "EMAIL — Hi Sam, I have booked a place for you on the advanced spreadsheet course on 9 July. The fee is £180, which the department will pay, but you need to complete an expenses form before you go. If you cannot attend, please give at least a week's notice so that someone else can take your place. The course runs from 9.30 to 4.30 at the training centre on Bridge Street, and lunch is included in the fee."
             }
           ],
           "items": [
@@ -677,7 +681,7 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "The quiet return of the staff suggestion scheme",
           "paragraphs": [
             [
@@ -685,35 +689,35 @@
               {
                 "gap": 1
               },
-              " Within a year the scheme had saved the company £60,000 — and, equally important, it had changed how staff saw their own role in the business."
+              " Within a year the scheme had saved the company £60,000 — and, equally important, it had changed how staff saw their own role in the business. Many of the ideas came from people who had worked at the hotel for less than a year, and a few from departments that managers had not thought to ask. The best suggestion came from a kitchen assistant, who proposed serving smaller portions of bread and charging for a second basket."
             ],
             [
               "Suggestion schemes are not new. They were popular in the 1980s, when many factories hung a box on the wall and promised a small reward for every idea that was used. ",
               {
                 "gap": 2
               },
-              " In the decades that followed, as companies introduced email, intranets and staff surveys, the old-fashioned box quietly disappeared."
+              " In the decades that followed, as companies introduced email, intranets and staff surveys, the old-fashioned box quietly disappeared. By the early 2000s, the box was seen as a sign of a firm that had stopped listening, and many managers were embarrassed to be seen with one. Several old schemes had also collapsed under the weight of their own rewards, paying out for ideas that were never put into practice."
             ],
             [
               "So why are they coming back? Part of the answer is cost. Suggestion schemes are far cheaper than hiring consultants, and the ideas come from the people who know the work best. ",
               {
                 "gap": 3
               },
-              " A supermarket chain in the north of England, for example, now pays staff £50 for any idea that is tested, whether or not it is eventually adopted."
+              " A supermarket chain in the north of England, for example, now pays staff £50 for any idea that is tested, whether or not it is eventually adopted. For a large company, the savings from even a dozen small changes can pay for the scheme many times over. Today's schemes also run on mobile phones and staff apps rather than on paper, so a suggestion can be submitted during a break and logged the same day."
             ],
             [
               "There are pitfalls, too. A scheme that promises more than it can deliver soon loses support, and staff quickly notice when their ideas are ignored. ",
               {
                 "gap": 4
               },
-              " At the Riverside Hotel, every suggestion now gets a written reply within ten days, even if the answer is no."
+              " At the Riverside Hotel, every suggestion now gets a written reply within ten days, even if the answer is no. Some firms have found that the same people submit most of the ideas, usually those who are already confident and ambitious. To widen the pool, Riverside also prints a monthly summary of ideas on the staff noticeboard beside the canteen."
             ],
             [
               "What pleases the hotel's managing director most is not the money. ",
               {
                 "gap": 5
               },
-              " 'People who suggest improvements are much more likely to stay,' she says, 'and our guests notice the difference.'"
+              " 'People who suggest improvements are much more likely to stay,' she says, 'and our guests notice the difference.' Turnover among front-office staff has dropped from almost half to under a fifth since the scheme began. The company has also started asking new employees for their first suggestion within their first month."
             ]
           ],
           "options": [
@@ -740,6 +744,10 @@
             [
               "F",
               "The other difference is the way ideas are rewarded: many firms now pay a small sum for every suggestion that is tested."
+            ],
+            [
+              "G",
+              "The scheme has since been extended to the group's other hotels."
             ]
           ],
           "answers": {
@@ -767,9 +775,9 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "Stay interviews: the conversation that keeps staff from leaving",
           "body": [
-            "Every manager knows the exit interview: the polite half-hour at the end of someone's notice period, when the employee explains why they are leaving. By then, of course, it is too late. A growing number of firms are therefore trying something earlier. Instead of waiting until a valued member of staff hands in their resignation, they hold 'stay interviews' — structured conversations with people they want to keep, designed to find out in advance what would make them leave, and what would persuade them to stay.",
-            "The idea sounds simple, but it is easy to get wrong. A stay interview should not resemble a performance review, with the manager doing most of the talking and staff worrying about whether they have met their targets. Nor should it be a quick chat in the corridor. Companies that have used the method well schedule up to an hour, hold the conversation away from the office if possible, and begin by asking a few open questions: What do you enjoy most about your job? When have you thought about working somewhere else? What could we do to keep you?",
-            "What is said in the conversation matters as much as how it is conducted. If an employee says that the team's workload is unmanageable, a promise to 'look into it' is unlikely to be believed unless there is a plan attached to it. Managers who have had the most success make a short list of requests, agree which can be acted on within a month, and then report back — even when the answer is no. Staff are not expecting a pay rise every time they are asked; what they notice is whether anything changes.",
+            "Every manager knows the exit interview: the polite half-hour at the end of someone's notice period, when the employee explains why they are leaving. By then, of course, it is too late. A growing number of firms are therefore trying something earlier. Instead of waiting until a valued member of staff hands in their resignation, they hold 'stay interviews' — structured conversations with people they want to keep, designed to find out in advance what would make them leave, and what would persuade them to stay. The questions are usually asked by the employee's own manager, sometimes with someone from HR present to take notes.",
+            "The idea sounds simple, but it is easy to get wrong. A stay interview should not resemble a performance review, with the manager doing most of the talking and staff worrying about whether they have met their targets. Nor should it be a quick chat in the corridor. Companies that have used the method well schedule up to an hour, hold the conversation away from the office if possible, and begin by asking a few open questions: What do you enjoy most about your job? When have you thought about working somewhere else? What could we do to keep you? Managers are also advised not to record the answers in the employee's personnel file, so that people feel able to speak openly.",
+            "What is said in the conversation matters as much as how it is conducted. If an employee says that the team's workload is unmanageable, a promise to 'look into it' is unlikely to be believed unless there is a plan attached to it. Managers who have had the most success make a short list of requests, agree which can be acted on within a month, and then report back — even when the answer is no. Staff are not expecting a pay rise every time they are asked; what they notice is whether anything changes. One manager keeps a list of every request on a whiteboard behind her desk, crossing each one off as it is dealt with.",
             "The scheme has its limits, however. It works best for staff who are at risk of leaving — the high performer who has been passed over, or the mid-level employee who has stopped asking for new projects — not for every person in the company. Some organisations have tried similar conversations with all staff, only to find the exercise becomes routine and the answers less honest. It should also not be used to replace pay or training budgets: asking people what they need and then explaining that nothing is available is worse than not asking at all.",
             "Yet the experience of firms that persist is positive. In one retail chain, managers who held at least six stay interviews a year reported a fall of almost a third in resignations among the staff they spoke to. The reason, explains head office, is not that the answers were surprising. Most managers already had a good idea of what was wrong; the difference was that they heard it early enough to do something about it."
           ],
@@ -796,7 +804,7 @@
                 "It should begin with questions about the employee's targets."
               ],
               "a": 2,
-              "why": "第二段说好的做法是 schedule up to an hour, hold the conversation away from the office if possible, and begin by asking a few open questions；A、B、D 都与原文相反（Nor should it be a quick chat / should not resemble a performance review / open questions 而不是问 targets）。"
+              "why": "第二段说好的做法是 schedule up to an hour, hold the conversation away from the office if possible, and begin by asking a few open questions。原文同时说 Nor should it be a quick chat、should not resemble a performance review，且开场问的是 open questions 而不是 targets，所以「简短随意」「照搬绩效面谈流程」「先问目标」都与原文相反。"
             },
             {
               "n": 3,
@@ -1162,9 +1170,9 @@
             },
             {
               "n": 8,
-              "text": "Most of the staff who attended said that they had found the day useful and well organised.",
-              "ans": "",
-              "why": "本行无多余词。"
+              "text": "Most of the staff who attended said that they had found the day useful and hoped it would be repeated again next year.",
+              "ans": "again",
+              "why": "repeat 本身已含「再做一次」，repeated again 重复，去掉 again。"
             },
             {
               "n": 9,
@@ -1210,19 +1218,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "IT NOTICE — From Monday all staff can use the new AI assistant, which drafts emails and summarises documents. It is not connected to the finance or personnel systems, so pay details, contracts and staff records cannot be loaded into it. Anyone who needs help setting it up can bring their laptop to an open session in the IT room on Thursday lunchtime."
+              "body": "IT NOTICE — From Monday all staff can use the new AI assistant, which drafts emails and summarises documents. It is not connected to the finance or personnel systems, so pay details, contracts and staff records cannot be loaded into it. Anyone who needs help setting it up can bring their laptop to an open session in the IT room on Thursday lunchtime. The assistant cannot send emails by itself, and every draft it produces is saved only after the user confirms it."
             },
             {
               "id": "B",
-              "body": "HR MEMO — Applications for the summer internship will first be ranked by a screening tool, which scores candidates on their experience. Because the tool cannot judge motivation, a manager will still read the five highest-scoring forms before any interview is offered. Candidates will not be told that software was used at this stage. Please send any questions to the recruitment team by Friday."
+              "body": "HR MEMO — Applications for the summer internship will first be ranked by a screening tool, which scores candidates on their experience. Because the tool cannot judge motivation, a manager will still read the five highest-scoring forms before any interview is offered. Candidates will not be told that software was used at this stage. Please send any questions to the recruitment team by Friday. All candidates will receive a decision by 20 June, and feedback will be offered to anyone who wants it."
             },
             {
               "id": "C",
-              "body": "TRAINING — A lunchtime workshop on writing clear instructions for AI tools will be held on Wednesday at 12.30 in the seminar room. Please bring a real task from your own work that you would like the tool to help with. Places are limited to fifteen, and staff from the design and marketing teams will be given priority if the session fills up."
+              "body": "TRAINING — A lunchtime workshop on writing clear instructions for AI tools will be held on Wednesday at 12.30 in the seminar room. Please bring a real task from your own work that you would like the tool to help with. Places are limited to fifteen, and staff from the design and marketing teams will be given priority if the session fills up. Participants should already have an account on the company's AI tool, which can be set up through the IT helpdesk."
             },
             {
               "id": "D",
-              "body": "EMAIL — Hi Ravi, before we send the report to the client, please label every paragraph that was written with AI help. Their legal team now asks for a short note at the top of each section saying this. They also want us to check the figures in the sales table again, because their own tool found two mistakes in it."
+              "body": "EMAIL — Hi Ravi, before we send the report to the client, please label every paragraph that was written with AI help. Their legal team now asks for a short note at the top of each section saying this. They also want us to check the figures in the sales table again, because their own tool found two mistakes in it. The report will be sent to the client on Thursday afternoon, so the figures need to be correct before lunch."
             }
           ],
           "items": [
@@ -1277,7 +1285,7 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "The colleague who never goes home",
           "paragraphs": [
             [
@@ -1285,35 +1293,35 @@
               {
                 "gap": 1
               },
-              " Within three months, however, the team had cut the time taken to settle a simple claim from nine days to two — and the manager had changed her mind about what the tool was for."
+              " Within three months, however, the team had cut the time taken to settle a simple claim from nine days to two — and the manager had changed her mind about what the tool was for. The team handles around 4,000 household claims a year, most of them for storm or water damage. She admits she expected the software to produce letters and check spellings, nothing more."
             ],
             [
               "The assistant's main job was to read handwritten claim forms that arrived by post. ",
               {
                 "gap": 2
               },
-              " The software is now accurate enough that the team only checks the forms it flags as unclear, which is roughly one in ten, and the two staff who used to do nothing else have been trained to handle complex cases instead."
+              " The software is now accurate enough that the team only checks the forms it flags as unclear, which is roughly one in ten, and the two staff who used to do nothing else have been trained to handle complex cases instead. The forms themselves have not changed: customers still fill them in by hand and post them to the Leeds office. The team has not reduced its numbers; instead, the same staff now spend more time on the phone to customers."
             ],
             [
               "The change did not happen without difficulty. In the first month, the tool misread the names of local streets and sent several claims to the wrong regional office. ",
               {
                 "gap": 3
               },
-              " A short glossary of local place names, typed up by the team's youngest member, solved the problem in an afternoon."
+              " A short glossary of local place names, typed up by the team's youngest member, solved the problem in an afternoon. Other errors were harder to spot: the software sometimes confused the words 'storm' and 'flood', which go to different teams. The supplier now lets the team add new words to the glossary themselves, without calling the helpdesk. For a fortnight, staff had to check every form by hand again until the glossary was in place."
             ],
             [
               "What about the staff? Claims handlers admitted they had been nervous when they heard about the assistant. ",
               {
                 "gap": 4
               },
-              " What they noticed most was the time it gave them: calls to customers are now twice as long as they were, and complaints have fallen for three quarters in a row."
+              " What they noticed most was the time it gave them: calls to customers are now twice as long as they were, and complaints have fallen for three quarters in a row. One handler who had been with the company for nineteen years now trains new colleagues on the more complicated claims. No one in the team has lost their job, and two people have been promoted since the assistant arrived."
             ],
             [
               "The biggest lesson, the manager says, was not about technology. ",
               {
                 "gap": 5
               },
-              " The team now spends the first ten minutes of its Monday meeting checking what the assistant got wrong the week before. 'The assistant only does what we ask it to do,' she explains. 'If our instructions are lazy, we get lazy work back.'"
+              " The team now spends the first ten minutes of its Monday meeting checking what the assistant got wrong the week before. 'The assistant only does what we ask it to do,' she explains. 'If our instructions are lazy, we get lazy work back.' The manager now writes a short guide for each new type of form, and updates it whenever the supplier releases a new version of the software. Staff are also encouraged to report any mistake the assistant makes, however small, straight to the manager."
             ]
           ],
           "options": [
@@ -1340,6 +1348,10 @@
             [
               "F",
               "Some customers, meanwhile, said they would rather speak to a person."
+            ],
+            [
+              "G",
+              "Other insurers have since sent teams to Leeds to see how the system works."
             ]
           ],
           "answers": {
@@ -1367,11 +1379,11 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "The one-person company: size is no longer a barrier",
           "body": [
-            "Not long ago, anyone who wanted to sell a product in ten countries needed a factory, an office and a sales team. Today a designer working from a spare room can do much the same thing. Her company consists of a laptop, three software subscriptions and an accountant she has never met in person. Last year it sold more than 40,000 folding desk lamps, made for her by a partner factory, to customers in twenty-six countries.",
-            "What has changed is not ambition but cost. Tasks that once required employees — translating a website, answering routine emails at midnight, keeping the accounts, chasing unpaid invoices — can now be bought by the hour or done by software. The fixed cost of running a business has fallen so far that a single person can look after customers on several continents. Big firms have noticed: a growing share of their suppliers are now companies of one.",
-            "Small does not mean fragile, at least in the eyes of the founders. A one-person company can decide in an afternoon to change its prices, drop a product or turn down a customer, while a large competitor waits for the next committee meeting. Overheads are low, so a modest number of orders is enough to make a profit. 'I do not need to be big,' says one maker of leather bags, who turned down an offer from a department store chain. 'I need to be free to say yes to the right order.'",
-            "There are limits, and they are rarely discussed. The owner is the sales team, the IT department and the complaints desk. When she falls ill, orders stop. She is, as one banker puts it, 'one holiday away from a crisis'. Banks are also uneasy about lending to a business whose value depends on a single person, and large clients may demand insurance and references that a tiny firm finds expensive to provide.",
-            "None of this suggests that the one-person company will replace the corporation. What it does suggest is a shift in how work is organised: more micro-companies selling to larger ones, and more people who are, in effect, a firm of their own. The question for banks and governments is no longer whether such businesses are serious, but whether their rules treat them as if they were."
+            "Not long ago, anyone who wanted to sell a product in ten countries needed a factory, an office and a sales team. Today a designer working from a spare room can do much the same thing. Her company consists of a laptop, three software subscriptions and an accountant she has never met in person. Last year it sold more than 40,000 folding desk lamps, made for her by a partner factory, to customers in twenty-six countries. She has never rented an office, and the only person who helps her is a part-time bookkeeper who works from another city.",
+            "What has changed is not ambition but cost. Tasks that once required employees — translating a website, answering routine emails at midnight, keeping the accounts, chasing unpaid invoices — can now be bought by the hour or done by software. The fixed cost of running a business has fallen so far that a single person can look after customers on several continents. Big firms have noticed: a growing share of their suppliers are now companies of one. Marketing, legal advice and even customer service can be bought in the same way, by the hour or by the task.",
+            "Small does not mean fragile, at least in the eyes of the founders. A one-person company can decide in an afternoon to change its prices, drop a product or turn down a customer, while a large competitor waits for the next committee meeting. Overheads are low, so a modest number of orders is enough to make a profit. 'I do not need to be big,' says one maker of leather bags, who turned down an offer from a department store chain. 'I need to be free to say yes to the right order.' Because there are no managers to convince, a new product can go from sketch to sale in a few weeks.",
+            "There are limits, and they are rarely discussed. The owner is the sales team, the IT department and the complaints desk. When she falls ill, orders stop. She is, as one banker puts it, 'one holiday away from a crisis'. Banks are also uneasy about lending to a business whose value depends on a single person, and large clients may demand insurance and references that a tiny firm finds expensive to provide. Accountants warn that such owners often work far longer hours than employees, and rarely take a full weekend off.",
+            "None of this suggests that the one-person company will replace the corporation. What it does suggest is a shift in how work is organised: more micro-companies selling to larger ones, and more people who are, in effect, a firm of their own. The question for banks and governments is no longer whether such businesses are serious, but whether their rules treat them as if they were. Some countries have already begun to simplify their tax and registration rules for businesses with no staff."
           ],
           "items": [
             {
@@ -1408,7 +1420,7 @@
                 "It is easier to find reliable staff."
               ],
               "a": 0,
-              "why": "第三段说一人公司 can decide in an afternoon to change its prices ... while a large competitor waits for the next committee meeting，即决策快。B 项与第四段 banks are uneasy about lending 相反。"
+              "why": "第三段说一人公司 can decide in an afternoon to change its prices ... while a large competitor waits for the next committee meeting，即决策快。第四段说 banks are uneasy about lending，可见向银行借钱并不更容易。"
             },
             {
               "n": 4,
@@ -1444,7 +1456,7 @@
                 "Micro-companies are not taken seriously enough by clients."
               ],
               "a": 2,
-              "why": "末段说这不意味着小公司取代大公司，而是 how work is organised 在变：more micro-companies selling to larger ones，问题不再是它们是否 serious，而是规则是否把它们当回事。C 是对这一转变的概括。"
+              "why": "末段说这不意味着小公司取代大公司，而是 how work is organised 在变：more micro-companies selling to larger ones，问题不再是它们是否 serious，而是规则是否把它们当回事。末段概括的是大小公司合作方式正在改变。"
             }
           ]
         },
@@ -1780,9 +1792,9 @@
             },
             {
               "n": 12,
-              "text": "We are look forward to hearing your comments on the trial before the end of the month.",
-              "ans": "are",
-              "why": "look forward to 是实义动词短语，不用 be 动词：We look forward to hearing…，去掉 are。"
+              "text": "We look forward to hearing your comments on the trial before the end of the month.",
+              "ans": "",
+              "why": "本行无多余词（look forward to doing sth 用法正确）。"
             }
           ]
         }
@@ -1804,19 +1816,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "STUDIO NOTICE — Shooting on Season Two of 'The Tea Merchant' moves to Stage 3 from Monday, because the roof of Stage 1 is being repaired. Call times stay the same, but the canteen will open at 6.30 a.m. to serve breakfast to the night crew. Please return all borrowed costumes to the wardrobe department by Friday."
+              "body": "STUDIO NOTICE — Shooting on Season Two of 'The Tea Merchant' moves to Stage 3 from Monday, because the roof of Stage 1 is being repaired. Call times stay the same, but the canteen will open at 6.30 a.m. to serve breakfast to the night crew. Please return all borrowed costumes to the wardrobe department by Friday. The repair is expected to finish before the end of June, and the production office will confirm when Stage 1 can be used again."
             },
             {
               "id": "B",
-              "body": "MEMO — All scripts for the new short drama must reach the translation team at least ten days before shooting begins. The team now works with studios in six countries, and a rushed script usually means subtitles arrive after the first episodes are released. Send each script to Lena in one file, not as separate scenes."
+              "body": "MEMO — All scripts for the new short drama must reach the translation team at least ten days before shooting begins. The team now works with studios in six countries, and a rushed script usually means subtitles arrive after the first episodes are released. Send each script to Lena in one file, not as separate scenes. If a script is changed after it has been sent for translation, the translation team must be told the same day."
             },
             {
               "id": "C",
-              "body": "EMAIL — Dear Mr Okafor, thank you for your offer to license our historical drama in your territory. We would like to see how the first six episodes perform before discussing a longer series. Could you tell us which platform will show it, and whether local subtitles will be provided by your team? We look forward to hearing from you before 30 April."
+              "body": "EMAIL — Dear Mr Okafor, thank you for your offer to license our historical drama in your territory. We would like to see how the first six episodes perform before discussing a longer series. Could you tell us which platform will show it, and whether local subtitles will be provided by your team? We look forward to hearing from you before 30 April. Our legal team will send a draft agreement for your review once those details have been confirmed."
             },
             {
               "id": "D",
-              "body": "PERMIT NOTICE — Filming in the old market square will take place on 14 and 15 May. To keep the street clear, deliveries to shops in the square should arrive before 8 a.m. The crew will not use any outdoor lighting after dark, so residents will not be disturbed in the evening. Thank you for your patience during the two days."
+              "body": "PERMIT NOTICE — Filming in the old market square will take place on 14 and 15 May. To keep the street clear, deliveries to shops in the square should arrive before 8 a.m. The crew will not use any outdoor lighting after dark, so residents will not be disturbed in the evening. Thank you for your patience during the two days. Parking on Market Street will be suspended on both days, and a temporary crossing will be marked near the town hall."
             }
           ],
           "items": [
@@ -1871,42 +1883,43 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "Ninety seconds to a cliffhanger: how micro-dramas went global",
           "paragraphs": [
             [
               "A few years ago, a company that wanted to sell a television series abroad would send its sales team to a trade fair in Cannes with a thick catalogue. Today one of the fastest-growing exports from China is a different product altogether: the micro-drama, filmed vertically on a phone-sized screen and told in episodes of sixty to ninety seconds. Each episode ends just before the moment the audience most wants to see, and viewers pay a few coins to unlock the next. ",
               {
                 "gap": 1
-              }
+              },
+              " Most series run to between sixty and a hundred episodes, so a viewer who starts one can easily spend an evening on it."
             ],
             [
               "The economics are strange by traditional standards. A whole micro-drama may cost less than £30,000 to make, and its cast are often unknown. ",
               {
                 "gap": 2
               },
-              " A series that becomes popular can earn several times its budget within weeks, and its profit comes not from a broadcaster but from thousands of small payments made by viewers."
+              " A series that becomes popular can earn several times its budget within weeks, and its profit comes not from a broadcaster but from thousands of small payments made by viewers. Investors have noticed. Studios that once ignored the format now fund a dozen series at a time, hoping that one hit will pay for the rest. Even so, most titles lose money, and no one can predict which ones will succeed."
             ],
             [
               "The storylines are not complicated: a poor delivery rider turns out to be the owner of a hotel group; a new employee outsmarts a cruel manager. ",
               {
                 "gap": 3
               },
-              " 'People open our app for the same reason they open a sweet tin,' says one producer. 'They know exactly what they will get, and that is the point.'"
+              " 'People open our app for the same reason they open a sweet tin,' says one producer. 'They know exactly what they will get, and that is the point.' Writers work quickly: a script of eighty episodes can be produced in a month, and a series may be filmed in ten days. Many of the actors are recruited from theatre schools, and some are appearing on screen for the first time."
             ],
             [
               "There are signs that the early gold rush is cooling. Governments have tightened rules on content, and platforms have removed some categories from their search menus. ",
               {
                 "gap": 4
               },
-              " Meanwhile audiences are turning away from the weakest plots: only a third of viewers who start a series finish it, according to one industry report."
+              " Meanwhile audiences are turning away from the weakest plots: only a third of viewers who start a series finish it, according to one industry report. Some producers now cut their series to fewer episodes and spend more on each one, in the hope that viewers will stay to the end. Advertising on social media has also become more expensive, which makes a hit even harder to manufacture."
             ],
             [
               "What appears to be more lasting is the format itself. Established film companies are now borrowing the short-drama style to advertise their products, and streaming services are testing full-length dramas told in the same way. ",
               {
                 "gap": 5
               },
-              " 'People laughed when we started,' the producer says. 'Some of them are now asking how we do it.'"
+              " 'People laughed when we started,' the producer says. 'Some of them are now asking how we do it.' Universities have started to run courses on vertical filming, and festivals have added awards for the best micro-drama. Whether the format will still be popular in five years is another question, the producer admits, but for now the phone in the pocket is the screen that matters."
             ]
           ],
           "options": [
@@ -1933,6 +1946,10 @@
             [
               "F",
               "Traditional broadcasters have welcomed the new competition."
+            ],
+            [
+              "G",
+              "The biggest audience for these series is still in China, where the format began."
             ]
           ],
           "answers": {
@@ -1960,11 +1977,11 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "From the screen to the mountain: how a hit game filled the temples again",
           "body": [
-            "The monks at a small temple on a mountainside in Shanxi had become used to quiet winters. Then, last August, a video game set in a fantasy version of China's past became an overnight success, and its players began travelling to the real places that had inspired it. In the first month after the game's release, the temple received more than 30,000 visitors — roughly as many as in the whole of the previous year.",
-            "The town around the temple was not ready. There were only two small hotels, and the single road up the mountain carried one bus at a time. 'We had coach-loads of people arriving at nine in the morning and nowhere to feed them,' says the manager of a noodle shop that now opens at six. 'So we started making breakfast, and then we hired two more cooks.' Even buying a ticket was hard: bookings could only be made through one mobile app, which older visitors found difficult to use.",
-            "Local authorities responded quickly. A booking system now limits visitors to 6,000 a day, and electric shuttle buses have replaced private cars on the steepest part of the road. A night-time light show, sold as 'a walk through the game', brings in extra income in the quieter months. Shops near the temple have also been asked to keep their signs in keeping with the old street, and a small museum has opened in a former school. Within a year, the number of businesses registered in the town had risen by nearly half.",
-            "Not everyone is pleased. Residents complain that rents have risen and that the shopfronts near the main gate now sell the same plastic swords as every other tourist town in the country. Historians are more worried about the temple itself: visitors have been found touching the 800-year-old sculptures, and moisture from the crowds is damaging the wooden roof.",
-            "The lesson, according to one tourism professor, is that a successful game can do in a year what a decade of advertising cannot. But it is also a warning. 'People do not come to see a game,' she says. 'They come to see the place that made them feel something. If it turns into a theme park, the next game will send them somewhere else.'"
+            "The monks at a small temple on a mountainside in Shanxi had become used to quiet winters. Then, last August, a video game set in a fantasy version of China's past became an overnight success, and its players began travelling to the real places that had inspired it. In the first month after the game's release, the temple received more than 30,000 visitors — roughly as many as in the whole of the previous year. The game, which was made by a studio in another province, lets players explore temples, mountains and walled cities modelled on real locations.",
+            "The town around the temple was not ready. There were only two small hotels, and the single road up the mountain carried one bus at a time. 'We had coach-loads of people arriving at nine in the morning and nowhere to feed them,' says the manager of a noodle shop that now opens at six. 'So we started making breakfast, and then we hired two more cooks.' Even buying a ticket was hard: bookings could only be made through one mobile app, which older visitors found difficult to use. Taxi drivers from the nearest city soon learned to wait outside the station for players carrying backpacks with the game's logo on them.",
+            "Local authorities responded quickly. A booking system now limits visitors to 6,000 a day, and electric shuttle buses have replaced private cars on the steepest part of the road. A night-time light show, sold as 'a walk through the game', brings in extra income in the quieter months. Shops near the temple have also been asked to keep their signs in keeping with the old street, and a small museum has opened in a former school. Within a year, the number of businesses registered in the town had risen by nearly half. Volunteers in red jackets now stand at the main gate to explain the booking rules to visitors who have travelled without a reservation.",
+            "Not everyone is pleased. Residents complain that rents have risen and that the shopfronts near the main gate now sell the same plastic swords as every other tourist town in the country. Historians are more worried about the temple itself: visitors have been found touching the 800-year-old sculptures, and moisture from the crowds is damaging the wooden roof. The temple has since put up glass barriers around the oldest statues and limited the number of people allowed inside the main hall at one time.",
+            "The lesson, according to one tourism professor, is that a successful game can do in a year what a decade of advertising cannot. But it is also a warning. 'People do not come to see a game,' she says. 'They come to see the place that made them feel something. If it turns into a theme park, the next game will send them somewhere else.' Several other towns named in the game have reported similar rises in visitors, and some are now drawing up plans of their own."
           ],
           "items": [
             {
@@ -2001,7 +2018,7 @@
                 "They moved the night-time light show to the town centre."
               ],
               "a": 0,
-              "why": "第三段说 booking system 把每日人数限到 6,000，electric shuttle buses 取代了最陡路段的私家车。D 项错在光秀是新增收入来源而非迁走；A 项酒店是镇上原有两家；C 项只限最陡路段。"
+              "why": "第三段说 booking system 把每日人数限到 6,000，electric shuttle buses 取代了最陡路段的私家车。光秀是新增收入来源而非迁走，酒店是镇上原有两家，限行只限最陡路段。"
             },
             {
               "n": 4,
@@ -2400,19 +2417,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "STORE NOTICE — Our pop-up shop in the Central Mall will open from 10 a.m. to 8 p.m. daily until 5 January. To keep the queue moving, each customer may buy a maximum of four boxes per day. Boxes are sold unopened, and the figure inside cannot be chosen. Please keep your receipt: it is needed for any exchange."
+              "body": "STORE NOTICE — Our pop-up shop in the Central Mall will open from 10 a.m. to 8 p.m. daily until 5 January. To keep the queue moving, each customer may buy a maximum of four boxes per day. Boxes are sold unopened, and the figure inside cannot be chosen. Please keep your receipt: it is needed for any exchange. Stock is delivered every morning before opening, and popular sets often sell out by lunchtime."
             },
             {
               "id": "B",
-              "body": "MEMO — Opened boxes will only be exchanged if the figure inside is damaged. Staff should check the box and the receipt before agreeing to an exchange. Unopened boxes can be returned within 14 days, but the money will be refunded to the card used in the shop, not in cash."
+              "body": "MEMO — Opened boxes will only be exchanged if the figure inside is damaged. Staff should check the box and the receipt before agreeing to an exchange. Unopened boxes can be returned within 14 days, but the money will be refunded to the card used in the shop, not in cash. Exchanges take place at the customer service desk on the ground floor, not at the shop till."
             },
             {
               "id": "C",
-              "body": "EMAIL — Dear Ms Lim, thank you for your interest in distributing our collectible figures in Singapore. We can offer 30 boxes per store per month at first. Please tell us how many stores you have and whether you can provide a display stand near the entrance. We will send samples by courier once the first order is confirmed."
+              "body": "EMAIL — Dear Ms Lim, thank you for your interest in distributing our collectible figures in Singapore. We can offer 30 boxes per store per month at first. Please tell us how many stores you have and whether you can provide a display stand near the entrance. We will send samples by courier once the first order is confirmed. Orders for the first three months must be placed at least six weeks before delivery."
             },
             {
               "id": "D",
-              "body": "STAFF NOTICE — The swap afternoon for collectors will be held in the staff canteen on the last Sunday of the month. Bring any figures you no longer want and exchange them with other members of staff. This event is not open to the public, and no money should change hands. Please sign the list at reception if you plan to come."
+              "body": "STAFF NOTICE — The swap afternoon for collectors will be held in the staff canteen on the last Sunday of the month. Bring any figures you no longer want and exchange them with other members of staff. This event is not open to the public, and no money should change hands. Please sign the list at reception if you plan to come. Any figures left on the tables at the end of the afternoon will be donated to a local children's hospital."
             }
           ],
           "items": [
@@ -2467,7 +2484,7 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "The surprise inside the box",
           "paragraphs": [
             [
@@ -2475,35 +2492,35 @@
               {
                 "gap": 1
               },
-              " The makers of these 'blind boxes' describe themselves as selling a moment of luck; critics describe the trade as gambling in a plastic wrapper."
+              " The makers of these 'blind boxes' describe themselves as selling a moment of luck; critics describe the trade as gambling in a plastic wrapper. In a good week the shop sells more than a thousand boxes, and most buyers take three or four at a time. The shop's owner says she has never seen anything like it in twenty years of selling toys."
             ],
             [
               "The blind box itself is not new: children have collected cards and small toys in sealed packets for decades. What has changed is the price and the setting. ",
               {
                 "gap": 2
               },
-              " The most famous figure of the moment — a grinning character with long ears and sharp teeth — can now be found on handbags in London, Bangkok and New York, although only a few years ago its maker was unknown outside China."
+              " The most famous figure of the moment — a grinning character with long ears and sharp teeth — can now be found on handbags in London, Bangkok and New York, although only a few years ago its maker was unknown outside China. Cheaper copies appear on market stalls within weeks of a new release, and the company has hired a team of lawyers to chase them. Competitors have rushed to follow: almost every toy company in the country now has its own range of sealed boxes."
             ],
             [
               "The business model is a clever one. A set usually contains twelve figures, one of which is produced in very small numbers — the 'secret' figure. ",
               {
                 "gap": 3
               },
-              " Shops become part of the game, too: customers are encouraged to photograph a new arrival and post it online, which creates free advertising before a single box is opened."
+              " Shops become part of the game, too: customers are encouraged to photograph a new arrival and post it online, which creates free advertising before a single box is opened. For the makers, the beauty of the model is that nobody knows exactly what they are buying, so demand does not depend on any single design. A failed character costs little, because the same mould can be reused with a different paint colour."
             ],
             [
               "The second-hand market is, of course, part of the attraction. ",
               {
                 "gap": 4
               },
-              " Prices rise and fall like shares, and online groups hold auctions every evening. Some collectors buy a whole case in the hope of finding a secret figure; others open their boxes on video for thousands of viewers."
+              " Prices rise and fall like shares, and online groups hold auctions every evening. Some collectors buy a whole case in the hope of finding a secret figure; others open their boxes on video for thousands of viewers. Auction rules are strict: a seller who fails to post a figure within three days can be removed from the group. Some rare figures are now insured like jewellery, and a few have been sold for more than a second-hand car."
             ],
             [
               "Not everyone is pleased. In several countries, consumer groups have asked whether a product sold unopened to children should have to show the odds of getting each figure. ",
               {
                 "gap": 5
               },
-              " A few schools have gone further and banned collections altogether, saying they distract pupils and put pressure on families to buy the newest release."
+              " A few schools have gone further and banned collections altogether, saying they distract pupils and put pressure on families to buy the newest release. The biggest makers, for their part, insist that their boxes are labelled with the probability of each figure, though the print is often very small. They also point out that their shops display the full set on a shelf, so customers can see every design before they buy."
             ]
           ],
           "options": [
@@ -2530,6 +2547,10 @@
             [
               "F",
               "The most valuable figures are always those of characters from old television series."
+            ],
+            [
+              "G",
+              "The company now releases a new set of twelve figures every two months."
             ]
           ],
           "answers": {
@@ -2557,11 +2578,11 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "The nine o'clock price war: why coffee chains still cheer for a cheap cup",
           "body": [
-            "On nearly every shopping street in a Chinese city, at least one coffee shop is offering a cup for 9.9 yuan — a little over one pound. The offer is usually tied to an app, and it often comes with a free biscuit or a second cup for a friend. Customers love it. Shareholders in the chains offering it have been less sure.",
-            "The economics look like a simple race to the bottom. Yet the people running the chains say the cheap cup is not a mistake; it is a door. 'We are not selling coffee at 9.9 yuan,' one chief executive said last year. 'We are buying a customer's attention for nine minutes.' Once the customer has downloaded the app, the company can offer them a breakfast roll, a cake, a loyalty card for next week — and, most importantly, a delivery order that costs far more.",
-            "There is also a simpler explanation on the supply side. When a chain has ten thousand shops, it can buy milk, paper cups and coffee beans in huge quantities and press suppliers until the cost of a cup falls to perhaps three yuan. The two largest chains added more than ten thousand new shops between them in two years. To fill those shops they need volume, even if each cup earns almost nothing.",
-            "The price war has not been kind to smaller cafes. A single shop cannot charge 9.9 yuan and still pay its rent. Some have responded by selling something the chains cannot: a place to sit for an hour, a local community, a particular roast. Others have simply closed. According to an industry survey, one in five independent coffee shops in major cities changed hands during the past year.",
-            "Will the cheap cup last? Probably not at this price. When one chain raised the price of its seasonal drinks by two yuan last year, customers posted angry videos online — but they kept buying. The lesson seems to be that a bargain is welcome, yet a fair price is accepted. What will decide the battle is not the price of coffee, but whether the app on a customer's phone is still opened on Monday morning."
+            "On nearly every shopping street in a Chinese city, at least one coffee shop is offering a cup for 9.9 yuan — a little over one pound. The offer is usually tied to an app, and it often comes with a free biscuit or a second cup for a friend. Customers love it. Shareholders in the chains offering it have been less sure. The offer has spread so quickly that in some streets two rival chains run it on the same morning.",
+            "The economics look like a simple race to the bottom. Yet the people running the chains say the cheap cup is not a mistake; it is a door. 'We are not selling coffee at 9.9 yuan,' one chief executive said last year. 'We are buying a customer's attention for nine minutes.' Once the customer has downloaded the app, the company can offer them a breakfast roll, a cake, a loyalty card for next week — and, most importantly, a delivery order that costs far more. The strategy only works if the customer stays on the app long after the first cheap cup has been drunk.",
+            "There is also a simpler explanation on the supply side. When a chain has ten thousand shops, it can buy milk, paper cups and coffee beans in huge quantities and press suppliers until the cost of a cup falls to perhaps three yuan. The two largest chains added more than ten thousand new shops between them in two years. To fill those shops they need volume, even if each cup earns almost nothing. Smaller suppliers have little choice but to agree, since one chain can account for most of their yearly orders. The chains also roast their own beans, which saves another few fen on every cup.",
+            "The price war has not been kind to smaller cafes. A single shop cannot charge 9.9 yuan and still pay its rent. Some have responded by selling something the chains cannot: a place to sit for an hour, a local community, a particular roast. Others have simply closed. According to an industry survey, one in five independent coffee shops in major cities changed hands during the past year. Some landlords have lowered rents to keep them open, fearing that empty units would make the street look abandoned.",
+            "Will the cheap cup last? Probably not at this price. When one chain raised the price of its seasonal drinks by two yuan last year, customers posted angry videos online — but they kept buying. The lesson seems to be that a bargain is welcome, yet a fair price is accepted. What will decide the battle is not the price of coffee, but whether the app on a customer's phone is still opened on Monday morning. Chains are also testing membership schemes that reward regular visits with free drinks, which makes switching to a rival less attractive."
           ],
           "items": [
             {
@@ -2967,9 +2988,9 @@
             },
             {
               "n": 11,
-              "text": "If you have any questions about this report, please let me know and I will be happy to help.",
-              "ans": "",
-              "why": "本行无多余词。"
+              "text": "If you have any questions about this report, please contact with me and I will be happy to help.",
+              "ans": "with",
+              "why": "contact 是及物动词，直接接人 contact me，不加 with。"
             },
             {
               "n": 12,
@@ -2997,19 +3018,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "HOTEL NOTICE — From 20 December to 20 February, our hotel will operate a winter rate that includes breakfast and a free shuttle to the ice festival. Guests are asked to book the shuttle at reception the evening before. Please note that the outdoor pool is closed during this period, but the indoor pool stays open until 10 p.m."
+              "body": "HOTEL NOTICE — From 20 December to 20 February, our hotel will operate a winter rate that includes breakfast and a free shuttle to the ice festival. Guests are asked to book the shuttle at reception the evening before. Please note that the outdoor pool is closed during this period, but the indoor pool stays open until 10 p.m. The winter rate applies to all room types and can be booked online or by phone until 10 February."
             },
             {
               "id": "B",
-              "body": "MEMO — All staff working at the front desk this winter must attend a one-hour language session on Thursday, where you will learn twenty useful phrases in Japanese and Korean. Staff who can already speak either language should speak to Ms Wang before Wednesday. We will also practise using translation apps on the tablet at reception."
+              "body": "MEMO — All staff working at the front desk this winter must attend a one-hour language session on Thursday, where you will learn twenty useful phrases in Japanese and Korean. Staff who can already speak either language should speak to Ms Wang before Wednesday. We will also practise using translation apps on the tablet at reception. The session will be repeated in early January for anyone who is on holiday next week."
             },
             {
               "id": "C",
-              "body": "EMAIL — Dear Mr Zhang, our tour operator would like to book 25 places on your city walk for the morning of 3 January. Could you confirm whether the walk is suitable for older guests, and how long it lasts? We will pay by bank transfer as soon as we receive the invoice."
+              "body": "EMAIL — Dear Mr Zhang, our tour operator would like to book 25 places on your city walk for the morning of 3 January. Could you confirm whether the walk is suitable for older guests, and how long it lasts? We will pay by bank transfer as soon as we receive the invoice. If the morning walk is already full, please let us know whether an afternoon walk could be arranged instead."
             },
             {
               "id": "D",
-              "body": "CITY WALK MAP — Pick up a free map at the tourist information centre opposite the station. The route takes about two hours and passes six old streets and three temples. Numbers of visitors are highest between 11 a.m. and 2 p.m.; if you prefer a quieter walk, start before 10 a.m. or after 4 p.m."
+              "body": "CITY WALK MAP — Pick up a free map at the tourist information centre opposite the station. The route takes about two hours and passes six old streets and three temples. Numbers of visitors are highest between 11 a.m. and 2 p.m.; if you prefer a quieter walk, start before 10 a.m. or after 4 p.m. A shorter route of about an hour is marked in green for families with young children."
             }
           ],
           "items": [
@@ -3064,7 +3085,7 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "How a frozen city turned ice into gold",
           "paragraphs": [
             [
@@ -3072,35 +3093,35 @@
               {
                 "gap": 1
               },
-              " Visitors from the south of China now arrive by the planeload to see buildings made of ice, and the city's ice festival has become one of the most photographed events in Asia."
+              " Visitors from the south of China now arrive by the planeload to see buildings made of ice, and the city's ice festival has become one of the most photographed events in Asia. Hotel rooms in the city are booked months in advance for the opening week, and restaurants near the ice park take reservations a year ahead. The festival now runs for more than a month, from early December until the ice begins to melt in late February."
             ],
             [
               "The idea was not complicated. Local artists had long carved ice lanterns for New Year, and someone had the thought of turning the frozen river into something larger: castles, towers, even a full-size train. ",
               {
                 "gap": 2
               },
-              " Today the biggest sculptures are built from blocks cut out of a lake, and each of them needs hundreds of workers who must finish before the weather turns warm."
+              " Today the biggest sculptures are built from blocks cut out of a lake, and each of them needs hundreds of workers who must finish before the weather turns warm. When the season ends, the sculptures are simply left to melt, and the site is cleared by volunteers. Some artists now publish videos of their work in progress, which attract as many viewers as the finished pieces."
             ],
             [
               "What turned the festival into a national event, however, was not the ice but the service around it. ",
               {
                 "gap": 3
               },
-              " Free hot drinks are handed out at the gates, buses arrive on time even in heavy snow, and staff who speak a little Russian or English are placed at every ticket desk. 'Visitors can forgive a cold day,' the deputy mayor said, 'but not a rude one.'"
+              " Free hot drinks are handed out at the gates, buses arrive on time even in heavy snow, and staff who speak a little Russian or English are placed at every ticket desk. 'Visitors can forgive a cold day,' the deputy mayor said, 'but not a rude one.' Volunteers in bright coats also walk the site to answer questions, and lost children are taken to a warm room beside the main gate. Taxi drivers are told to use the meter, and buses from the city centre run every ten minutes until midnight."
             ],
             [
               "The success has brought problems. ",
               {
                 "gap": 4
               },
-              " Local families complain that prices double during the festival, and fewer young people are willing to learn ice carving, so the work is done by a shrinking group of older artists. The city has responded by paying for training and by selling cheap tickets to residents."
+              " Local families complain that prices double during the festival, and fewer young people are willing to learn ice carving, so the work is done by a shrinking group of older artists. The city has responded by paying for training and by selling cheap tickets to residents. Hotels and shops now compete for staff, and wages in the city rise every December while other northern towns stay quiet. Some artists have begun to sign their finished sculptures, something that never happened in the early years."
             ],
             [
               "Even so, other cities in the north are watching closely. ",
               {
                 "gap": 5
               },
-              " 'We do not have a bigger river,' one official from a neighbouring province said, 'but we have the same cold — and we have learned that the cold is ours to sell.'"
+              " 'We do not have a bigger river,' one official from a neighbouring province said, 'but we have the same cold — and we have learned that the cold is ours to sell.' For Harbin, the next task is to keep visitors coming after they have seen the ice once, perhaps by adding summer events by the river. Officials from the city say they are also studying how winter destinations in Europe keep their customers returning."
             ]
           ],
           "options": [
@@ -3127,6 +3148,10 @@
             [
               "F",
               "Most of the ice used by the festival is now made by machine."
+            ],
+            [
+              "G",
+              "The city's railway station was enlarged to cope with the winter crowds."
             ]
           ],
           "answers": {
@@ -3154,10 +3179,10 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "The 240-hour stopover: what a visitor does with ten days in one city",
           "body": [
-            "When the rules changed, an Austrian engineer named Lukas suddenly had ten free days between a meeting in Shanghai and his flight home. He could have stayed in an airport hotel. Instead he took a fast train to a smaller city three hours away, visited a night market, joined a cookery class and paid for everything with his phone. 'I did not plan this trip,' he said. 'The rules made it easy.'",
-            "Over the past two years, China has widened a policy that lets travellers from more than fifty countries stay up to 240 hours — ten days — without a visa, provided they are passing through on their way to a third country. They must enter through one of dozens of airports and ports and stay within a named region. The number of such visitors has risen sharply, and the word 'stopover' now appears in travel guides where it never used to.",
-            "For a city that wants a share of this business, the practical problems begin at the airport. A visitor who cannot pay for a taxi, or cannot read the signs, will not stay to shop. Many cities now station volunteers in red jackets at the main stations, print maps in five languages, and install machines that refund tax in cash before departure. Hotels have been told that a foreign guest should be able to check in within five minutes.",
-            "There are still gaps. Several taxi apps do not accept foreign bank cards; a tourist who wants to see an old temple may find that the ticket office only takes a local phone payment; and the best small restaurants are often impossible to book online. 'The buildings are more impressive than anywhere I have been,' Lukas said. 'But the software still expects me to have a Chinese friend.'",
+            "When the rules changed, an Austrian engineer named Lukas suddenly had ten free days between a meeting in Shanghai and his flight home. He could have stayed in an airport hotel. Instead he took a fast train to a smaller city three hours away, visited a night market, joined a cookery class and paid for everything with his phone. 'I did not plan this trip,' he said. 'The rules made it easy.' Since then he has posted a short video of his trip, which has been watched more than a million times.",
+            "Over the past two years, China has widened a policy that lets travellers from more than fifty countries stay up to 240 hours — ten days — without a visa, provided they are passing through on their way to a third country. They must enter through one of dozens of airports and ports and stay within a named region. The number of such visitors has risen sharply, and the word 'stopover' now appears in travel guides where it never used to. Airlines have begun to promote the stopover in their adverts, and some airports offer free city tours to passengers with a long wait.",
+            "For a city that wants a share of this business, the practical problems begin at the airport. A visitor who cannot pay for a taxi, or cannot read the signs, will not stay to shop. Many cities now station volunteers in red jackets at the main stations, print maps in five languages, and install machines that refund tax in cash before departure. Hotels have been told that a foreign guest should be able to check in within five minutes. In one southern city, the tourist office has begun to publish the average waiting time at its tax refund desks every morning.",
+            "There are still gaps. Several taxi apps do not accept foreign bank cards; a tourist who wants to see an old temple may find that the ticket office only takes a local phone payment; and the best small restaurants are often impossible to book online. 'The buildings are more impressive than anywhere I have been,' Lukas said. 'But the software still expects me to have a Chinese friend.' Some hotels have started a service that lends foreign guests a local phone with a payment app already installed. One family from Germany said they gave up trying to book a table and ate at a chain restaurant instead.",
             "So what should cities do next? One tourism professor suggests fewer grand statements and more small repairs: teach one person in every ticket office to speak basic English, print a single map that actually matches the streets, and pay taxi drivers to learn three sentences of a foreign language. A stopover is a short visit. It is also the cheapest advertisement a country will ever get."
           ],
           "items": [
@@ -3183,7 +3208,7 @@
                 "It requires visitors to stay in the city where they land."
               ],
               "a": 1,
-              "why": "第二段说 50 多国旅客在前往第三国途中可免签停留最多 240 小时（十天），须从指定口岸入境并在规定区域内活动。D 错在可去 named region 内其他地方（Lukas 就坐火车去了三小时外的城市）。"
+              "why": "第二段说 50 多国旅客在前往第三国途中可免签停留最多 240 小时（十天），须从指定口岸入境并在规定区域内活动。原文并没有要求必须留在入境城市，Lukas 就坐火车去了三小时外的城市。"
             },
             {
               "n": 3,
@@ -3594,19 +3619,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "FACILITIES NOTICE — Six electric charging points will be installed in the staff car park next month. Until then, please do not park petrol or diesel cars in the two bays marked 'EV only'. Charging is free for the first year, and a booking app will be launched in January. Staff who already drive an electric car should register it at reception."
+              "body": "FACILITIES NOTICE — Six electric charging points will be installed in the staff car park next month. Until then, please do not park petrol or diesel cars in the two bays marked 'EV only'. Charging is free for the first year, and a booking app will be launched in January. Staff who already drive an electric car should register it at reception. The six new points will be in the north-east corner of the car park, next to the bicycle shelter."
             },
             {
               "id": "B",
-              "body": "MEMO — From January, every order for imported steel and aluminium must include a carbon report showing how much CO2 was produced to make it. The information is needed for our annual environmental return, and orders without it will be returned to the buyer unprocessed. A short training video on completing the form is available on the intranet."
+              "body": "MEMO — From January, every order for imported steel and aluminium must include a carbon report showing how much CO2 was produced to make it. The information is needed for our annual environmental return, and orders without it will be returned to the buyer unprocessed. A short training video on completing the form is available on the intranet. The form takes about ten minutes to complete, and help is available from the purchasing office on extension 2140."
             },
             {
               "id": "C",
-              "body": "EMAIL — Dear Mr Hall, we are sorry to tell you that the price of the batteries in your order will rise by 8% from 1 March. The main reason is the sharp increase in the cost of the metals used in battery cells over the past six months. We can hold the old price if you confirm your order before 10 February."
+              "body": "EMAIL — Dear Mr Hall, we are sorry to tell you that the price of the batteries in your order will rise by 8% from 1 March. The main reason is the sharp increase in the cost of the metals used in battery cells over the past six months. We can hold the old price if you confirm your order before 10 February. Orders confirmed after that date will be invoiced at the new price, even if they were discussed earlier."
             },
             {
               "id": "D",
-              "body": "NOTICE — The new battery-swap station on the A21 is now open 24 hours a day. Drivers can exchange a flat battery for a full one in under five minutes, and pay by app or card. The first ten swaps each month cost nothing for members. A map of all stations in the region is printed on the back of your membership card."
+              "body": "NOTICE — The new battery-swap station on the A21 is now open 24 hours a day. Drivers can exchange a flat battery for a full one in under five minutes, and pay by app or card. The first ten swaps each month cost nothing for members. A map of all stations in the region is printed on the back of your membership card. A second station on the same road is due to open in April."
             }
           ],
           "items": [
@@ -3661,42 +3686,43 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "The battery-swap bet: why charging is not enough",
           "paragraphs": [
             [
               "Most drivers who buy an electric car still charge it at home overnight, like a phone. But for anyone who drives a taxi, a delivery van or a long-distance lorry, a full battery must be ready in minutes, not hours. ",
               {
                 "gap": 1
-              }
+              },
+              " A driver who loses an hour at a charger loses money, and there are only so many hours in a day. In some cities, taxi firms have bought electric cars only on condition that a swap station stands on their main route."
             ],
             [
               "The idea is simple: instead of waiting for a charger, the driver parks at a station, where a machine unbolts the empty battery and fits a full one. ",
               {
                 "gap": 2
               },
-              " The company now runs several thousand such stations and owns the batteries, which it rents to drivers by the mile. 'You buy the car,' explains its head of operations, 'but we sell the electricity.' Drivers also avoid the worry that a battery, which loses capacity with age, will be worth very little when they sell the car."
+              " The company now runs several thousand such stations and owns the batteries, which it rents to drivers by the mile. 'You buy the car,' explains its head of operations, 'but we sell the electricity.' Drivers also avoid the worry that a battery, which loses capacity with age, will be worth very little when they sell the car. The station itself is no bigger than a small petrol filling station, and it needs far less land than a row of fast chargers. Drivers can reserve a full battery through an app, so they rarely wait more than a few minutes."
             ],
             [
               "The advantages are clear. Drivers do not pay a large sum for a battery that may age, and they can 'refill' on the motorway as fast as a diesel lorry. ",
               {
                 "gap": 3
               },
-              " Batteries are too valuable to sit in a car all night; if they can store power for the grid during the day, a single battery can earn money twice."
+              " Batteries are too valuable to sit in a car all night; if they can store power for the grid during the day, a single battery can earn money twice. Some energy companies have signed contracts to use the batteries in this way, paying owners a small share of the income. At night, when demand for electricity is low, the same batteries can be recharged cheaply."
             ],
             [
               "Not everyone is convinced. ",
               {
                 "gap": 4
               },
-              " Rivals such as the largest electric-car maker in America have spent billions on fast-charging networks instead, and each brand's batteries are shaped differently, so a station built for one may serve only one model of car."
+              " Rivals such as the largest electric-car maker in America have spent billions on fast-charging networks instead, and each brand's batteries are shaped differently, so a station built for one may serve only one model of car. Drivers on long routes also worry that they may reach a station which does not stock their battery shape. For the moment, most of the company's stations are in cities where its own taxis and vans are already common."
             ],
             [
               "Time will tell which bet is better. ",
               {
                 "gap": 5
               },
-              " If the company can persuade other carmakers to use its battery design, its stations could become as common as petrol pumps — a prize worth far more than the cars it sells."
+              " If the company can persuade other carmakers to use its battery design, its stations could become as common as petrol pumps — a prize worth far more than the cars it sells. Meanwhile, the rival charging networks are growing too, and newer chargers can add hundreds of kilometres of range in a quarter of an hour. Most analysts expect both systems to survive, with swapping used for taxis and buses and charging for private cars."
             ]
           ],
           "options": [
@@ -3723,6 +3749,10 @@
             [
               "F",
               "Customers say they would rather wait at home for a full battery."
+            ],
+            [
+              "G",
+              "The company has also begun selling its own electric cars in Europe."
             ]
           ],
           "answers": {
@@ -3750,11 +3780,11 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "Power hungry: the electricity bill behind the AI boom",
           "body": [
-            "Every time someone asks an AI assistant a question, a small amount of electricity is used in a data centre hundreds of kilometres away. One question costs very little. But when millions of people ask millions of questions, and when companies use AI systems to write code or study documents all day, the numbers grow very large. The world's data centres already use about as much electricity as a country such as the UK, and the figure is rising fast.",
-            "The demand is changing the map of power. In the past, companies built data centres near big cities, close to their customers. Now they look for the opposite: cheap land, cool weather and, above all, a connection to a power station. In parts of the United States, new data centres have pushed local electricity prices up, and in one county the queue for a grid connection was several years long.",
-            "Chip makers have noticed. A single advanced AI chip can use as much power as several homes, and a cabinet full of them needs a flow of cold water to keep it from overheating. The big technology companies have therefore begun to sign long contracts for electricity from wind, solar and nuclear plants — and some have bought or built power stations of their own.",
-            "This is where the story becomes more complicated. Wind and solar produce nothing when the wind does not blow or the sun does not shine, yet a data centre must run every hour of the day. The cheapest answer at the moment is gas, which produces carbon. So companies that promise to cut their emissions are quietly building gas plants — a decision that has angered some of the very people who celebrated the AI boom.",
-            "The industry's answer is that demand will create supply: new batteries, new power lines and, in time, small nuclear reactors. Critics reply that this is a bet that ordinary customers will pay for on their bills. Either way, the question has changed. It is no longer whether artificial intelligence is clever. It is whether the world can afford to keep switching it on."
+            "Every time someone asks an AI assistant a question, a small amount of electricity is used in a data centre hundreds of kilometres away. One question costs very little. But when millions of people ask millions of questions, and when companies use AI systems to write code or study documents all day, the numbers grow very large. The world's data centres already use about as much electricity as a country such as the UK, and the figure is rising fast. Tech companies have warned that the demand for power could soon be limited not by chips, but by the lack of electricity to run them.",
+            "The demand is changing the map of power. In the past, companies built data centres near big cities, close to their customers. Now they look for the opposite: cheap land, cool weather and, above all, a connection to a power station. In parts of the United States, new data centres have pushed local electricity prices up, and in one county the queue for a grid connection was several years long. In some rural areas, a single new data centre can double the electricity used by the whole county.",
+            "Chip makers have noticed. A single advanced AI chip can use as much power as several homes, and a cabinet full of them needs a flow of cold water to keep it from overheating. The big technology companies have therefore begun to sign long contracts for electricity from wind, solar and nuclear plants — and some have bought or built power stations of their own. Old mines and factory sites have become attractive because they already have a strong connection to the grid.",
+            "This is where the story becomes more complicated. Wind and solar produce nothing when the wind does not blow or the sun does not shine, yet a data centre must run every hour of the day. The cheapest answer at the moment is gas, which produces carbon. So companies that promise to cut their emissions are quietly building gas plants — a decision that has angered some of the very people who celebrated the AI boom. In some regions, local people have opposed new gas plants, pointing out that the electricity will mostly serve clients who live far away.",
+            "The industry's answer is that demand will create supply: new batteries, new power lines and, in time, small nuclear reactors. Critics reply that this is a bet that ordinary customers will pay for on their bills. Either way, the question has changed. It is no longer whether artificial intelligence is clever. It is whether the world can afford to keep switching it on. The next few years will show whether clever software can make the same tasks use less power, or whether demand will simply keep climbing."
           ],
           "items": [
             {
@@ -3779,7 +3809,7 @@
                 "They want to be closer to wind farms only."
               ],
               "a": 0,
-              "why": "第二段说 Now they look for the opposite: cheap land, cool weather and, above all, a connection to a power station。D 只提风电场，原文是「与电站相连」。"
+              "why": "第二段说 Now they look for the opposite: cheap land, cool weather and, above all, a connection to a power station。原文说的是与电站相连，不只是靠近风电场。"
             },
             {
               "n": 3,
@@ -4151,9 +4181,9 @@
             },
             {
               "n": 10,
-              "text": "Three of our customers have already asked whether their parcels could be delivered by electric van in future, and we have promised to answer to them by Friday.",
-              "ans": "to",
-              "why": "answer 是及物动词，直接接人 answer them，不加 to。"
+              "text": "Three of our customers have already asked whether their parcels could be delivered by electric van in future, and we have promised to answer them by Friday.",
+              "ans": "",
+              "why": "本行无多余词（answer 是及物动词，直接接人 answer them）。"
             },
             {
               "n": 11,
@@ -4187,19 +4217,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "PARKING NOTICE — The car park behind the east warehouse will be closed from Monday to Wednesday while new lines are painted. Delivery drones bringing medical samples will land on the roof of Block C on those days, so staff should not use the goods lift on the top floor between 9 and 11 a.m. The drone box on the roof may be opened only by the clinic team."
+              "body": "PARKING NOTICE — The car park behind the east warehouse will be closed from Monday to Wednesday while new lines are painted. Delivery drones bringing medical samples will land on the roof of Block C on those days, so staff should not use the goods lift on the top floor between 9 and 11 a.m. The drone box on the roof may be opened only by the clinic team. Staff who usually park behind the east warehouse should use the visitor car park on Bridge Road instead."
             },
             {
               "id": "B",
-              "body": "MEMO — From next month, blood and tissue samples sent between our two sites will travel by drone rather than by taxi. Each box must be sealed twice and labelled with its flight number. If a box arrives damaged, do not open it: photograph it and phone the transport desk within one hour, so that the supplier can be told on the same day."
+              "body": "MEMO — From next month, blood and tissue samples sent between our two sites will travel by drone rather than by taxi. Each box must be sealed twice and labelled with its flight number. If a box arrives damaged, do not open it: photograph it and phone the transport desk within one hour, so that the supplier can be told on the same day. Boxes that arrive after 4 p.m. will be stored overnight in the clinic's refrigerated room."
             },
             {
               "id": "C",
-              "body": "EMAIL — Dear Ms Patel, thank you for your interest in our drone pilot course. The course lasts five days and covers flight planning, weather rules and emergency landings. The next group starts on 12 May, and the fee of £900 includes the test at the end. There are still three places left, but we need your booking before 30 April."
+              "body": "EMAIL — Dear Ms Patel, thank you for your interest in our drone pilot course. The course lasts five days and covers flight planning, weather rules and emergency landings. The next group starts on 12 May, and the fee of £900 includes the test at the end. There are still three places left, but we need your booking before 30 April. Anyone who has not flown before is welcome, as the first two days are spent on a practice field with an instructor."
             },
             {
               "id": "D",
-              "body": "NOTICE — Visitors may fly small drones in the park only in the open field north of the lake. Flights are not allowed above the café, the car park or the children's playground, and nothing may be flown after sunset. The free flying zone is open from 8 a.m. every day, and a short safety briefing is given at the gate on Saturdays."
+              "body": "NOTICE — Visitors may fly small drones in the park only in the open field north of the lake. Flights are not allowed above the café, the car park or the children's playground, and nothing may be flown after sunset. The free flying zone is open from 8 a.m. every day, and a short safety briefing is given at the gate on Saturdays. Drones larger than 900 grams are not allowed in the park at any time."
             }
           ],
           "items": [
@@ -4254,42 +4284,43 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "Look up: the parcel is coming by air",
           "paragraphs": [
             [
               "In many cities, the busiest part of a delivery is the last kilometre. A van carrying fifty parcels may spend half its morning looking for somewhere to park. A small drone, by contrast, can lift a box of two kilos, cross a river or a traffic jam and lower it onto a marked pad in under ten minutes. ",
               {
                 "gap": 1
-              }
+              },
+              " The same idea works in the countryside, where a farmer may live twenty kilometres from the nearest chemist. Regulators in several countries now allow test flights over short routes, which has made investors willing to put money into the sector."
             ],
             [
               "",
               {
                 "gap": 2
               },
-              " In parts of China, drones already carry hot meals, blood samples and spare parts between restaurants, clinics and factories. Health services were the first to see the value, because a sample that takes forty minutes by road can reach a laboratory in eight."
+              " In parts of China, drones already carry hot meals, blood samples and spare parts between restaurants, clinics and factories. Health services were the first to see the value, because a sample that takes forty minutes by road can reach a laboratory in eight. In Africa, too, drones carry urgent medicines to villages that are cut off by rain for months of the year. The biggest operators now fly hundreds of flights a day, each one planned by computer and watched by a single controller."
             ],
             [
               "The economics are attractive, but the rules are not simple. A drone can carry only a few kilos, so it cannot replace the van, and it is certainly not cheaper for every kind of goods. ",
               {
                 "gap": 3
               },
-              " Above all, it needs a clear route, and a busy city has many things to avoid: power lines, tower blocks and other aircraft."
+              " Above all, it needs a clear route, and a busy city has many things to avoid: power lines, tower blocks and other aircraft. Weather is another limit: strong wind, heavy rain or freezing fog can ground a small drone for hours. Battery life is short, too, so most machines can stay in the air for less than half an hour before they must return and recharge."
             ],
             [
               "",
               {
                 "gap": 4
               },
-              " Clinics near each other have formed 'air corridors' in which drones follow fixed lines. Inside a corridor the operator knows exactly which machine is where, and a central computer can stop a flight in a second. Outside them, every flight still needs its own permission, which makes growth slow and expensive."
+              " Clinics near each other have formed 'air corridors' in which drones follow fixed lines. Inside a corridor the operator knows exactly which machine is where, and a central computer can stop a flight in a second. Outside them, every flight still needs its own permission, which makes growth slow and expensive. In one Chinese city, the corridors have cut the average time for a blood test result from an hour to fifteen minutes. Other countries are watching closely, and a few have begun to copy the idea with routes between hospitals in the same city."
             ],
             [
               "Finally, there is the question of public patience. ",
               {
                 "gap": 5
               },
-              " Drone companies have therefore learned to fly along roads rather than over gardens, and to keep their machines small and quiet. A delivery may take ten minutes, but winning over the neighbours takes far longer."
+              " Drone companies have therefore learned to fly along roads rather than over gardens, and to keep their machines small and quiet. A delivery may take ten minutes, but winning over the neighbours takes far longer. Some operators now meet residents before a new route opens, and a few have moved their routes after a single complaint. In the end, the success of drone delivery may depend less on the machines than on how quietly they are introduced."
             ]
           ],
           "options": [
@@ -4316,6 +4347,10 @@
             [
               "F",
               "Some countries have moved faster than others."
+            ],
+            [
+              "G",
+              "Delivery companies have tested drones in remote areas for more than a decade."
             ]
           ],
           "answers": {
@@ -4343,10 +4378,10 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "The low-altitude economy: a new floor in the city",
           "body": [
-            "For most of the last century, the space above a city belonged to nobody in particular. Planes stayed high, helicopters were rare and expensive, and the sky was simply weather. That is changing. Cheap electric drones, better batteries and quiet rotors have made it possible to move small objects through the air at a price ordinary businesses can pay. Governments, sensing a new industry, have begun to speak of the 'low-altitude economy' — the business of using the air below about a thousand metres.",
-            "The first customers are not shoppers but companies. A hospital sends blood samples between two buildings on opposite sides of a river; a car factory flies a spare part to a production line that has stopped; a farm checks its fruit trees with a camera instead of a worker on a ladder. In each case the value lies not in what is carried but in the time saved. A parcel that can wait until tomorrow can go by lorry; a part needed in twenty minutes cannot.",
-            "Supporters describe a future in which a city has a second network above its roads: drones delivering medicine, inspecting bridges and watching traffic. Yet the sky is neither empty nor silent. Residents of one suburb complained that they could no longer sit in their gardens because of the buzzing overhead, and a study found that people find drone noise more annoying than lorry noise, even when it is quieter, because they cannot see what is coming and it seems to arrive from every direction at once.",
-            "Safety is the harder question. A machine that falls from a hundred metres can kill. Regulators have replied with rules that are strict but slow: every operator must show that it can track each flight, keep clear of airports and land safely if contact is lost. Creating a single air corridor can take years of negotiation with the many people who own the land, the wires and the roofs underneath it.",
+            "For most of the last century, the space above a city belonged to nobody in particular. Planes stayed high, helicopters were rare and expensive, and the sky was simply weather. That is changing. Cheap electric drones, better batteries and quiet rotors have made it possible to move small objects through the air at a price ordinary businesses can pay. Governments, sensing a new industry, have begun to speak of the 'low-altitude economy' — the business of using the air below about a thousand metres. Several cities have set up funds to attract drone firms, and some now count the number of flights as a measure of progress.",
+            "The first customers are not shoppers but companies. A hospital sends blood samples between two buildings on opposite sides of a river; a car factory flies a spare part to a production line that has stopped; a farm checks its fruit trees with a camera instead of a worker on a ladder. In each case the value lies not in what is carried but in the time saved. A parcel that can wait until tomorrow can go by lorry; a part needed in twenty minutes cannot. Emergency services are interested too: a defibrillator carried by drone can reach a patient on a golf course or a beach long before an ambulance.",
+            "Supporters describe a future in which a city has a second network above its roads: drones delivering medicine, inspecting bridges and watching traffic. Yet the sky is neither empty nor silent. Residents of one suburb complained that they could no longer sit in their gardens because of the buzzing overhead, and a study found that people find drone noise more annoying than lorry noise, even when it is quieter, because they cannot see what is coming and it seems to arrive from every direction at once. Several companies have promised to make their machines quieter by fitting them with larger, slower propellers.",
+            "Safety is the harder question. A machine that falls from a hundred metres can kill. Regulators have replied with rules that are strict but slow: every operator must show that it can track each flight, keep clear of airports and land safely if contact is lost. Creating a single air corridor can take years of negotiation with the many people who own the land, the wires and the roofs underneath it. In some countries, every operator must also carry insurance that covers damage to people and property on the ground. For these reasons, most flights today take place along a small number of routes that have been tested for years.",
             "So the low-altitude economy will grow, but not as fast as its most excited supporters promise. The winners are likely to be places with a clear plan: one fixed route between two places that truly need it, agreed in advance with the people below. The sky, in other words, is starting to be planned like a road — and the planners have learnt that the fastest way forward is to fly where people already want you to fly."
           ],
           "items": [
@@ -4750,9 +4785,9 @@
             },
             {
               "n": 11,
-              "text": "I would be grateful for your comments on this report before the end of next week.",
-              "ans": "",
-              "why": "本行无多余词。"
+              "text": "Because the trial is still in its early stage, so I would be grateful for your comments on this report before the end of next week.",
+              "ans": "so",
+              "why": "Because 引导原因状语从句后，主句前不再加 so；去掉 so。"
             },
             {
               "n": 12,
@@ -4780,19 +4815,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "STAFF NOTICE — On Tuesday at 2 p.m. a care robot will be demonstrated in the dining room of the Willow Wing. Residents and their families are welcome to watch, but please do not take photographs of other residents. The robot will stay with us for four weeks as part of a trial, and comment forms are available at reception."
+              "body": "STAFF NOTICE — On Tuesday at 2 p.m. a care robot will be demonstrated in the dining room of the Willow Wing. Residents and their families are welcome to watch, but please do not take photographs of other residents. The robot will stay with us for four weeks as part of a trial, and comment forms are available at reception. The demonstration will last about thirty minutes, and staff will be on hand to answer questions afterwards."
             },
             {
               "id": "B",
-              "body": "MEMO — Following the four-week trial, the company will rent two assistant robots for the night shift at £600 a month each, including maintenance and spare batteries. Nurses will keep all their normal duties; the robots will only lift residents and carry meals. Any problem with a machine should be reported to Mr Okafor, not repaired by staff."
+              "body": "MEMO — Following the four-week trial, the company will rent two assistant robots for the night shift at £600 a month each, including maintenance and spare batteries. Nurses will keep all their normal duties; the robots will only lift residents and carry meals. Any problem with a machine should be reported to Mr Okafor, not repaired by staff. The robots will arrive on 1 July and will be used only on weeknights during the first month."
             },
             {
               "id": "C",
-              "body": "EMAIL — Dear Ms Grant, the lecture on designing products for older customers has been moved from Room 4 to the main hall because so many people have registered. It will still begin at 6.30 p.m. on Thursday, and the talk will be followed by a short demonstration of a new kind of walking stick. Entry is free, but please confirm your place."
+              "body": "EMAIL — Dear Ms Grant, the lecture on designing products for older customers has been moved from Room 4 to the main hall because so many people have registered. It will still begin at 6.30 p.m. on Thursday, and the talk will be followed by a short demonstration of a new kind of walking stick. Entry is free, but please confirm your place. The room can now hold up to two hundred people, and the first fifty arrivals will receive a free copy of the speaker's book."
             },
             {
               "id": "D",
-              "body": "CUSTOMER LEAFLET — The new 'Easy Read' label on our food packets uses larger black letters on a white background, which is easier to read in a shop. Each packet also carries a small code that can be read aloud by our free phone app. If you have difficulty opening a packet, call our helpline and we will send it in a tear-open bag."
+              "body": "CUSTOMER LEAFLET — The new 'Easy Read' label on our food packets uses larger black letters on a white background, which is easier to read in a shop. Each packet also carries a small code that can be read aloud by our free phone app. If you have difficulty opening a packet, call our helpline and we will send it in a tear-open bag. The label is already used on our bread, soup and breakfast cereal, and will appear on other products during the year."
             }
           ],
           "items": [
@@ -4847,31 +4882,32 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "The helper that never retires",
           "paragraphs": [
             [
               "In a Japanese care home, a young man lies on a bed while a nurse lifts him gently with a machine the size of a small wardrobe. The nurse does not use her back. A screen shows how much weight is being lifted, and the job takes under two minutes. The man is not a patient: he is a robot being trained for the night shift. ",
               {
                 "gap": 1
-              }
+              },
+              " The machine is one of a small number now being tested in homes for the elderly, and it has cost the home nothing to try. In the morning it will carry breakfast trays to forty rooms on two floors."
             ],
             [
-              "Every rich country faces the same problem: too many old people, and too few people willing to lift them out of bed for a wage the country can afford. Japan, which has the oldest population in the world, has spent twenty years encouraging firms to build machines for this work."
+              "Every rich country faces the same problem: too many old people, and too few people willing to lift them out of bed for a wage the country can afford. Japan, which has the oldest population in the world, has spent twenty years encouraging firms to build machines for this work. The government pays part of the cost of each new machine, and it has published a list of designs that have passed a safety test. Yet the share of foreign-made robots sold in Japan is rising, which suggests that local firms have not found the market as easy as they expected."
             ],
             [
               "The machines come in many shapes. Some lift and turn patients; some carry trays and medicine down corridors; some look like small furry animals and are made to be stroked. ",
               {
                 "gap": 2
               },
-              " They are bought to save staff time, not to replace kindness. A robot can fetch a cup of tea at 3 a.m. without a sigh, but it cannot tell that the person who asked for it is sad."
+              " They are bought to save staff time, not to replace kindness. A robot can fetch a cup of tea at 3 a.m. without a sigh, but it cannot tell that the person who asked for it is sad. Some homes use them mainly at night, when there are fewer staff on duty and a resident may need help to turn over in bed. Others have found that residents enjoy talking to a small machine that repeats instructions for taking medicine."
             ],
             [
               "Two things have held such machines back. ",
               {
                 "gap": 3
               },
-              " A robot on wheels is unsafe in a home where elderly people use walking frames and may walk slowly or not see it coming. And a machine that costs as much as a nurse's yearly salary must work for years to pay for itself, which is hard when every home is arranged differently."
+              " A robot on wheels is unsafe in a home where elderly people use walking frames and may walk slowly or not see it coming. And a machine that costs as much as a nurse's yearly salary must work for years to pay for itself, which is hard when every home is arranged differently. Floors are uneven, doors are narrow, and corridors are often crowded with chairs and trolleys. Several manufacturers have therefore begun to build machines that can be moved by two nurses and stored in a cupboard."
             ],
             [
               "",
@@ -4882,7 +4918,7 @@
               {
                 "gap": 5
               },
-              " The nurse who used the machine said it was not the lifting she wanted to see automated. 'I still want to be the one who washes him and talks to him,' she said."
+              " The nurse who used the machine said it was not the lifting she wanted to see automated. 'I still want to be the one who washes him and talks to him,' she said. The company behind the robot being trained in Japan now has machines working in more than a hundred homes, and it plans to double that number next year."
             ]
           ],
           "options": [
@@ -4909,6 +4945,10 @@
             [
               "F",
               "Families would rather pay for a robot than visit their parents."
+            ],
+            [
+              "G",
+              "Similar machines have lifted heavy parts in factories for decades."
             ]
           ],
           "answers": {
@@ -4936,11 +4976,11 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "The silver economy: why firms are redesigning for older customers",
           "body": [
-            "Not long ago, a product designed for older people was usually a plain, heavy object sold in a special shop. Today some of the most successful new designs are aimed at the same group — and sold to everyone. The reason is simple arithmetic. In Europe, Japan and parts of China, the number of people over sixty is growing several times faster than the number of young workers. By 2050, the world is expected to have more people over sixty than children under five.",
-            "Companies have noticed that older customers do not see themselves as a separate market. A woman of seventy who buys a phone does not necessarily want large yellow buttons and a loud signal; she may want the same slim phone as her daughter, with a clearer menu. The most profitable products are often ordinary ones made easier to use for everybody: a door handle that needs less strength, a bottle cap that opens with a twist, a banking app with fewer steps.",
-            "This idea is sometimes called 'design for all', and it is not charity. A television remote with clear buttons sells well to hotels, hospitals and busy parents as well as to older buyers. A car seat that is easier to climb into helps anyone with a bad back. When a company makes an 'old people's version' alongside its normal product, it often finds that the special version sells badly, because nobody wants to be reminded that they are old.",
-            "There are exceptions, where a special design is clearly better. A hearing aid that sits behind the ear, a medicine packet that opens with one pull and a phone that calls a relative with one press all solve problems that ordinary products ignore. The failure comes when such products are ugly, expensive, or sold with a message of pity.",
-            "The lesson for business is uncomfortable but useful. Older customers are not a market to be handled with care; they are simply the main market of the coming decade, and they dislike being treated as a problem. The companies that will win are those that make everyday life easier without making anyone feel old."
+            "Not long ago, a product designed for older people was usually a plain, heavy object sold in a special shop. Today some of the most successful new designs are aimed at the same group — and sold to everyone. The reason is simple arithmetic. In Europe, Japan and parts of China, the number of people over sixty is growing several times faster than the number of young workers. By 2050, the world is expected to have more people over sixty than children under five. The change is not only about age. Older people today are also healthier, better educated and more used to spending on technology than their parents were.",
+            "Companies have noticed that older customers do not see themselves as a separate market. A woman of seventy who buys a phone does not necessarily want large yellow buttons and a loud signal; she may want the same slim phone as her daughter, with a clearer menu. The most profitable products are often ordinary ones made easier to use for everybody: a door handle that needs less strength, a bottle cap that opens with a twist, a banking app with fewer steps. A supermarket that prints larger prices on its shelves does not lose younger customers; it simply makes the visit quicker for everyone.",
+            "This idea is sometimes called 'design for all', and it is not charity. A television remote with clear buttons sells well to hotels, hospitals and busy parents as well as to older buyers. A car seat that is easier to climb into helps anyone with a bad back. When a company makes an 'old people's version' alongside its normal product, it often finds that the special version sells badly, because nobody wants to be reminded that they are old. Some companies have learned this lesson slowly, after spending millions on products that were designed for older users but bought by nobody.",
+            "There are exceptions, where a special design is clearly better. A hearing aid that sits behind the ear, a medicine packet that opens with one pull and a phone that calls a relative with one press all solve problems that ordinary products ignore. The failure comes when such products are ugly, expensive, or sold with a message of pity. A well-designed special product can also earn a premium price, because it solves a problem that the buyer cannot solve in any other way.",
+            "The lesson for business is uncomfortable but useful. Older customers are not a market to be handled with care; they are simply the main market of the coming decade, and they dislike being treated as a problem. The companies that will win are those that make everyday life easier without making anyone feel old. The companies that understand this earliest are likely to be the ones still selling to the same customers twenty years from now."
           ],
           "items": [
             {
@@ -5373,19 +5413,19 @@
           "texts": [
             {
               "id": "A",
-              "body": "CITY NOTICE — During the tournament, the Fan Zone on the riverside will be open from 10 a.m. until 11 p.m. Entry is free, but anyone without a match ticket must leave by 9 p.m., when the big screen closes. The metro will run until 1 a.m. on match nights, and the last bus to the station leaves at 12.30."
+              "body": "CITY NOTICE — During the tournament, the Fan Zone on the riverside will be open from 10 a.m. until 11 p.m. Entry is free, but anyone without a match ticket must leave by 9 p.m., when the big screen closes. The metro will run until 1 a.m. on match nights, and the last bus to the station leaves at 12.30. Bags larger than a small rucksack are not allowed in, and there is no left luggage office on the site."
             },
             {
               "id": "B",
-              "body": "HOTEL MEMO — Rooms for the nights of 14 and 15 June are now being sold for a minimum of two nights. Guests who cancel more than 30 days before arrival pay nothing; after that, the cost of one night is kept. Staff who are asked for rooms on these dates should add the visitor's name to the waiting list rather than promising a room."
+              "body": "HOTEL MEMO — Rooms for the nights of 14 and 15 June are now being sold for a minimum of two nights. Guests who cancel more than 30 days before arrival pay nothing; after that, the cost of one night is kept. Staff who are asked for rooms on these dates should add the visitor's name to the waiting list rather than promising a room. The waiting list closes at noon on 1 June, and staff will contact anyone on it as soon as a room becomes free."
             },
             {
               "id": "C",
-              "body": "VOLUNTEER BRIEFING — Every volunteer will work six-hour shifts and must arrive at the stadium 45 minutes before the shift begins to collect a pass and a radio. Shifts can be swapped with another volunteer, but the change must be entered on the website at least 24 hours in advance. No volunteer may accept payment from visitors for any help given."
+              "body": "VOLUNTEER BRIEFING — Every volunteer will work six-hour shifts and must arrive at the stadium 45 minutes before the shift begins to collect a pass and a radio. Shifts can be swapped with another volunteer, but the change must be entered on the website at least 24 hours in advance. No volunteer may accept payment from visitors for any help given. Volunteers will be given one free meal during each shift, and a waterproof jacket to keep after the event."
             },
             {
               "id": "D",
-              "body": "EMAIL — Dear Mr Silva, thank you for your order of 200 team scarves. Because of new customs rules, orders sent outside the EU now take up to ten days longer than our website states. We can still deliver before the final, but we will need your confirmation by 1 July at the latest. Payment is taken when the order leaves our warehouse."
+              "body": "EMAIL — Dear Mr Silva, thank you for your order of 200 team scarves. Because of new customs rules, orders sent outside the EU now take up to ten days longer than our website states. We can still deliver before the final, but we will need your confirmation by 1 July at the latest. Payment is taken when the order leaves our warehouse. Orders confirmed after 1 July will be sent by express courier at an extra cost of £25."
             }
           ],
           "items": [
@@ -5440,32 +5480,32 @@
           "start": 8,
           "minutes": 15,
           "type": "gaps",
-          "instr": "阅读短文，从 A–F 六个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有一个句子用不上。",
+          "instr": "阅读短文，从 A–G 七个句子中为 8–12 五个空各选一句最合适的，使文章连贯。有两个句子用不上。",
           "title": "The final whistle: who pays for the party?",
           "paragraphs": [
             [
-              "For one summer a host city becomes the centre of the world. Hotels are full, bars cannot fit another chair, and a team scarf sells for twice its usual price. Economists, who have seen it all before, ask a quieter question: will the city earn back what it spends?"
+              "For one summer a host city becomes the centre of the world. Hotels are full, bars cannot fit another chair, and a team scarf sells for twice its usual price. Economists, who have seen it all before, ask a quieter question: will the city earn back what it spends? For the hosts, the question is not whether the party will be exciting, but who will still be paying for it when the lights go out. Recent tournaments have cost between two and ten times the figure promised when the bid was made."
             ],
             [
               "",
               {
                 "gap": 1
               },
-              " A new stadium costs more than a small hospital, and much of the money comes from public funds. Supporters answer that the event brings visitors who would never otherwise come. The trouble is that many would have come anyway, on another weekend, and spent their money in the same hotels."
+              " A new stadium costs more than a small hospital, and much of the money comes from public funds. Supporters answer that the event brings visitors who would never otherwise come. The trouble is that many would have come anyway, on another weekend, and spent their money in the same hotels. Economists call this the 'substitution effect': the visitor who comes for the final is often the visitor who would have come in August anyway. For this reason, most independent studies find that the true gain to a city is a small fraction of the figure on the tournament's own website."
             ],
             [
               "The money that does arrive is often spent on things a city cannot keep. ",
               {
                 "gap": 2
               },
-              " A cleaner paid to sweep a street for three weeks is a worker for three weeks, not a job. The stadium may be used twice a month afterwards, while the cost of looking after it goes on every day."
+              " A cleaner paid to sweep a street for three weeks is a worker for three weeks, not a job. The stadium may be used twice a month afterwards, while the cost of looking after it goes on every day. Security is another cost that vanishes: police officers and temporary fences are paid for out of the city's normal budget for years, but only for one summer. Even the visitors' spending often goes to international hotel chains and airlines rather than to local shops."
             ],
             [
               "Yet the picture is not entirely dark. ",
               {
                 "gap": 3
               },
-              " Visitors who come for a match often return as tourists if their first visit was a happy one, and television shows millions of people that a city has a river, a museum and a good meal. A city known for its welcome can fill its hotels for years afterwards. Done well, that message lasts longer than the tournament."
+              " Visitors who come for a match often return as tourists if their first visit was a happy one, and television shows millions of people that a city has a river, a museum and a good meal. A city known for its welcome can fill its hotels for years afterwards. Done well, that message lasts longer than the tournament. Old industrial cities have used the tournament to finish projects, such as a new waterfront or a reopened railway station, that had been discussed for decades. The attention also helps local companies sell their products abroad, an effect that never appears in the official accounts."
             ],
             [
               "The honest answer is that a big event is not an investment but a party. ",
@@ -5476,7 +5516,7 @@
               {
                 "gap": 5
               },
-              " The cities that gain most are those that spend on things the stadium needs anyway: a better station, a cleaner river and an extra line on the underground."
+              " The cities that gain most are those that spend on things the stadium needs anyway: a better station, a cleaner river and an extra line on the underground. Above all, the city should ask what it will have left ten years after the final whistle: a stadium that nobody uses, or a railway that carries people to work every morning. That question, economists argue, is the only budget that really matters."
             ]
           ],
           "options": [
@@ -5503,6 +5543,10 @@
             [
               "F",
               "Footballers are paid far too much for the work they do."
+            ],
+            [
+              "G",
+              "Most of the tickets were sold months before the opening match."
             ]
           ],
           "answers": {
@@ -5530,10 +5574,10 @@
           "instr": "阅读短文，为 13–18 题选出最佳选项。",
           "title": "The host city: counting the benefits",
           "body": [
-            "Big sporting events have become the most expensive parties a city can hold. A men's football World Cup now takes place in three countries at once and involves forty-eight teams and more than a hundred matches, so every host must build or rebuild stadiums, widen airports and find beds for visitors. Cities usually claim the benefits are enormous. But the number they quote most often — the total value of new spending the event brings — is also the one economists trust least.",
-            "The technical problem is called displacement. A visitor who comes for a match spends money on a hotel room and a restaurant meal that somebody else would probably have bought on that same weekend. That money is not new to the city; it has simply moved. Only spending that would not have happened otherwise, brought in from outside the country, counts as a gain. Even then, part of it leaks away to owners, airlines and sponsors who live somewhere else.",
-            "Costs behave in the opposite way. Building a stadium creates work for two or three years and then stops, leaving a building that must be cleaned and repaired for decades. A new metro line, by contrast, keeps paying back in shorter journeys for a century. The odd result is that a city can end up poorer if the event is the only reason for building, and richer if the city needed the railway anyway.",
-            "One effect is rarely mentioned in official reports: residents who need better housing and services do not gain much from a celebration that raises their rents. In several host cities, the number of short-term holiday flats rose sharply in the three years before the tournament, and rents in the centre rose faster than the national average. The people pushed out were not the ones who filled the stadium.",
+            "Big sporting events have become the most expensive parties a city can hold. A men's football World Cup now takes place in three countries at once and involves forty-eight teams and more than a hundred matches, so every host must build or rebuild stadiums, widen airports and find beds for visitors. Cities usually claim the benefits are enormous. But the number they quote most often — the total value of new spending the event brings — is also the one economists trust least. Hosting the tournament has become a contest in itself, with governments promising new airports, high-speed railways and thousands of hotel rooms to win the vote.",
+            "The technical problem is called displacement. A visitor who comes for a match spends money on a hotel room and a restaurant meal that somebody else would probably have bought on that same weekend. That money is not new to the city; it has simply moved. Only spending that would not have happened otherwise, brought in from outside the country, counts as a gain. Even then, part of it leaks away to owners, airlines and sponsors who live somewhere else. A family that postpones its summer holiday in order to attend a match is another example: the city gains a visitor and loses one in the same week.",
+            "Costs behave in the opposite way. Building a stadium creates work for two or three years and then stops, leaving a building that must be cleaned and repaired for decades. A new metro line, by contrast, keeps paying back in shorter journeys for a century. The odd result is that a city can end up poorer if the event is the only reason for building, and richer if the city needed the railway anyway. This is why economists describe the stadium as a cost rather than an investment, unless it would have been built in any case.",
+            "One effect is rarely mentioned in official reports: residents who need better housing and services do not gain much from a celebration that raises their rents. In several host cities, the number of short-term holiday flats rose sharply in the three years before the tournament, and rents in the centre rose faster than the national average. The people pushed out were not the ones who filled the stadium. Some cities have tried to limit holiday flats to a fixed number of nights a year, but enforcement is difficult and the rules are easy to avoid.",
             "What should a host do? Spend only on projects that would make sense without the tournament, argue firmly with the organizers about who pays for security, and publish figures that anyone can check. A city that does that can enjoy the party without being left with the bill and an empty stadium."
           ],
           "items": [
@@ -5943,9 +5987,9 @@
             },
             {
               "n": 12,
-              "text": "Please let me know if you would like me to arrange a short presentation for the council, which could take place in the town hall at a time that suits to everyone.",
-              "ans": "to",
-              "why": "suit 表示「对某人方便、合适」时是及物动词，直接接宾语 suits everyone，不加 to；be convenient to everyone 才用 to。"
+              "text": "Please let me know if you would like me to arrange a short presentation for the council, which could take place in the town hall at a time that suits everyone.",
+              "ans": "",
+              "why": "本行无多余词（suit 表示「对某人方便、合适」时是及物动词，直接接宾语 suits everyone；be convenient to everyone 才用 to）。"
             }
           ]
         }

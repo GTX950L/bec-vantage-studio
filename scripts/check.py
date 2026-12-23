@@ -22,6 +22,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "source")
 BUNDLE = os.path.join(ROOT, "assets", "data.js")
+LEARNING_BUNDLE = os.path.join(ROOT, "assets", "learning.js")
 APP = os.path.join(ROOT, "assets", "app.js")
 THEMES = ["work", "org", "finance", "bank", "trade", "sales", "mkt", "prod",
           "office", "tech", "travel", "law", "econ", "gen"]
@@ -30,6 +31,7 @@ FORBID = ["B 盘", "B盘", "本地 BEC", "中级配套听力", "真题", "精讲
           "有道", "百度", "media.json", "extract_local", "视频\\s*\\d+\\s*个", "\\d+(\\.\\d+)?\\s*MB"]
 
 errors = []
+CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
 def load(path):
@@ -120,6 +122,10 @@ def check_learning(learning, vocab):
             errors.append("词条 %s 音标格式不对：%r" % (k, ipa))
         else:
             stat["ipa"] += 1
+            if "\u025b" in ipa:
+                errors.append("词条 %s 音标用了 ɛ，应统一写作 e：%s" % (k, ipa))
+            if "pl\u00e6nt" in ipa:
+                errors.append("词条 %s 的 plant 应为英式 /plɑːnt/：%s" % (k, ipa))
         brk = L.get("brk")
         if brk is not None:
             if not isinstance(brk, list) or not brk:
@@ -151,12 +157,27 @@ def check_learning(learning, vocab):
                 errors.append("词条 %s 的例句缺 en 或 src：%r" % (k, e))
             elif len(str(e["en"])) > 320:
                 errors.append("词条 %s 例句过长（%d 字符）" % (k, len(str(e["en"]))))
-        stat["ex"] += 1
-        if any(isinstance(e, dict) and e.get("zh") for e in ex):
-            stat["ex_zh"] += 1
-    print("学习解析：音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 例句 %d（含中文译文 %d）" % (
+            else:
+                s = str(e["en"]).strip()
+                if (CJK.search(s) or "\n" in s or "[" in s or "{" in s
+                        or s[-1] not in ".?!" or words(s) < 4
+                        or len(re.findall(r"\s/\s", s)) >= 2
+                        or re.search(r"_{2,}|\u2026|\.\.\.", s)
+                        or s[0].islower() or re.match(r"^['\"\u2018\u2019][a-z]", s)):
+                    errors.append("词条 %s 例句不合格（疑似中文解析 / 残句 / 模板 / 罗列）：%s" % (k, s[:60]))
+        stat["ex"] += len(ex)
+        stat["ex_zh"] += sum(1 for e in ex if isinstance(e, dict) and e.get("zh"))
+    print("学习解析：音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 例句 %d 条（含中文译文 %d 条）" % (
         stat["ipa"], stat["brk"], stat["near"], stat["ex"], stat["ex_zh"]))
     return stat
+
+
+def flat_text(x):
+    if isinstance(x, str):
+        return x
+    if isinstance(x, list):
+        return " ".join(flat_text(i) for i in x)
+    return " "
 
 
 def check_reading(reading):
@@ -170,13 +191,32 @@ def check_reading(reading):
         if len(parts) != 5:
             errors.append("阅读 %s 应有 5 个 Part，实际 %d" % (sid, len(parts)))
         total = 0
+        lens = {}
         for p in parts:
             label = "%s/%s" % (sid, p.get("key"))
             t = p.get("type")
             if not p.get("instr"):
                 errors.append("阅读 %s 缺说明" % label)
+            if t == "match":
+                n = sum(words(flat_text(x.get("body"))) for x in p.get("texts", []))
+                lens["P1"] = n
+                if not (250 <= n <= 350):
+                    errors.append("阅读 %s 四段合计 %d 词，超出真考篇幅 250–350" % (label, n))
+            elif t == "gaps":
+                n = words(flat_text(p.get("paragraphs", [])))
+                lens["P2"] = n
+                if not (450 <= n <= 550):
+                    errors.append("阅读 %s 短文 %d 词，超出真考篇幅 450–550" % (label, n))
+            elif t == "mcq":
+                n = words(flat_text(p.get("body", [])))
+                lens["P3"] = n
+                if not (450 <= n <= 550):
+                    errors.append("阅读 %s 短文 %d 词，超出真考篇幅 450–550" % (label, n))
             if t == "gaps":
-                ids = set(o[0] for o in p["options"])
+                oids = [o[0] for o in p["options"]]
+                if oids != list("ABCDEFG"):
+                    errors.append("阅读 %s 选项应为 A–G 七个句子，实际 %s" % (label, oids))
+                ids = set(oids)
                 gaps = []
                 for para in p["paragraphs"]:
                     for tok in para:
@@ -189,6 +229,11 @@ def check_reading(reading):
                         errors.append("阅读 %s 空 (%s) 答案不在选项内" % (label, g))
                     if not p.get("explain", {}).get(g):
                         errors.append("阅读 %s 空 (%s) 缺解析" % (label, g))
+                unused = [x for x in oids if x not in set(p["answers"].values())]
+                if len(unused) != 2:
+                    errors.append("阅读 %s 应有 2 个用不上的干扰句，实际 %d 个" % (label, len(unused)))
+                if "A–G" not in p.get("instr", ""):
+                    errors.append("阅读 %s 说明未写明 A–G 七个句子" % label)
                 total += len(gaps)
             elif t == "match":
                 tids = [x["id"] for x in p["texts"]]
@@ -209,16 +254,52 @@ def check_reading(reading):
                     else:
                         if not (0 <= it.get("a", -1) < len(it.get("opts", []))) or not it.get("why"):
                             errors.append("阅读 %s 题 %s 答案或解析有误" % (label, it.get("n")))
-                        if t == "cloze" and len(it.get("opts", [])) != 4:
-                            errors.append("阅读 %s 完形题 %s 不是四个选项" % (label, it.get("n")))
+                        if t in ("cloze", "mcq") and len(it.get("opts", [])) != 4:
+                            errors.append("阅读 %s 题 %s 不是四个选项" % (label, it.get("n")))
+                if t == "correct":
+                    nc = sum(1 for it in p["items"] if not it.get("ans"))
+                    if not (2 <= nc <= 4):
+                        errors.append("阅读 %s 改错题 CORRECT 行应为 2–4 行，实际 %d" % (label, nc))
                 total += len(p["items"])
             else:
                 errors.append("阅读 %s 题型未知：%s" % (label, t))
         if total != 45:
             errors.append("阅读 %s 总题数应为 45，实际 %d" % (sid, total))
         grand += total
-        print("阅读 %s：5 个 Part，%d 题" % (sid, total))
+        print("阅读 %s：5 个 Part，%d 题；篇幅 P1 %d / P2 %d / P3 %d 词" % (
+            sid, total, lens.get("P1", 0), lens.get("P2", 0), lens.get("P3", 0)))
     print("阅读：%d 套，共 %d 题" % (len(sets), grand))
+
+
+def check_reading_layout(rd):
+    """构建后门禁：完形 / 阅读选择两类题，各套答案序列互不相同，选项占比不过分偏斜。"""
+    sets = rd.get("sets", [])
+    for t in ("cloze", "mcq"):
+        seqs = {}
+        counts = [0, 0, 0, 0]
+        for st in sets:
+            hit = [p for p in st["parts"] if p.get("type") == t]
+            if not hit:
+                continue
+            part = hit[0]
+            seq = "".join("ABCD"[it["a"]] for it in part["items"])
+            if seq in seqs:
+                errors.append("阅读 %s/%s 答案序列与 %s 相同：%s" % (st["id"], t, seqs[seq], seq))
+            seqs[seq] = "%s/%s" % (st["id"], t)
+            n = len(seq)
+            for ch in seq:
+                counts["ABCD".index(ch)] += 1
+            for k in range(4):
+                share = seq.count("ABCD"[k]) / float(n)
+                if not (0.15 <= share <= 0.40):
+                    errors.append("阅读 %s/%s 选项 %s 占比 %.0f%% 超出 15–40%%" % (st["id"], t, "ABCD"[k], share * 100))
+        tot = float(sum(counts)) or 1.0
+        shares = [int(round(c * 100.0 / tot)) for c in counts]
+        for k in range(4):
+            if not (0.20 <= counts[k] / tot <= 0.30):
+                errors.append("阅读 %s 总体选项 %s 占比 %.1f%% 超出 20–30%%" % (t, "ABCD"[k], counts[k] * 100.0 / tot))
+        print("阅读 %s 答案分布：A/B/C/D = %s%%；%d 套序列互异：%s" % (
+            t, "/".join(str(x) for x in shares), len(seqs), "OK" if len(seqs) == len(sets) else "DUP"))
 
 
 def check_route(route):
@@ -371,17 +452,41 @@ def main():
                     errors.append("data.js 路线课数与源不一致")
                 if len(data["reading"].get("sets", [])) != len(reading["sets"]):
                     errors.append("data.js 阅读套数与源不一致")
+                check_reading_layout(data["reading"])
                 if len(data["listening"]["sets"]) != len(listening["sets"]):
                     errors.append("data.js 听力套数与源不一致")
-                if data.get("learning") != learning:
-                    errors.append("data.js 的 learning 与 learning.json 不一致，请重跑 build_data.py")
+                if "learning" in data:
+                    errors.append("data.js 仍内嵌 learning（应拆到 assets/learning.js 按需加载），请重跑 build_data.py")
+                lm = data.get("learningMeta") or {}
+                if lm.get("count") != len(learning) or lm.get("ipa") != len(learning):
+                    errors.append("data.js 的 learningMeta 统计与 learning.json 不一致，请重跑 build_data.py")
+                ex_all = sum(len(x.get("ex") or []) for x in learning.values() if isinstance(x, dict))
+                if lm.get("ex") != ex_all:
+                    errors.append("data.js 的 learningMeta.ex（%s）应为例句总条数 %d，请重跑 build_data.py" % (lm.get("ex"), ex_all))
                 print("data.js 词库：%d 条；路线 %d 课；阅读 %d 套；听力 %d 套；分组：%s" % (
                     len(v), len(data["route"]["lessons"]), len(data["reading"].get("sets", [])), len(data["listening"]["sets"]),
                     " ".join("%s=%d" % (k, g[k]["count"]) for k in g)))
         print("data.js：%.1f KB" % (os.path.getsize(BUNDLE) / 1024.0))
 
+    if not os.path.exists(LEARNING_BUNDLE):
+        errors.append("缺少 assets/learning.js，请运行 python scripts/build_data.py")
+    else:
+        lraw = open(LEARNING_BUNDLE, encoding="utf-8").read()
+        if not lraw.startswith("window.BEC_LEARNING = "):
+            errors.append("assets/learning.js 不是 build_data.py 生成的格式")
+        else:
+            try:
+                ldata = json.loads(lraw[len("window.BEC_LEARNING = "):].rstrip().rstrip(";"))
+            except ValueError as e:
+                errors.append("assets/learning.js 解析失败：%s" % e)
+                ldata = None
+            if ldata is not None and ldata != learning:
+                errors.append("assets/learning.js 与 learning.json 不一致，请重跑 build_data.py")
+        print("learning.js：%.1f KB（按需加载）" % (os.path.getsize(LEARNING_BUNDLE) / 1024.0))
+
     scan_forbid_dir()
     scan_forbid("assets/app.js")
+    scan_forbid("assets/learning.js")
     scan_forbid("index.html")
     scan_forbid("manifest.webmanifest")
     scan_forbid("sw.js")
