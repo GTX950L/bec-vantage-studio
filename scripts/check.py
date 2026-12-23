@@ -111,7 +111,7 @@ def check_learning(learning, vocab):
     if extra:
         errors.append("learning.json 出现词库外的 id：%s" % extra[:6])
     brk_types = {"pre", "root", "suf", "word"}
-    stat = {"ipa": 0, "brk": 0, "near": 0, "ex": 0, "ex_zh": 0}
+    stat = {"ipa": 0, "brk": 0, "near": 0, "syn": 0, "ex": 0, "ex_zh": 0}
     for k in ids:
         L = learning.get(k)
         if not isinstance(L, dict):
@@ -146,6 +146,26 @@ def check_learning(learning, vocab):
                     if not isinstance(n, dict) or n.get("id") not in idset or not n.get("en") or not n.get("tag"):
                         errors.append("词条 %s 的形近词项不合法：%r" % (k, n))
                 stat["near"] += 1
+        syn = L.get("syn")
+        if syn is not None:
+            if not isinstance(syn, list) or not syn:
+                errors.append("词条 %s 的 syn 不是非空数组" % k)
+            else:
+                seen = set()
+                for s in syn:
+                    if not isinstance(s, dict) or s.get("id") not in idset or not s.get("en"):
+                        errors.append("词条 %s 的近义词项不合法：%r" % (k, s))
+                    elif s["id"] == k:
+                        errors.append("词条 %s 的近义词不能是自身" % k)
+                    elif s["id"] in seen:
+                        errors.append("词条 %s 的近义词重复：%s" % (k, s["id"]))
+                    else:
+                        seen.add(s["id"])
+                # 与 near（形近 / 易混）不得重复列同一词
+                ndup = seen & set(n.get("id") for n in (near or []) if isinstance(n, dict))
+                if ndup:
+                    errors.append("词条 %s 的近义词与形近/易混词重复：%s" % (k, sorted(ndup)[:4]))
+                stat["syn"] += 1
         ex = L.get("ex")
         if not isinstance(ex, list) or not ex:
             errors.append("词条 %s 没有例句" % k)
@@ -167,8 +187,8 @@ def check_learning(learning, vocab):
                     errors.append("词条 %s 例句不合格（疑似中文解析 / 残句 / 模板 / 罗列）：%s" % (k, s[:60]))
         stat["ex"] += len(ex)
         stat["ex_zh"] += sum(1 for e in ex if isinstance(e, dict) and e.get("zh"))
-    print("学习解析：音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 例句 %d 条（含中文译文 %d 条）" % (
-        stat["ipa"], stat["brk"], stat["near"], stat["ex"], stat["ex_zh"]))
+    print("学习解析：音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 近义词 %d · 例句 %d 条（含中文译文 %d 条）" % (
+        stat["ipa"], stat["brk"], stat["near"], stat["syn"], stat["ex"], stat["ex_zh"]))
     return stat
 
 
@@ -460,6 +480,10 @@ def main():
                 lm = data.get("learningMeta") or {}
                 if lm.get("count") != len(learning) or lm.get("ipa") != len(learning):
                     errors.append("data.js 的 learningMeta 统计与 learning.json 不一致，请重跑 build_data.py")
+                syn_all = sum(1 for x in learning.values() if isinstance(x, dict) and x.get("syn"))
+                near_all = sum(1 for x in learning.values() if isinstance(x, dict) and x.get("near"))
+                if lm.get("syn") != syn_all or lm.get("near") != near_all:
+                    errors.append("data.js 的 learningMeta.syn/near 与 learning.json 不一致（应为 %s/%s），请重跑 build_data.py" % (syn_all, near_all))
                 ex_all = sum(len(x.get("ex") or []) for x in learning.values() if isinstance(x, dict))
                 if lm.get("ex") != ex_all:
                     errors.append("data.js 的 learningMeta.ex（%s）应为例句总条数 %d，请重跑 build_data.py" % (lm.get("ex"), ex_all))

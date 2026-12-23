@@ -104,6 +104,7 @@ def build_learning(learning, vocab):
       ipa   英式音标，形如 /ˈɪntrəst/
       brk   构词拆解或短语逐词释义：[[type, text, gloss], ...]，type ∈ pre / root / suf / word
       near  形近 / 易混词：[{ id, en, tag }]，id 必须能在词库里找到
+      syn   近义词：[{ id, en }]，id 必须能在词库里找到，且不能是词条自身
       ex    例句：至少 1 条，en 非空；zh 只在自编例句里出现；src 为出处标签
     """
     problems = []
@@ -117,7 +118,7 @@ def build_learning(learning, vocab):
     if extra:
         problems.append(("learning-extra", len(extra), extra[:5]))
     brk_types = {"pre", "root", "suf", "word"}
-    stat = {"ipa": 0, "brk": 0, "near": 0, "ex": 0, "exEntries": 0}
+    stat = {"ipa": 0, "brk": 0, "near": 0, "syn": 0, "ex": 0, "exEntries": 0}
     for k, L in learning.items():
         if not isinstance(L, dict):
             problems.append(("learning-entry", k))
@@ -150,6 +151,19 @@ def build_learning(learning, vocab):
                     if not isinstance(n, dict) or n.get("id") not in ids or not n.get("en") or not n.get("tag"):
                         problems.append(("learning-near-item", k, n))
                 stat["near"] += 1
+        syn = L.get("syn")
+        if syn is not None:
+            if not isinstance(syn, list) or not syn:
+                problems.append(("learning-syn", k))
+            else:
+                seen = set()
+                for s in syn:
+                    if (not isinstance(s, dict) or s.get("id") not in ids or not s.get("en")
+                            or s.get("id") == k or s.get("id") in seen):
+                        problems.append(("learning-syn-item", k, s))
+                    else:
+                        seen.add(s.get("id"))
+                stat["syn"] += 1
         ex = L.get("ex")
         if not isinstance(ex, list) or not ex:
             problems.append(("learning-ex-missing", k))
@@ -427,6 +441,7 @@ def main():
         "ipa": sum(1 for v in learning.values() if isinstance(v, dict) and v.get("ipa")),
         "brk": sum(1 for v in learning.values() if isinstance(v, dict) and v.get("brk")),
         "near": sum(1 for v in learning.values() if isinstance(v, dict) and v.get("near")),
+        "syn": sum(1 for v in learning.values() if isinstance(v, dict) and v.get("syn")),
         "ex": sum(len(v.get("ex") or []) for v in learning.values() if isinstance(v, dict)),
         "exZh": sum(1 for v in learning.values() if isinstance(v, dict) for e in (v.get("ex") or []) if e.get("zh")),
         "file": "assets/learning.js",
@@ -482,8 +497,8 @@ def main():
     print("vocab:", len(vocab), dict(c))
     print("  groups:", {k: v["count"] for k, v in groups.items()})
     print("  themes:", len(themes), "topics:", len(topics), "dup ids:", dup_ids[:5])
-    print("learning: 音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 例句 %d 条（%d 条词条）" % (
-        lnstat["ipa"], lnstat["brk"], lnstat["near"], lnstat["ex"], lnstat["exEntries"]))
+    print("learning: 音标 %d · 构词/逐词拆解 %d · 形近易混 %d · 近义词 %d · 例句 %d 条（%d 条词条）" % (
+        lnstat["ipa"], lnstat["brk"], lnstat["near"], lnstat["syn"], lnstat["ex"], lnstat["exEntries"]))
     print("route:", len(route["lessons"]), "lessons; quiz items:", sum(len(l["quiz"]) for l in route["lessons"]))
     print("reading:", len(reading["sets"]), "sets;", data["reading"]["questionCount"], "questions; per set:", [s["questionCount"] for s in reading["sets"]])
     print("listening:", len(listening["sets"]), "sets;", data["listening"]["questionCount"], "questions")

@@ -1125,7 +1125,7 @@
     });
     cats.push(['wrong', '错词本 ' + wrongCount()]);
     var s = stats();
-    var lc = D.learningMeta || { ipa: 0, brk: 0, near: 0 };
+    var lc = D.learningMeta || { ipa: 0, brk: 0, near: 0, syn: 0 };
     ensureLearning(); // 词库页打开后在后台预取学习解析（assets/learning.js），点词条时不必等
     var topicRow = ui.vcat === 'topic' ? '<div class="vocab-bar" style="margin-top:-4px">' +
       '<button class="chip ' + (!ui.vtopic ? 'on' : '') + '" data-act="vtopic" data-v="">全部主题</button>' +
@@ -1142,7 +1142,7 @@
       '<div class="card">' +
         '<h2 class="sec">词库 · ' + D.vocab.length + ' 条</h2>' +
         '<p class="lead">核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、高频短语 ' + D.groups.exam.count + '，再加按 14 个商务主题归类的商务主题词 ' + D.groups.theme.count + ' 条，合计 ' + D.vocab.length + ' 条。全部词条为本站自编释义（原创）。已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b>。</p>' +
-        '<p class="small muted" style="margin:-4px 0 10px">每条词条都带<b>学习解析</b>：' + lc.ipa + ' 条英式音标、' + (lc.ex || D.vocab.length) + ' 条例句（含译文与出处），其中 ' + lc.brk + ' 条有构词拆解或短语逐词释义、' + lc.near + ' 条列有形近 / 易混词。点词条任意位置即可打开。</p>' +
+        '<p class="small muted" style="margin:-4px 0 10px">每条词条都带<b>学习解析</b>：' + lc.ipa + ' 条英式音标、' + (lc.ex || D.vocab.length) + ' 条例句（含译文与出处），其中 ' + lc.brk + ' 条有构词拆解或短语逐词释义、' + lc.syn + ' 条列有近义词、' + lc.near + ' 条列有形近 / 易混词。点词条任意位置即可打开。</p>' +
         '<div class="vocab-bar">' + cats.map(function (c) {
           return '<button class="chip ' + (ui.vcat === c[0] ? 'on' : '') + '" data-act="vcat" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
         }).join('') +
@@ -1203,7 +1203,7 @@
       if (r && !known) stage = r.lvl > 0 ? ' <span class="pill gray">复习 ' + r.lvl + '/3</span>' : ' <span class="pill warn">待重学</span>';
       return '<tr class="vrow' + (known ? ' known' : '') + '" data-act="vdetail" data-v="' + it.id + '">' +
         '<td><button class="star ' + (known ? 'on' : '') + '" data-act="star" data-v="' + it.id + '" title="直接标为已掌握（跳过复习）" aria-label="标为已掌握">' + (known ? '★' : '☆') + '</button></td>' +
-        '<td class="en"><button class="ven" data-act="vdetail" data-v="' + it.id + '" title="查看学习解析：音标 · 构词 · 形近词 · 例句" aria-label="查看 ' + esc(it.en) + ' 的学习解析"><span class="ven-t" lang="en-GB">' + esc(it.en) + '</span>' + (posTag(it) ? ' ' + posTag(it) : '') + '<span class="ven-i">解析</span></button></td>' +
+        '<td class="en"><button class="ven" data-act="vdetail" data-v="' + it.id + '" title="查看学习解析：音标 · 构词 · 近义词 · 形近词 · 例句" aria-label="查看 ' + esc(it.en) + ' 的学习解析"><span class="ven-t" lang="en-GB">' + esc(it.en) + '</span>' + (posTag(it) ? ' ' + posTag(it) : '') + '<span class="ven-i">解析</span></button></td>' +
         '<td class="zh">' + esc(it.zh) + stage + '</td>' +
         '<td class="src">' + esc(srcLabel(it)) + '</td></tr>';
     }).join('');
@@ -1287,7 +1287,7 @@
 
   function detailHTML(it) {
     var L = learnOf(it.id) || {};
-    var brk = L.brk || [], near = L.near || [], ex = L.ex || [];
+    var brk = L.brk || [], near = L.near || [], ex = L.ex || [], syn = L.syn || [];
     var phrase = isPhraseEntry(it);
     var allWord = brk.length && brk.every(function (p) { return p[0] === 'word'; });
     var h = '<div class="vdet-head">' +
@@ -1306,6 +1306,15 @@
         h += '<span class="brk ' + esc(p[0]) + '"><i>' + esc(BRK_LABEL[p[0]] || p[0]) + '</i><b lang="en-GB">' + esc(p[1]) + '</b><em>' + esc(p[2]) + '</em></span>';
       });
       h += '</div>' + (phrase ? '' : '<div class="dsec-note">按前缀 / 词根 / 后缀拆分，帮助记忆词形；词义以整词释义为准。</div>') + '</div>';
+    }
+    if (syn.length) {
+      h += '<div class="dsec"><div class="dsec-t">近义词<span class="dsec-hint">意思相近，点一下切换查看</span></div><div class="nears syns">';
+      syn.forEach(function (n) {
+        var t = vocabById(n.id);
+        var ne = t ? t.en : n.en;
+        h += '<button class="near syn" data-act="vdet-go" data-v="' + esc(n.id) + '" title="查看 ' + esc(ne) + ' 的学习解析"><b lang="en-GB">' + esc(ne) + '</b><span>' + esc(t ? t.zh : '') + '</span><i>近义</i></button>';
+      });
+      h += '</div></div>';
     }
     if (near.length) {
       h += '<div class="dsec"><div class="dsec-t">形近 / 易混词<span class="dsec-hint">点一下切换查看</span></div><div class="nears">';
@@ -1356,7 +1365,7 @@
           (ui.dstack.length ? '<button class="btn ghost sm" data-act="vdet-back">‹ 返回上一个</button>' : '') +
           '<button class="btn ghost sm vdet-x" data-act="vdet-close" aria-label="关闭解析">✕ 关闭</button>' +
         '</div>' +
-        '<div class="vdet-body">' + (LEARN ? detailHTML(it) : '<div class="small muted vdet-loading">正在加载学习解析（音标 · 构词拆解 · 形近词 · 例句）…</div>') + '</div>' +
+        '<div class="vdet-body">' + (LEARN ? detailHTML(it) : '<div class="small muted vdet-loading">正在加载学习解析（音标 · 构词拆解 · 近义词 · 形近词 · 例句）…</div>') + '</div>' +
       '</div>';
     el.classList.add('on');
     document.body.classList.add('vdet-on');
@@ -2616,6 +2625,7 @@
   /* ---------------- render ---------------- */
   function render() {
     ensureDaily();
+    document.body.setAttribute('data-tab', ui.tab);
     renderTabs();
     applyTitle();
     app.innerHTML = views[ui.tab]();
