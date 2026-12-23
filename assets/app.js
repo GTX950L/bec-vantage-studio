@@ -1284,7 +1284,8 @@
       h += '<div class="dsec"><div class="dsec-t">形近 / 易混词<span class="dsec-hint">点一下切换查看</span></div><div class="nears">';
       near.forEach(function (n) {
         var t = vocabById(n.id);
-        h += '<button class="near' + (n.tag === '易混' ? ' conf' : '') + '" data-act="vdet-go" data-v="' + esc(n.id) + '" title="查看 ' + esc(n.en) + ' 的学习解析"><b lang="en-GB">' + esc(n.en) + '</b><span>' + esc(t ? t.zh : '') + '</span><i>' + esc(n.tag) + '</i></button>';
+        var ne = t ? t.en : n.en;
+        h += '<button class="near' + (n.tag === '易混' ? ' conf' : '') + '" data-act="vdet-go" data-v="' + esc(n.id) + '" title="查看 ' + esc(ne) + ' 的学习解析"><b lang="en-GB">' + esc(ne) + '</b><span>' + esc(t ? t.zh : '') + '</span><i>' + esc(n.tag) + '</i></button>';
       });
       h += '</div></div>';
     }
