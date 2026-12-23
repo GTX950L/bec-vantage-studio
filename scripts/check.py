@@ -6,7 +6,7 @@
 检查项：
   1. 词库 data/source/vocab.json：条数、释义、id 唯一、origin 必填为「原创」、分类与主题合法
   2. 写作范文：词数落在 40–50 / 120–140 区间
-  3. 阅读：5 个 Part 共 45 题，每个答案 / 解析齐全且选项合法
+  3. 阅读：2 套，每套 5 个 Part 共 45 题，每个答案 / 解析齐全且选项合法
   4. 学习路线：18 课，每课有讲义、例句与小练，小练答案合法
   5. 听力：每套 3 个部分 30 题，答案 / 解析齐全
   6. 口语：Part 2 话题数 > 0
@@ -96,53 +96,65 @@ def check_vocab(vocab):
 
 
 def check_reading(reading):
-    parts = reading.get("parts", [])
-    if len(parts) != 5:
-        errors.append("阅读应有 5 个 Part，实际 %d" % len(parts))
-    total = 0
-    for p in parts:
-        t = p.get("type")
-        if not p.get("instr"):
-            errors.append("阅读 %s 缺说明" % p.get("key"))
-        if t == "gaps":
-            ids = set(o[0] for o in p["options"])
-            gaps = []
-            for para in p["paragraphs"]:
-                for tok in para:
-                    if isinstance(tok, dict) and "gap" in tok:
-                        gaps.append(str(tok["gap"]))
-            if sorted(gaps) != sorted(p["answers"].keys()):
-                errors.append("阅读 %s 空号与答案不匹配：%s vs %s" % (p["key"], gaps, sorted(p["answers"].keys())))
-            for g in gaps:
-                if p["answers"].get(g) not in ids:
-                    errors.append("阅读 %s 空 (%s) 答案不在选项内" % (p["key"], g))
-                if not p.get("explain", {}).get(g):
-                    errors.append("阅读 %s 空 (%s) 缺解析" % (p["key"], g))
-            total += len(gaps)
-        elif t == "match":
-            ids = set(x["id"] for x in p["texts"])
-            for it in p["items"]:
-                if it.get("ans") not in ids or not it.get("why"):
-                    errors.append("阅读 %s 题 %s 答案或解析有误" % (p["key"], it.get("n")))
-            total += len(p["items"])
-        elif t in ("mcq", "cloze", "correct"):
-            for it in p["items"]:
-                if t == "correct":
-                    if "ans" not in it or not it.get("why"):
-                        errors.append("阅读 %s 题 %s 缺答案或解析" % (p["key"], it.get("n")))
-                    elif it["ans"] and not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
-                        errors.append("阅读 %s 题 %s 的多余词不在句子里：%s" % (p["key"], it.get("n"), it["ans"]))
-                else:
-                    if not (0 <= it.get("a", -1) < len(it.get("opts", []))) or not it.get("why"):
-                        errors.append("阅读 %s 题 %s 答案或解析有误" % (p["key"], it.get("n")))
-                    if t == "cloze" and len(it.get("opts", [])) != 4:
-                        errors.append("阅读 %s 完形题 %s 不是四个选项" % (p["key"], it.get("n")))
-            total += len(p["items"])
-        else:
-            errors.append("阅读 %s 题型未知：%s" % (p.get("key"), t))
-    if total != 45:
-        errors.append("阅读总题数应为 45，实际 %d" % total)
-    print("阅读：%d 个 Part，%d 题" % (len(parts), total))
+    sets = reading.get("sets", [])
+    if not sets:
+        errors.append("阅读没有模拟套")
+    grand = 0
+    for st in sets:
+        parts = st.get("parts", [])
+        sid = st.get("id")
+        if len(parts) != 5:
+            errors.append("阅读 %s 应有 5 个 Part，实际 %d" % (sid, len(parts)))
+        total = 0
+        for p in parts:
+            label = "%s/%s" % (sid, p.get("key"))
+            t = p.get("type")
+            if not p.get("instr"):
+                errors.append("阅读 %s 缺说明" % label)
+            if t == "gaps":
+                ids = set(o[0] for o in p["options"])
+                gaps = []
+                for para in p["paragraphs"]:
+                    for tok in para:
+                        if isinstance(tok, dict) and "gap" in tok:
+                            gaps.append(str(tok["gap"]))
+                if sorted(gaps) != sorted(p["answers"].keys()):
+                    errors.append("阅读 %s 空号与答案不匹配：%s vs %s" % (label, gaps, sorted(p["answers"].keys())))
+                for g in gaps:
+                    if p["answers"].get(g) not in ids:
+                        errors.append("阅读 %s 空 (%s) 答案不在选项内" % (label, g))
+                    if not p.get("explain", {}).get(g):
+                        errors.append("阅读 %s 空 (%s) 缺解析" % (label, g))
+                total += len(gaps)
+            elif t == "match":
+                tids = [x["id"] for x in p["texts"]]
+                if tids != ["A", "B", "C", "D"]:
+                    errors.append("阅读 %s 应为四段短文 A–D，实际 %s" % (label, tids))
+                ids = set(tids)
+                for it in p["items"]:
+                    if it.get("ans") not in ids or not it.get("why"):
+                        errors.append("阅读 %s 题 %s 答案或解析有误" % (label, it.get("n")))
+                total += len(p["items"])
+            elif t in ("mcq", "cloze", "correct"):
+                for it in p["items"]:
+                    if t == "correct":
+                        if "ans" not in it or not it.get("why"):
+                            errors.append("阅读 %s 题 %s 缺答案或解析" % (label, it.get("n")))
+                        elif it["ans"] and not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
+                            errors.append("阅读 %s 题 %s 的多余词不在句子里：%s" % (label, it.get("n"), it["ans"]))
+                    else:
+                        if not (0 <= it.get("a", -1) < len(it.get("opts", []))) or not it.get("why"):
+                            errors.append("阅读 %s 题 %s 答案或解析有误" % (label, it.get("n")))
+                        if t == "cloze" and len(it.get("opts", [])) != 4:
+                            errors.append("阅读 %s 完形题 %s 不是四个选项" % (label, it.get("n")))
+                total += len(p["items"])
+            else:
+                errors.append("阅读 %s 题型未知：%s" % (label, t))
+        if total != 45:
+            errors.append("阅读 %s 总题数应为 45，实际 %d" % (sid, total))
+        grand += total
+        print("阅读 %s：5 个 Part，%d 题" % (sid, total))
+    print("阅读：%d 套，共 %d 题" % (len(sets), grand))
 
 
 def check_route(route):
@@ -274,12 +286,12 @@ def main():
                     errors.append("vocabThemes 不是 14 个主题或计数不符")
                 if len(data["route"]["lessons"]) != len(route["lessons"]):
                     errors.append("data.js 路线课数与源不一致")
-                if len(data["reading"]["parts"]) != 5:
-                    errors.append("data.js 阅读 Part 数不是 5")
+                if len(data["reading"].get("sets", [])) != len(reading["sets"]):
+                    errors.append("data.js 阅读套数与源不一致")
                 if len(data["listening"]["sets"]) != len(listening["sets"]):
                     errors.append("data.js 听力套数与源不一致")
-                print("data.js 词库：%d 条；路线 %d 课；阅读 %d Part；听力 %d 套；分组：%s" % (
-                    len(v), len(data["route"]["lessons"]), len(data["reading"]["parts"]), len(data["listening"]["sets"]),
+                print("data.js 词库：%d 条；路线 %d 课；阅读 %d 套；听力 %d 套；分组：%s" % (
+                    len(v), len(data["route"]["lessons"]), len(data["reading"].get("sets", [])), len(data["listening"]["sets"]),
                     " ".join("%s=%d" % (k, g[k]["count"]) for k in g)))
         print("data.js：%.1f KB" % (os.path.getsize(BUNDLE) / 1024.0))
 

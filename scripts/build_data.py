@@ -5,7 +5,7 @@
 数据源（全部在仓库内，不依赖任何本地抽取文件）：
   vocab.json      词库 3619 条（7 类：core / phrase / dept / job / exam / topic / theme）
   route.json      学习路线 18 课（自编讲义 + 小练）
-  reading.json    阅读 5 个 Part 共 45 题
+  reading.json    阅读模拟 2 套，每套 5 个 Part 共 45 题
   listening.json  听力模拟套（自编文本，浏览器语音合成播放）
   writing.json    写作题目与范文
   speaking.json   口语三个部分
@@ -159,74 +159,90 @@ def build_listening(listening):
 
 def build_reading(reading):
     problems = []
-    for part in reading["parts"]:
-        t = part["type"]
-        if t == "match":
-            ids = set(x["id"] for x in part["texts"])
-            for it in part["items"]:
-                if it.get("ans") not in ids:
-                    problems.append((part["key"], "match", it.get("n")))
-                if not it.get("why"):
-                    problems.append((part["key"], "why", it.get("n")))
-        elif t == "gaps":
-            opts = set(o[0] for o in part["options"])
-            gaps = []
-            for para in part["paragraphs"]:
-                for tok in para:
-                    if isinstance(tok, dict) and "gap" in tok:
-                        gaps.append(str(tok["gap"]))
-            if sorted(gaps) != sorted(part["answers"].keys()):
-                problems.append((part["key"], "gaps-mismatch", gaps, sorted(part["answers"].keys())))
-            for k, v in part["answers"].items():
-                if v not in opts:
-                    problems.append((part["key"], "gap-ans", k, v))
-                if not part.get("explain", {}).get(k):
-                    problems.append((part["key"], "gap-why", k))
-        elif t == "mcq":
-            for it in part["items"]:
-                if not (0 <= it.get("a", -1) < len(it.get("opts", []))):
-                    problems.append((part["key"], "mcq", it.get("n")))
-                if not it.get("why"):
-                    problems.append((part["key"], "why", it.get("n")))
-        elif t == "cloze":
-            # body 允许写成扁平 token 序列（段落之间是两个相邻字符串），这里统一折成段落数组
-            body = part["body"]
-            if not body or not isinstance(body[0], list):
-                paras, cur, prev_str = [], [], False
-                for tok in body:
-                    is_str = isinstance(tok, str)
-                    if is_str and prev_str:
-                        if cur:
-                            paras.append(cur)
-                        cur = []
-                    cur.append(tok)
-                    prev_str = is_str
-                if cur:
-                    paras.append(cur)
-                part["body"] = paras
-            gaps = []
-            for para in part["body"]:
-                for tok in para:
-                    if isinstance(tok, dict) and "gap" in tok:
-                        gaps.append(tok["gap"])
-            ns = [it["n"] for it in part["items"]]
-            if gaps != ns:
-                problems.append((part["key"], "cloze-gaps", gaps, ns))
-            for it in part["items"]:
-                if len(it.get("opts", [])) != 4 or not (0 <= it.get("a", -1) < 4):
-                    problems.append((part["key"], "cloze-opt", it.get("n")))
-                if not it.get("why"):
-                    problems.append((part["key"], "cloze-why", it.get("n")))
-        elif t == "correct":
-            for it in part["items"]:
-                if "ans" not in it or not it.get("why"):
-                    problems.append((part["key"], "correct", it.get("n")))
-                if it["ans"] and it["ans"].lower() not in it["text"].lower().split():
-                    # 允许标点相邻的情况，做一次宽松判断
-                    if not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
-                        problems.append((part["key"], "correct-word", it.get("n"), it["ans"]))
-        else:
-            problems.append((part["key"], "type", t))
+    sets = reading.get("sets", [])
+    if not sets:
+        problems.append(("reading", "no-sets"))
+    for st in sets:
+        sid = st.get("id")
+        parts = st.get("parts", [])
+        if len(parts) != 5:
+            problems.append((sid, "part-count", len(parts)))
+        nq = 0
+        for part in parts:
+            tag = "%s/%s" % (sid, part.get("key"))
+            t = part["type"]
+            if t == "match":
+                ids = set(x["id"] for x in part["texts"])
+                for it in part["items"]:
+                    if it.get("ans") not in ids:
+                        problems.append((tag, "match", it.get("n")))
+                    if not it.get("why"):
+                        problems.append((tag, "why", it.get("n")))
+                nq += len(part["items"])
+            elif t == "gaps":
+                opts = set(o[0] for o in part["options"])
+                gaps = []
+                for para in part["paragraphs"]:
+                    for tok in para:
+                        if isinstance(tok, dict) and "gap" in tok:
+                            gaps.append(str(tok["gap"]))
+                if sorted(gaps) != sorted(part["answers"].keys()):
+                    problems.append((tag, "gaps-mismatch", gaps, sorted(part["answers"].keys())))
+                for k, v in part["answers"].items():
+                    if v not in opts:
+                        problems.append((tag, "gap-ans", k, v))
+                    if not part.get("explain", {}).get(k):
+                        problems.append((tag, "gap-why", k))
+                nq += len(gaps)
+            elif t == "mcq":
+                for it in part["items"]:
+                    if not (0 <= it.get("a", -1) < len(it.get("opts", []))):
+                        problems.append((tag, "mcq", it.get("n")))
+                    if not it.get("why"):
+                        problems.append((tag, "why", it.get("n")))
+                nq += len(part["items"])
+            elif t == "cloze":
+                # body 允许写成扁平 token 序列（段落之间是两个相邻字符串），这里统一折成段落数组
+                body = part["body"]
+                if body and not isinstance(body[0], list):
+                    paras, cur, prev_str = [], [], False
+                    for tok in body:
+                        is_str = isinstance(tok, str)
+                        if is_str and prev_str:
+                            if cur:
+                                paras.append(cur)
+                            cur = []
+                        cur.append(tok)
+                        prev_str = is_str
+                    if cur:
+                        paras.append(cur)
+                    part["body"] = paras
+                gaps = []
+                for para in part["body"]:
+                    for tok in para:
+                        if isinstance(tok, dict) and "gap" in tok:
+                            gaps.append(tok["gap"])
+                ns = [it["n"] for it in part["items"]]
+                if gaps != ns:
+                    problems.append((tag, "cloze-gaps", gaps, ns))
+                for it in part["items"]:
+                    if len(it.get("opts", [])) != 4 or not (0 <= it.get("a", -1) < 4):
+                        problems.append((tag, "cloze-opt", it.get("n")))
+                    if not it.get("why"):
+                        problems.append((tag, "cloze-why", it.get("n")))
+                nq += len(ns)
+            elif t == "correct":
+                for it in part["items"]:
+                    if "ans" not in it or not it.get("why"):
+                        problems.append((tag, "correct", it.get("n")))
+                    if it["ans"] and it["ans"].lower() not in it["text"].lower().split():
+                        # 允许标点相邻的情况，做一次宽松判断
+                        if not re.search(r"\b" + re.escape(it["ans"]) + r"\b", it["text"], re.I):
+                            problems.append((tag, "correct-word", it.get("n"), it["ans"]))
+                nq += len(part["items"])
+            else:
+                problems.append((tag, "type", t))
+        st["questionCount"] = nq
     return problems
 
 
@@ -289,7 +305,13 @@ def main():
         "route": {"lessons": route["lessons"], "unitCount": len(route["lessons"])},
         "writing": writing,
         "speaking": speaking,
-        "reading": reading,
+        "reading": {
+            "sets": reading["sets"],
+            "proofreadTips": reading["proofreadTips"],
+            "tips": reading["tips"],
+            "setCount": len(reading["sets"]),
+            "questionCount": sum(s["questionCount"] for s in reading["sets"]),
+        },
         "listening": {
             "method": listening["method"],
             "notes": listening["notes"],
@@ -316,7 +338,7 @@ def main():
     print("  groups:", {k: v["count"] for k, v in groups.items()})
     print("  themes:", len(themes), "topics:", len(topics), "dup ids:", dup_ids[:5])
     print("route:", len(route["lessons"]), "lessons; quiz items:", sum(len(l["quiz"]) for l in route["lessons"]))
-    print("reading:", len(reading["parts"]), "parts; items:", sum(len(p.get("items", [])) if p["type"] != "gaps" else len(p.get("answers", {})) for p in reading["parts"]))
+    print("reading:", len(reading["sets"]), "sets;", data["reading"]["questionCount"], "questions; per set:", [s["questionCount"] for s in reading["sets"]])
     print("listening:", len(listening["sets"]), "sets;", data["listening"]["questionCount"], "questions")
     for m in writing["models"]:
         print("model", m["part"], m["kind"], "words:", m["words"], "OK" if m["inRange"] else "OUT OF RANGE")

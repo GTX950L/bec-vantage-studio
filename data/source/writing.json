@@ -1,613 +1,624 @@
 {
- "templates": [
-  {
-   "id": "memo",
-   "name": "备忘录 Memo",
-   "use": "公司内部，通常给一个人或全体员工",
-   "format": "To: All staff\nFrom: [Your name, position]\nDate: [Date]\nSubject: [Topic]\n\n[Body: 2–3 short paragraphs]\n\n[Optional closing line]",
-   "note": "不用写 Dear，开头就是 To / From / Date / Subject；正文短，一段一个要点。"
-  },
-  {
-   "id": "email",
-   "name": "邮件 Email / 便条 Note",
-   "use": "公司内部：同事、上级、下属",
-   "format": "Subject: [Topic]\n\nDear [Name],\n[Open with the purpose in one sentence.]\n[Point 1. Point 2. Point 3.]\n[One closing sentence.]\n\nBest regards,\n[Your name]",
-   "note": "给上级用正式称呼 + 完整句；给同级可稍口语，但仍要礼貌、不用缩写。"
-  },
-  {
-   "id": "letter",
-   "name": "商务信函 Letter",
-   "use": "对外的客户、供应商、合作方",
-   "format": "Dear Mr / Ms [Surname],\n\n[Paragraph 1 – reason for writing]\n[Paragraph 2 – details / explanation]\n[Paragraph 3 – what you want the reader to do]\n\nYours sincerely,\n[Your name]\n[Position]",
-   "note": "知道姓氏用 Dear Mr/Ms X + Yours sincerely；不知道姓名用 Dear Sir or Madam + Yours faithfully。不写地址。"
-  },
-  {
-   "id": "report",
-   "name": "报告 Report",
-   "use": "调查、评估后陈述发现与结论",
-   "format": "[TITLE: e.g. Report on Staff Training Needs]\nIntroduction\nThe aim of this report is to …\nFindings\nIt was found that …\nConclusion\nIt can be concluded that …",
-   "note": "标题 + 小标题齐全；Findings 每点一段；以 Conclusion 结尾，不给行动建议。"
-  },
-  {
-   "id": "proposal",
-   "name": "建议书 Proposal",
-   "use": "提出方案并说服对方采纳",
-   "format": "[TITLE: e.g. Proposal for a Staff Wellbeing Programme]\nIntroduction\nThe aim of this proposal is to …\nFindings / Current situation\nAt present, …\nRecommendations\nIt is recommended that …",
-   "note": "与报告格式几乎一样，但结尾必须是 Recommendations（建议做什么）。"
-  }
- ],
- "banks": [
-  {
-   "id": "opening",
-   "name": "信函开头 · 说明事由",
-   "items": [
-    [
-     "I am writing to enquire about…",
-     "写信是想询问关于……"
-    ],
-    [
-     "I am writing in connection with…",
-     "写信是关于……"
-    ],
-    [
-     "I am writing with reference to your letter of [date]…",
-     "关于贵方某日来信……"
-    ],
-    [
-     "Thank you for your letter of [date], enquiring about…",
-     "感谢您某日询问……的来信"
-    ],
-    [
-     "Further to your letter of [date]…",
-     "继您某日来信之后……"
-    ],
-    [
-     "With regard to…",
-     "关于……"
-    ],
-    [
-     "I am writing to complain about…",
-     "写信是为了投诉……"
-    ],
-    [
-     "I am writing to apply for the position of…",
-     "写信申请……职位"
-    ]
-   ]
-  },
-  {
-   "id": "goodnews",
-   "name": "告知好消息",
-   "items": [
-    [
-     "I am pleased to tell you that…",
-     "很高兴地告诉你……"
-    ],
-    [
-     "I am delighted to inform you that…",
-     "很高兴地通知您……"
-    ],
-    [
-     "We are pleased to inform you that…",
-     "我们很高兴地通知您……"
-    ],
-    [
-     "We have pleasure in informing you that…",
-     "我们荣幸地通知您……"
-    ]
-   ]
-  },
-  {
-   "id": "badnews",
-   "name": "告知坏消息 / 遗憾",
-   "items": [
-    [
-     "I regret to tell you that…",
-     "很遗憾地告诉你……"
-    ],
-    [
-     "I am sorry to inform you that…",
-     "很抱歉地通知您……"
-    ],
-    [
-     "We regret that…",
-     "我们很遗憾……"
-    ],
-    [
-     "Unfortunately, due to…, I am unable to…",
-     "很遗憾，由于……，我无法……"
-    ]
-   ]
-  },
-  {
-   "id": "reason",
-   "name": "说明原因",
-   "items": [
-    [
-     "This was owing to…",
-     "这是因为……（多接不好的消息）"
-    ],
-    [
-     "Due to…",
-     "由于……"
-    ],
-    [
-     "As a result of…",
-     "由于……的结果"
-    ],
-    [
-     "Because of…",
-     "因为……"
-    ],
-    [
-     "This is justified by the fact that…",
-     "……这一事实说明了其合理性"
-    ]
-   ]
-  },
-  {
-   "id": "request",
-   "name": "提出请求 / 要求对方行动",
-   "items": [
-    [
-     "Please could you… as soon as possible.",
-     "请尽快……"
-    ],
-    [
-     "We would be grateful if you could… without delay.",
-     "如能尽快……，不胜感激"
-    ],
-    [
-     "We would appreciate it if you could… immediately.",
-     "如能立即……，我们将非常感激"
-    ],
-    [
-     "Could you kindly approve this request?",
-     "能否请您批准此请求？"
-    ],
-    [
-     "I would be grateful if you could let us know about…",
-     "烦请告知……"
-    ]
-   ]
-  },
-  {
-   "id": "closing",
-   "name": "结尾套语",
-   "items": [
-    [
-     "I look forward to hearing from you soon.",
-     "期待很快收到您的回复"
-    ],
-    [
-     "I look forward to receiving your reply / order.",
-     "期待收到您的答复／订单"
-    ],
-    [
-     "Please do not hesitate to contact me if you need any further information.",
-     "如需更多信息，请随时联系我"
-    ],
-    [
-     "If you have any further questions, please contact me on [extension].",
-     "如有问题请致电分机……"
-    ],
-    [
-     "Please let me know if you need any further information.",
-     "如需更多信息请告知"
-    ]
-   ]
-  },
-  {
-   "id": "invite",
-   "name": "邀请与回复",
-   "items": [
-    [
-     "We should be very pleased if you could…",
-     "如您能……我们将非常高兴"
-    ],
-    [
-     "We should be delighted if you could…",
-     "如您能……我们将深感荣幸"
-    ],
-    [
-     "I was delighted to receive your invitation to…",
-     "很高兴收到您……的邀请"
-    ],
-    [
-     "I do hope your schedule will allow you to accept our invitation.",
-     "希望您的时间允许您接受邀请"
-    ],
-    [
-     "Please let me know if you would prefer alternative dates.",
-     "如需改期请告知"
-    ],
-    [
-     "I would be very pleased to…",
-     "我很乐意……（接受）"
-    ]
-   ]
-  },
-  {
-   "id": "complain",
-   "name": "投诉与警告",
-   "items": [
-    [
-     "I am writing to complain about…",
-     "我写信投诉……"
-    ],
-    [
-     "I should like to draw your attention to the fact that…",
-     "我想提请您注意……"
-    ],
-    [
-     "I must point out that…",
-     "我必须指出……"
-    ],
-    [
-     "… does not perform as advertised.",
-     "……表现与宣传不符"
-    ],
-    [
-     "… was supposed to…",
-     "……本应……"
-    ],
-    [
-     "Unless…, we will be forced to…",
-     "除非……，否则我们将不得不……"
-    ],
-    [
-     "I am sure you will understand my disappointment.",
-     "相信您能理解我的失望"
-    ],
-    [
-     "Could you please refund my money?",
-     "能否请您退款？"
-    ]
-   ]
-  },
-  {
-   "id": "apology",
-   "name": "道歉四步",
-   "items": [
-    [
-     "We are deeply sorry for the delay in delivery.",
-     "对发货延误深表歉意"
-    ],
-    [
-     "Due to the delay from our supplier, …",
-     "由于供应商延误，……（承担责任并解释）"
-    ],
-    [
-     "I am pleased to inform you that your order is on the way.",
-     "很高兴告知您订单已在途中（补救）"
-    ],
-    [
-     "Again, please accept our sincere apologies for any inconvenience this has caused.",
-     "再次为造成的不便诚挚道歉"
-    ]
-   ]
-  },
-  {
-   "id": "report",
-   "name": "报告 / 建议书框架句",
-   "items": [
-    [
-     "The aim of this report is to…",
-     "本报告旨在……"
-    ],
-    [
-     "This report sets out to…",
-     "本报告旨在……"
-    ],
-    [
-     "The report is based on…",
-     "本报告基于……"
-    ],
-    [
-     "The key findings are outlined below.",
-     "主要发现概述如下"
-    ],
-    [
-     "According to the survey, …",
-     "根据调查，……"
-    ],
-    [
-     "Most people thought that…",
-     "多数人认为……"
-    ],
-    [
-     "A number of staff mentioned that…",
-     "一些员工提到……"
-    ],
-    [
-     "It can be concluded that…",
-     "可以得出结论……"
-    ],
-    [
-     "It is recommended that…",
-     "建议……"
-    ],
-    [
-     "We strongly recommend that…",
-     "我们强烈建议……"
-    ]
-   ]
-  },
-  {
-   "id": "small",
-   "name": "小作文 · 安排与征求",
-   "items": [
-    [
-     "I would like to hold a meeting on [day] about…",
-     "我想在某日就……开会"
-    ],
-    [
-     "How about a meeting on Friday at 10 am in my office?",
-     "周五上午 10 点在我办公室开会如何？"
-    ],
-    [
-     "Shall we meet on…?",
-     "我们……见面好吗？"
-    ],
-    [
-     "Please let me know if the time is convenient for you.",
-     "请告知该时间是否方便"
-    ],
-    [
-     "Would all staff note that…",
-     "请全体员工注意……"
-    ],
-    [
-     "You are reminded that…",
-     "提醒您……"
-    ],
-    [
-     "Please see the attached document for your reference.",
-     "请见附件供参考"
-    ],
-    [
-     "Your comments and suggestions are welcome.",
-     "欢迎提出意见和建议"
-    ]
-   ]
-  },
-  {
-   "id": "linking",
-   "name": "连接词（附例句）",
-   "items": [
-    [
-     "Although it is expensive, it is worth investing in.",
-     "让步：although + 从句"
-    ],
-    [
-     "In spite of / Despite the high cost, it is worth investing in.",
-     "让步：despite + 名词"
-    ],
-    [
-     "Domestic sales have been slow. However, exports have been booming.",
-     "转折：however 独立成句"
-    ],
-    [
-     "Domestic sales have been slow, whereas exports have been booming.",
-     "对比：whereas 连接两句"
-    ],
-    [
-     "As well as having good qualifications, she has lots of experience.",
-     "并列：as well as"
-    ],
-    [
-     "She has good qualifications. In addition / Moreover / Furthermore, she has lots of experience.",
-     "递进：in addition / moreover"
-    ],
-    [
-     "Because tomorrow is a public holiday, the office will be closed.",
-     "原因：because + 从句"
-    ],
-    [
-     "Tomorrow is a public holiday. Consequently, / As a result, the office will be closed.",
-     "结果：consequently / as a result"
-    ],
-    [
-     "The office will be closed tomorrow owing to the public holiday.",
-     "原因：owing to + 名词"
-    ],
-    [
-     "After investigating the matter thoroughly, they published their findings.",
-     "时间顺序：after doing"
-    ],
-    [
-     "In short, / On the whole, the new system has worked well.",
-     "总结：in short / on the whole"
-    ]
-   ]
-  },
-  {
-   "id": "chart",
-   "name": "图表描述词",
-   "items": [
-    [
-     "rise / grow / increase / go up (slightly, steadily)",
-     "上升"
-    ],
-    [
-     "fall / drop / decline / decrease / go down (sharply, gradually)",
-     "下降"
-    ],
-    [
-     "surge / soar / rocket / jump / leap",
-     "大幅上升"
-    ],
-    [
-     "plunge / plummet / slump / tumble / crash",
-     "大幅下降"
-    ],
-    [
-     "remain stable / level off / stay at the same level",
-     "持平"
-    ],
-    [
-     "peak / reach a peak / top out",
-     "达到峰值"
-    ],
-    [
-     "bottom out / reach the lowest point",
-     "触底"
-    ],
-    [
-     "recover / rebound / pick up",
-     "回升"
-    ],
-    [
-     "fluctuate sharply",
-     "剧烈波动"
-    ],
-    [
-     "a steady fall in X followed a sharp increase in Y",
-     "先降后升：X 平稳下降后 Y 大幅上升"
-    ],
-    [
-     "X increased slowly during [period] but fell sharply in [period].",
-     "先升后降"
-    ]
-   ]
-  }
- ],
- "models": [
-  {
-   "part": 1,
-   "kind": "Email",
-   "task": "You work for an export company. Your manager, Ms Chen, is going to visit a supplier next week. Write an email to her: saying which day you have booked for the visit; explaining why the day had to be changed; asking her to confirm who will travel with her.",
-   "answer": "Subject: Supplier visit – date confirmed\n\nDear Ms Chen,\n\nI have booked the visit to our supplier for Tuesday 14 May. The original date had to be changed because their factory will be closed for maintenance that week. Please confirm whether Mr Li will travel with you.\n\nBest regards,\nWang",
-   "notes": [
-    "三句话对应三个要点：日期 / 原因 / 确认同行人。",
-    "没有寒暄，开头直接交代目的，符合 40–50 词限制。",
-    "对上级用 Dear Ms Chen + Best regards，语气正式但不冗长。"
-   ]
-  },
-  {
-   "part": 1,
-   "kind": "Memo",
-   "task": "You are the office manager. The monthly team meeting has to be moved. Write a memo to all staff: giving the new date and time; explaining the reason for the change; telling them what to prepare.",
-   "answer": "To: All staff\nFrom: Office Manager\nDate: 3 June\nSubject: Team meeting moved\n\nThe monthly team meeting will now be held on Friday 7 June at 10 am in Room 2. Thursday is not possible because a client is visiting. Please bring your sales figures.",
-   "notes": [
-    "Memo 不写 Dear，用 To / From / Date / Subject 四行头。",
-    "三个要点各一句，第一句就点出「改期」。",
-    "结尾具体要求要带什么材料，而不是空泛的「准时参加」。"
-   ]
-  },
-  {
-   "part": 2,
-   "kind": "Letter",
-   "task": "A customer, Ms Patel, wrote to complain that her order arrived two weeks late. Write a letter to her: apologising for the delay; explaining what caused it; saying what you will do to make sure it does not happen again; offering a small compensation.",
-   "answer": "Dear Ms Patel,\n\nThank you for your letter of 12 May. I am very sorry that your order arrived two weeks late, and I fully understand your frustration.\n\nThe delay was caused by a production problem at our factory, which we have now resolved. Unfortunately, one of our machines had to be repaired, and this affected several orders. To prevent this from happening again, we have introduced a weekly check on all delivery dates and employed an extra member of staff in the dispatch team.\n\nAs a small gesture of goodwill, we would like to offer you a 10% discount on your next order.\n\nAgain, please accept our sincere apologies for the inconvenience this has caused.\n\nYours sincerely,\nSarah Lee\nCustomer Service Manager",
-   "notes": [
-    "四段对应四个要点：道歉 → 原因 → 改进措施 → 补偿。",
-    "称呼与结尾配对：Dear Ms Patel / Yours sincerely。",
-    "道歉信顺序：先谢来函 → 道歉 → 解释 → 补救 → 再次道歉。"
-   ]
-  },
-  {
-   "part": 2,
-   "kind": "Report",
-   "task": "Your company wants to know why staff turnover has increased. Write a report for the management team: describing the main findings of a staff survey; explaining the two main reasons; giving your conclusion.",
-   "answer": "Report on Staff Turnover\n\nIntroduction\nThe aim of this report is to summarise the findings of a recent survey into the reasons for rising staff turnover.\n\nFindings\nSixty per cent of the staff who replied said that they were unhappy with their pay, especially those who had worked for the company for more than three years. In addition, many younger employees mentioned that they could see no clear promotion opportunities in the near future. Most people also felt that their workload had increased over the past year.\n\nConclusion\nIt can be concluded that low pay and limited career development are the main reasons why employees are leaving. Unless these issues are addressed, turnover is likely to remain high and recruitment costs will continue to rise.",
-   "notes": [
-    "报告格式：标题 + Introduction + Findings + Conclusion。",
-    "Findings 用调查数据（sixty per cent / many / most）支撑，不编造原因。",
-    "报告以 Conclusion 结尾，不写 recommendation——那是建议书的事。"
-   ]
-  },
-  {
-   "part": 2,
-   "kind": "Proposal",
-   "task": "Your office manager is considering a staff wellbeing programme. Write a proposal for her: explaining the current situation; recommending two activities; saying how the success of the programme could be measured.",
-   "answer": "Proposal for a Staff Wellbeing Programme\n\nIntroduction\nThe aim of this proposal is to suggest ways of improving staff health and reducing absence.\n\nCurrent situation\nAt present, 15 per cent of staff take more than ten sick days a year, and many say they feel stressed by long working hours and heavy workloads.\n\nRecommendations\nIt is recommended that the company offer a free weekly exercise class at lunchtime. In addition, we suggest providing a quiet room where employees can rest during breaks. Success could be measured by comparing absence rates and staff satisfaction before and after the programme, and the whole scheme should be reviewed after six months.\n\nIt is hoped that these measures will lead to a healthier and more productive workforce.",
-   "notes": [
-    "建议书格式：Introduction + Current situation + Recommendations。",
-    "建议用 It is recommended that… / we suggest… 句式。",
-    "每条建议都回答「怎么做」和「怎么衡量」，不只是喊口号。"
-   ]
-  }
- ],
- "prompts": [
-  {
-   "id": "p1",
-   "part": 1,
-   "kind": "Email",
-   "scene": "You are a sales assistant at a small furniture company. Your colleague Tom asked you to check the delivery dates for a customer.",
-   "points": [
-    "confirm that the goods will arrive on Friday",
-    "explain that one item is out of stock",
-    "suggest a different colour as an alternative"
-   ],
-   "min": 40,
-   "max": 50
-  },
-  {
-   "id": "p2",
-   "part": 1,
-   "kind": "Memo",
-   "scene": "You are the manager of a busy hotel. You need to tell all staff about a change to the staff training day.",
-   "points": [
-    "state the new date and time",
-    "give the reason for the change",
-    "tell staff what to bring"
-   ],
-   "min": 40,
-   "max": 50
-  },
-  {
-   "id": "p3",
-   "part": 1,
-   "kind": "Note",
-   "scene": "You are the assistant to the director of a software company. She is going to a trade fair in Shanghai.",
-   "points": [
-    "say when she should leave and return",
-    "ask her to confirm which hotel to book",
-    "remind her to take her passport"
-   ],
-   "min": 40,
-   "max": 50
-  },
-  {
-   "id": "p4",
-   "part": 2,
-   "kind": "Letter",
-   "scene": "You received a complaint from a customer, Mr Brown, whose laptop was repaired late and not properly. Write a letter to him.",
-   "points": [
-    "apologise for the delay",
-    "explain the reason",
-    "say what you will do to put it right",
-    "offer a small compensation"
-   ],
-   "min": 120,
-   "max": 140
-  },
-  {
-   "id": "p5",
-   "part": 2,
-   "kind": "Report",
-   "scene": "Your company is thinking about opening a staff canteen. Write a report for the management team based on a survey of employees.",
-   "points": [
-    "describe the main findings of the survey",
-    "explain what staff want most",
-    "conclude whether a canteen would be worthwhile"
-   ],
-   "min": 120,
-   "max": 140
-  },
-  {
-   "id": "p6",
-   "part": 2,
-   "kind": "Proposal",
-   "scene": "Your department wants to reduce the amount of paper it uses. Write a proposal for your manager.",
-   "points": [
-    "describe the current situation",
-    "recommend two practical changes",
-    "explain the benefits of the changes"
-   ],
-   "min": 120,
-   "max": 140
-  }
- ]
+  "templates": [
+    {
+      "id": "memo",
+      "name": "备忘录 Memo",
+      "use": "公司内部，通常给一个人或全体员工",
+      "format": "To: All staff\nFrom: [Your name, position]\nDate: [Date]\nSubject: [Topic]\n\n[Body: 2–3 short paragraphs]\n\n[Optional closing line]",
+      "note": "不用写 Dear，开头就是 To / From / Date / Subject；正文短，一段一个要点。"
+    },
+    {
+      "id": "email",
+      "name": "邮件 Email / 便条 Note",
+      "use": "公司内部：同事、上级、下属",
+      "format": "Subject: [Topic]\n\nDear [Name],\n[Open with the purpose in one sentence.]\n[Point 1. Point 2. Point 3.]\n[One closing sentence.]\n\nBest regards,\n[Your name]",
+      "note": "给上级用正式称呼 + 完整句；给同级可稍口语，但仍要礼貌、不用缩写。"
+    },
+    {
+      "id": "letter",
+      "name": "商务信函 Letter",
+      "use": "对外的客户、供应商、合作方",
+      "format": "Dear Mr / Ms [Surname],\n\n[Paragraph 1 – reason for writing]\n[Paragraph 2 – details / explanation]\n[Paragraph 3 – what you want the reader to do]\n\nYours sincerely,\n[Your name]\n[Position]",
+      "note": "知道姓氏用 Dear Mr/Ms X + Yours sincerely；不知道姓名用 Dear Sir or Madam + Yours faithfully。不写地址。"
+    },
+    {
+      "id": "report",
+      "name": "报告 Report",
+      "use": "调查、评估后陈述发现与结论",
+      "format": "[TITLE: e.g. Report on Staff Training Needs]\nIntroduction\nThe aim of this report is to …\nFindings\nIt was found that …\nConclusion\nIt can be concluded that …",
+      "note": "标题 + 小标题齐全；Findings 每点一段；以 Conclusion 结尾，不给行动建议。"
+    },
+    {
+      "id": "proposal",
+      "name": "建议书 Proposal",
+      "use": "提出方案并说服对方采纳",
+      "format": "[TITLE: e.g. Proposal for a Staff Wellbeing Programme]\nIntroduction\nThe aim of this proposal is to …\nFindings / Current situation\nAt present, …\nRecommendations\nIt is recommended that …",
+      "note": "与报告格式几乎一样，但结尾必须是 Recommendations（建议做什么）。"
+    }
+  ],
+  "banks": [
+    {
+      "id": "opening",
+      "name": "信函开头 · 说明事由",
+      "items": [
+        [
+          "I am writing to enquire about…",
+          "写信是想询问关于……"
+        ],
+        [
+          "I am writing in connection with…",
+          "写信是关于……"
+        ],
+        [
+          "I am writing with reference to your letter of [date]…",
+          "关于贵方某日来信……"
+        ],
+        [
+          "Thank you for your letter of [date], enquiring about…",
+          "感谢您某日询问……的来信"
+        ],
+        [
+          "Further to your letter of [date]…",
+          "继您某日来信之后……"
+        ],
+        [
+          "With regard to…",
+          "关于……"
+        ],
+        [
+          "I am writing to complain about…",
+          "写信是为了投诉……"
+        ],
+        [
+          "I am writing to apply for the position of…",
+          "写信申请……职位"
+        ]
+      ]
+    },
+    {
+      "id": "goodnews",
+      "name": "告知好消息",
+      "items": [
+        [
+          "I am pleased to tell you that…",
+          "很高兴地告诉你……"
+        ],
+        [
+          "I am delighted to inform you that…",
+          "很高兴地通知您……"
+        ],
+        [
+          "We are pleased to inform you that…",
+          "我们很高兴地通知您……"
+        ],
+        [
+          "We have pleasure in informing you that…",
+          "我们荣幸地通知您……"
+        ]
+      ]
+    },
+    {
+      "id": "badnews",
+      "name": "告知坏消息 / 遗憾",
+      "items": [
+        [
+          "I regret to tell you that…",
+          "很遗憾地告诉你……"
+        ],
+        [
+          "I am sorry to inform you that…",
+          "很抱歉地通知您……"
+        ],
+        [
+          "We regret that…",
+          "我们很遗憾……"
+        ],
+        [
+          "Unfortunately, due to…, I am unable to…",
+          "很遗憾，由于……，我无法……"
+        ]
+      ]
+    },
+    {
+      "id": "reason",
+      "name": "说明原因",
+      "items": [
+        [
+          "This was owing to…",
+          "这是因为……（多接不好的消息）"
+        ],
+        [
+          "Due to…",
+          "由于……"
+        ],
+        [
+          "As a result of…",
+          "由于……的结果"
+        ],
+        [
+          "Because of…",
+          "因为……"
+        ],
+        [
+          "This is justified by the fact that…",
+          "……这一事实说明了其合理性"
+        ]
+      ]
+    },
+    {
+      "id": "request",
+      "name": "提出请求 / 要求对方行动",
+      "items": [
+        [
+          "Please could you… as soon as possible.",
+          "请尽快……"
+        ],
+        [
+          "We would be grateful if you could… without delay.",
+          "如能尽快……，不胜感激"
+        ],
+        [
+          "We would appreciate it if you could… immediately.",
+          "如能立即……，我们将非常感激"
+        ],
+        [
+          "Could you kindly approve this request?",
+          "能否请您批准此请求？"
+        ],
+        [
+          "I would be grateful if you could let us know about…",
+          "烦请告知……"
+        ]
+      ]
+    },
+    {
+      "id": "closing",
+      "name": "结尾套语",
+      "items": [
+        [
+          "I look forward to hearing from you soon.",
+          "期待很快收到您的回复"
+        ],
+        [
+          "I look forward to receiving your reply / order.",
+          "期待收到您的答复／订单"
+        ],
+        [
+          "Please do not hesitate to contact me if you need any further information.",
+          "如需更多信息，请随时联系我"
+        ],
+        [
+          "If you have any further questions, please contact me on [extension].",
+          "如有问题请致电分机……"
+        ],
+        [
+          "Please let me know if you need any further information.",
+          "如需更多信息请告知"
+        ]
+      ]
+    },
+    {
+      "id": "invite",
+      "name": "邀请与回复",
+      "items": [
+        [
+          "We should be very pleased if you could…",
+          "如您能……我们将非常高兴"
+        ],
+        [
+          "We should be delighted if you could…",
+          "如您能……我们将深感荣幸"
+        ],
+        [
+          "I was delighted to receive your invitation to…",
+          "很高兴收到您……的邀请"
+        ],
+        [
+          "I do hope your schedule will allow you to accept our invitation.",
+          "希望您的时间允许您接受邀请"
+        ],
+        [
+          "Please let me know if you would prefer alternative dates.",
+          "如需改期请告知"
+        ],
+        [
+          "I would be very pleased to…",
+          "我很乐意……（接受）"
+        ]
+      ]
+    },
+    {
+      "id": "complain",
+      "name": "投诉与警告",
+      "items": [
+        [
+          "I am writing to complain about…",
+          "我写信投诉……"
+        ],
+        [
+          "I should like to draw your attention to the fact that…",
+          "我想提请您注意……"
+        ],
+        [
+          "I must point out that…",
+          "我必须指出……"
+        ],
+        [
+          "… does not perform as advertised.",
+          "……表现与宣传不符"
+        ],
+        [
+          "… was supposed to…",
+          "……本应……"
+        ],
+        [
+          "Unless…, we will be forced to…",
+          "除非……，否则我们将不得不……"
+        ],
+        [
+          "I am sure you will understand my disappointment.",
+          "相信您能理解我的失望"
+        ],
+        [
+          "Could you please refund my money?",
+          "能否请您退款？"
+        ]
+      ]
+    },
+    {
+      "id": "apology",
+      "name": "道歉四步",
+      "items": [
+        [
+          "We are deeply sorry for the delay in delivery.",
+          "对发货延误深表歉意"
+        ],
+        [
+          "Due to the delay from our supplier, …",
+          "由于供应商延误，……（承担责任并解释）"
+        ],
+        [
+          "I am pleased to inform you that your order is on the way.",
+          "很高兴告知您订单已在途中（补救）"
+        ],
+        [
+          "Again, please accept our sincere apologies for any inconvenience this has caused.",
+          "再次为造成的不便诚挚道歉"
+        ]
+      ]
+    },
+    {
+      "id": "report",
+      "name": "报告 / 建议书框架句",
+      "items": [
+        [
+          "The aim of this report is to…",
+          "本报告旨在……"
+        ],
+        [
+          "This report sets out to…",
+          "本报告旨在……"
+        ],
+        [
+          "The report is based on…",
+          "本报告基于……"
+        ],
+        [
+          "The key findings are outlined below.",
+          "主要发现概述如下"
+        ],
+        [
+          "According to the survey, …",
+          "根据调查，……"
+        ],
+        [
+          "Most people thought that…",
+          "多数人认为……"
+        ],
+        [
+          "A number of staff mentioned that…",
+          "一些员工提到……"
+        ],
+        [
+          "It can be concluded that…",
+          "可以得出结论……"
+        ],
+        [
+          "It is recommended that…",
+          "建议……"
+        ],
+        [
+          "We strongly recommend that…",
+          "我们强烈建议……"
+        ]
+      ]
+    },
+    {
+      "id": "small",
+      "name": "小作文 · 安排与征求",
+      "items": [
+        [
+          "I would like to hold a meeting on [day] about…",
+          "我想在某日就……开会"
+        ],
+        [
+          "How about a meeting on Friday at 10 am in my office?",
+          "周五上午 10 点在我办公室开会如何？"
+        ],
+        [
+          "Shall we meet on…?",
+          "我们……见面好吗？"
+        ],
+        [
+          "Please let me know if the time is convenient for you.",
+          "请告知该时间是否方便"
+        ],
+        [
+          "Would all staff note that…",
+          "请全体员工注意……"
+        ],
+        [
+          "You are reminded that…",
+          "提醒您……"
+        ],
+        [
+          "Please see the attached document for your reference.",
+          "请见附件供参考"
+        ],
+        [
+          "Your comments and suggestions are welcome.",
+          "欢迎提出意见和建议"
+        ]
+      ]
+    },
+    {
+      "id": "linking",
+      "name": "连接词（附例句）",
+      "items": [
+        [
+          "Although it is expensive, it is worth investing in.",
+          "让步：although + 从句"
+        ],
+        [
+          "In spite of / Despite the high cost, it is worth investing in.",
+          "让步：despite + 名词"
+        ],
+        [
+          "Domestic sales have been slow. However, exports have been booming.",
+          "转折：however 独立成句"
+        ],
+        [
+          "Domestic sales have been slow, whereas exports have been booming.",
+          "对比：whereas 连接两句"
+        ],
+        [
+          "As well as having good qualifications, she has lots of experience.",
+          "并列：as well as"
+        ],
+        [
+          "She has good qualifications. In addition / Moreover / Furthermore, she has lots of experience.",
+          "递进：in addition / moreover"
+        ],
+        [
+          "Because tomorrow is a public holiday, the office will be closed.",
+          "原因：because + 从句"
+        ],
+        [
+          "Tomorrow is a public holiday. Consequently, / As a result, the office will be closed.",
+          "结果：consequently / as a result"
+        ],
+        [
+          "The office will be closed tomorrow owing to the public holiday.",
+          "原因：owing to + 名词"
+        ],
+        [
+          "After investigating the matter thoroughly, they published their findings.",
+          "时间顺序：after doing"
+        ],
+        [
+          "In short, / On the whole, the new system has worked well.",
+          "总结：in short / on the whole"
+        ]
+      ]
+    },
+    {
+      "id": "chart",
+      "name": "图表描述词",
+      "items": [
+        [
+          "rise / grow / increase / go up (slightly, steadily)",
+          "上升"
+        ],
+        [
+          "fall / drop / decline / decrease / go down (sharply, gradually)",
+          "下降"
+        ],
+        [
+          "surge / soar / rocket / jump / leap",
+          "大幅上升"
+        ],
+        [
+          "plunge / plummet / slump / tumble / crash",
+          "大幅下降"
+        ],
+        [
+          "remain stable / level off / stay at the same level",
+          "持平"
+        ],
+        [
+          "peak / reach a peak / top out",
+          "达到峰值"
+        ],
+        [
+          "bottom out / reach the lowest point",
+          "触底"
+        ],
+        [
+          "recover / rebound / pick up",
+          "回升"
+        ],
+        [
+          "fluctuate sharply",
+          "剧烈波动"
+        ],
+        [
+          "a steady fall in X followed a sharp increase in Y",
+          "先降后升：X 平稳下降后 Y 大幅上升"
+        ],
+        [
+          "X increased slowly during [period] but fell sharply in [period].",
+          "先升后降"
+        ]
+      ]
+    }
+  ],
+  "models": [
+    {
+      "part": 1,
+      "kind": "Email",
+      "task": "You work for an export company. Your manager, Ms Chen, is going to visit a supplier next week. Write an email to her: saying which day you have booked for the visit; explaining why the day had to be changed; asking her to confirm who will travel with her.",
+      "answer": "Subject: Supplier visit – date confirmed\n\nDear Ms Chen,\n\nI have booked the visit to our supplier for Tuesday 14 May. The original date had to be changed because their factory will be closed for maintenance that week. Please confirm whether Mr Li will travel with you.\n\nBest regards,\nWang",
+      "notes": [
+        "三句话对应三个要点：日期 / 原因 / 确认同行人。",
+        "没有寒暄，开头直接交代目的，符合 40–50 词限制。",
+        "对上级用 Dear Ms Chen + Best regards，语气正式但不冗长。"
+      ]
+    },
+    {
+      "part": 1,
+      "kind": "Memo",
+      "task": "You are the office manager. The monthly team meeting has to be moved. Write a memo to all staff: giving the new date and time; explaining the reason for the change; telling them what to prepare.",
+      "answer": "To: All staff\nFrom: Office Manager\nDate: 3 June\nSubject: Team meeting moved\n\nThe monthly team meeting will now be held on Friday 7 June at 10 am in Room 2. Thursday is not possible because a client is visiting. Please bring your sales figures.",
+      "notes": [
+        "Memo 不写 Dear，用 To / From / Date / Subject 四行头。",
+        "三个要点各一句，第一句就点出「改期」。",
+        "结尾具体要求要带什么材料，而不是空泛的「准时参加」。"
+      ]
+    },
+    {
+      "part": 1,
+      "kind": "Note",
+      "task": "You are the assistant to the director of a software company. She is going to a trade fair in Shanghai. Write a note to her: say when she should leave and return; ask her to confirm which hotel to book; remind her to take her passport.",
+      "answer": "Hi Jane,\n\nFlight bookings for Shanghai need to be made this week. Please let me know whether you want to leave on Monday 12 May and return on Friday 16 May. Could you also confirm which hotel to book? And don't forget your passport!\n\nThanks,\nLi",
+      "notes": [
+        "Note 不写 Dear，用 Hi + 名字开头，结尾写 Thanks / 名字，比 Email 更短更直接。",
+        "三个要点各一句：先说出发与返回日期（leave Monday 12 May / return Friday 16 May）→ 请她确认订哪家酒店 → 提醒带护照。",
+        "40–50 词只够写要点，不要加寒暄；三个要点都写到才拿满 Content。"
+      ]
+    },
+    {
+      "part": 2,
+      "kind": "Letter",
+      "task": "A customer, Ms Patel, wrote to complain that her order arrived two weeks late. Write a letter to her: apologising for the delay; explaining what caused it; saying what you will do to make sure it does not happen again; offering a small compensation.",
+      "answer": "Dear Ms Patel,\n\nThank you for your letter of 12 May. I am very sorry that your order arrived two weeks late, and I fully understand your frustration.\n\nThe delay was caused by a production problem at our factory, which we have now resolved. Unfortunately, one of our machines had to be repaired, and this affected several orders. To prevent this from happening again, we have introduced a weekly check on all delivery dates and employed an extra member of staff in the dispatch team.\n\nAs a small gesture of goodwill, we would like to offer you a 10% discount on your next order.\n\nAgain, please accept our sincere apologies for the inconvenience this has caused.\n\nYours sincerely,\nSarah Lee\nCustomer Service Manager",
+      "notes": [
+        "四段对应四个要点：道歉 → 原因 → 改进措施 → 补偿。",
+        "称呼与结尾配对：Dear Ms Patel / Yours sincerely。",
+        "道歉信顺序：先谢来函 → 道歉 → 解释 → 补救 → 再次道歉。"
+      ]
+    },
+    {
+      "part": 2,
+      "kind": "Report",
+      "task": "Your company wants to know why staff turnover has increased. Write a report for the management team: describing the main findings of a staff survey; explaining the two main reasons; giving your conclusion.",
+      "answer": "Report on Staff Turnover\n\nIntroduction\nThe aim of this report is to summarise the findings of a recent survey into the reasons for rising staff turnover.\n\nFindings\nSixty per cent of the staff who replied said that they were unhappy with their pay, especially those who had worked for the company for more than three years. In addition, many younger employees mentioned that they could see no clear promotion opportunities in the near future. Most people also felt that their workload had increased over the past year.\n\nConclusion\nIt can be concluded that low pay and limited career development are the main reasons why employees are leaving. Unless these issues are addressed, turnover is likely to remain high and recruitment costs will continue to rise.",
+      "notes": [
+        "报告格式：标题 + Introduction + Findings + Conclusion。",
+        "Findings 用调查数据（sixty per cent / many / most）支撑，不编造原因。",
+        "报告以 Conclusion 结尾，不写 recommendation——那是建议书的事。"
+      ]
+    },
+    {
+      "part": 2,
+      "kind": "Proposal",
+      "task": "Your office manager is considering a staff wellbeing programme. Write a proposal for her: explaining the current situation; recommending two activities; saying how the success of the programme could be measured.",
+      "answer": "Proposal for a Staff Wellbeing Programme\n\nIntroduction\nThe aim of this proposal is to suggest ways of improving staff health and reducing absence.\n\nCurrent situation\nAt present, 15 per cent of staff take more than ten sick days a year, and many say they feel stressed by long working hours and heavy workloads.\n\nRecommendations\nIt is recommended that the company offer a free weekly exercise class at lunchtime. In addition, we suggest providing a quiet room where employees can rest during breaks. Success could be measured by comparing absence rates and staff satisfaction before and after the programme, and the whole scheme should be reviewed after six months.\n\nIt is hoped that these measures will lead to a healthier and more productive workforce.",
+      "notes": [
+        "建议书格式：Introduction + Current situation + Recommendations。",
+        "建议用 It is recommended that… / we suggest… 句式。",
+        "每条建议都回答「怎么做」和「怎么衡量」，不只是喊口号。"
+      ]
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "part": 1,
+      "kind": "Email",
+      "scene": "You are a sales assistant at a small furniture company. Your colleague Tom asked you to check the delivery dates for a customer.",
+      "points": [
+        "confirm that the goods will arrive on Friday",
+        "explain that one item is out of stock",
+        "suggest a different colour as an alternative"
+      ],
+      "min": 40,
+      "max": 50
+    },
+    {
+      "id": "p2",
+      "part": 1,
+      "kind": "Memo",
+      "scene": "You are the manager of a busy hotel. You need to tell all staff about a change to the staff training day.",
+      "points": [
+        "state the new date and time",
+        "give the reason for the change",
+        "tell staff what to bring"
+      ],
+      "min": 40,
+      "max": 50
+    },
+    {
+      "id": "p3",
+      "part": 1,
+      "kind": "Note",
+      "scene": "You are the assistant to the director of a software company. She is going to a trade fair in Shanghai.",
+      "points": [
+        "say when she should leave and return",
+        "ask her to confirm which hotel to book",
+        "remind her to take her passport"
+      ],
+      "min": 40,
+      "max": 50
+    },
+    {
+      "id": "p4",
+      "part": 2,
+      "kind": "Letter",
+      "scene": "You received a complaint from a customer, Mr Brown, whose laptop was repaired late and not properly. Write a letter to him.",
+      "points": [
+        "apologise for the delay",
+        "explain the reason",
+        "say what you will do to put it right",
+        "offer a small compensation"
+      ],
+      "min": 120,
+      "max": 140
+    },
+    {
+      "id": "p5",
+      "part": 2,
+      "kind": "Report",
+      "scene": "Your company is thinking about opening a staff canteen. Write a report for the management team based on a survey of employees.",
+      "points": [
+        "describe the main findings of the survey",
+        "explain what staff want most",
+        "conclude whether a canteen would be worthwhile"
+      ],
+      "min": 120,
+      "max": 140
+    },
+    {
+      "id": "p6",
+      "part": 2,
+      "kind": "Proposal",
+      "scene": "Your department wants to reduce the amount of paper it uses. Write a proposal for your manager.",
+      "points": [
+        "describe the current situation",
+        "recommend two practical changes",
+        "explain the benefits of the changes"
+      ],
+      "min": 120,
+      "max": 140
+    }
+  ]
 }

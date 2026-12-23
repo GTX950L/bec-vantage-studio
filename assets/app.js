@@ -42,6 +42,7 @@
     wpick: D.writing.prompts[0].id,
     wfull: false,
     rpart: 'p1',
+    rset: 0,
     lpart: 'p1',
     lset: 0,
     lshow: false,
@@ -51,6 +52,11 @@
 
   var timer = { total: 45 * 60, left: 45 * 60, id: null, deadline: 0 };
   var spTimer = { total: 60, left: 60, id: null, deadline: 0 };
+  /* 阅读整卷（60 分钟）与听力整套（40 分钟）计时：按截止时间算，切页签不丢 */
+  var examTimers = {
+    rd: { total: 60 * 60, left: 60 * 60, id: null, deadline: 0, el: 'rdTimer', name: '阅读计时', msg: '阅读 60 分钟到，停笔对答案' },
+    ls: { total: 40 * 60, left: 40 * 60, id: null, deadline: 0, el: 'lsTimer', name: '听力计时', msg: '听力 40 分钟到（约 30 分钟录音 + 10 分钟转涂）' }
+  };
 
   /* ---------------- state ---------------- */
   function normVocab(v) {
@@ -77,14 +83,55 @@
   /* 每日新词上限（8 / 12 / 20）：给「背完整个词库」算出来的配额封顶，避免每天几十个做不完 */
   function normDailyCap(v) { return (v === 8 || v === 12 || v === 20) ? v : 12; }
   function dailyCap() { return normDailyCap(state.settings && state.settings.dailyCap); }
-  /* 阅读进度：{ parts: { p1: { ans: {n: 选项}, checked: true } } } */
+  /* 阅读进度：{ sets: { r1: { parts: { p1: { ans: {n: 选项}, checked: true } } } } }
+     旧版只有 { parts: { p1: … } }，自动归到第一套 r1，不丢进度 */
   function normReading(r) {
-    var out = { parts: {} };
-    if (r && r.parts && typeof r.parts === 'object') {
-      for (var k in r.parts) {
-        var v = r.parts[k];
-        if (v && typeof v === 'object') out.parts[k] = { ans: (v.ans && typeof v.ans === 'object') ? v.ans : {}, checked: !!v.checked };
+    var out = { sets: {} };
+    if (!r || typeof r !== 'object') return out;
+    var src = null;
+    if (r.sets && typeof r.sets === 'object') src = r.sets;
+    else if (r.parts && typeof r.parts === 'object') src = { r1: { parts: r.parts } };
+    if (!src) return out;
+    for (var sid in src) {
+      var sv = src[sid];
+      if (!sv || typeof sv !== 'object') continue;
+      var parts = {};
+      var sp = (sv.parts && typeof sv.parts === 'object') ? sv.parts : {};
+      for (var k in sp) {
+        var v = sp[k];
+        if (v && typeof v === 'object') parts[k] = { ans: (v.ans && typeof v.ans === 'object') ? v.ans : {}, checked: !!v.checked };
       }
+      out.sets[sid] = { parts: parts };
+    }
+    return out;
+  }
+  /* 错题本：{ reading: { 'r1|p3|15': { ans: '1', ts: 0 } }, listening: { 's1|p2|13': { ans: 'B', ts: 0 } } } */
+  function normWrong(w) {
+    var out = { reading: {}, listening: {} };
+    if (w && typeof w === 'object') {
+      ['reading', 'listening'].forEach(function (k) {
+        var src = w[k];
+        if (!src || typeof src !== 'object') return;
+        for (var key in src) {
+          var v = src[key];
+          if (v && typeof v === 'object') out[k][key] = { ans: v.ans == null ? '' : String(v.ans), ts: v.ts || 0 };
+        }
+      });
+    }
+    return out;
+  }
+  /* 成绩记录：{ reading: [{ ts, set, part, score, total }], listening: [...] }，最多留最近 120 次 */
+  function normScores(sc) {
+    var out = { reading: [], listening: [] };
+    if (sc && typeof sc === 'object') {
+      ['reading', 'listening'].forEach(function (k) {
+        var arr = sc[k];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (x) {
+          if (x && typeof x === 'object' && x.total > 0) out[k].push({ ts: x.ts || 0, set: String(x.set || ''), part: String(x.part || ''), score: x.score | 0, total: x.total | 0 });
+        });
+        if (out[k].length > 120) out[k] = out[k].slice(-120);
+      });
     }
     return out;
   }
@@ -120,6 +167,8 @@
       rubric: s.rubric || {},
       reading: normReading(s.reading),
       listening: normListening(s.listening),
+      wrong: normWrong(s.wrong),
+      scores: normScores(s.scores),
       daily: daily,
       days: normDays(s.days),
       settings: {
@@ -260,7 +309,7 @@
   function wakeOff() {
     try { if (wakeLock) { var s = wakeLock; wakeLock = null; if (s.release) s.release(); } } catch (e) { /* ignore */ }
   }
-  function anyTimer() { return !!(timer.id || spTimer.id); }
+  function anyTimer() { return !!(timer.id || spTimer.id || examTimers.rd.id || examTimers.ls.id); }
   function fmtMS(sec) { sec = Math.max(0, sec); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
   function baseTitle() { return (ui.tab === 'home' ? '' : tabLabel(ui.tab) + ' · ') + 'BEC 中级备考工作台'; }
   /* 计时进行中把剩余时间写进标签页标题：切到别的窗口 / 标签也能看到还剩多久 */
@@ -268,6 +317,8 @@
     var pre = '';
     if (timer.id) pre = fmtMS(timer.left) + ' · 写作计时';
     else if (spTimer.id) pre = fmtMS(spTimer.left) + ' · 口语计时';
+    else if (examTimers.rd.id) pre = fmtMS(examTimers.rd.left) + ' · 阅读计时';
+    else if (examTimers.ls.id) pre = fmtMS(examTimers.ls.left) + ' · 听力计时';
     var t = pre ? pre + ' · ' + baseTitle() : baseTitle();
     if (document.title !== t) document.title = t;
   }
@@ -703,9 +754,13 @@
     D.writing.prompts.forEach(function (p) { if (state.writing[p.id] && state.writing[p.id].done) writingDone++; });
     var spDone = 0;
     for (var j = 0; j < D.speaking.part2.length; j++) if (state.speaking['t' + j]) spDone++;
-    var rdParts = (state.reading && state.reading.parts) || {};
-    var readingDone = 0;
-    D.reading.parts.forEach(function (p) { if (rdParts[p.key] && rdParts[p.key].checked) readingDone++; });
+    var rSets = (state.reading && state.reading.sets) || {};
+    var readingDone = 0, readingTotal = 0;
+    D.reading.sets.forEach(function (st) {
+      var sp = (rSets[st.id] && rSets[st.id].parts) || {};
+      readingTotal += st.parts.length;
+      st.parts.forEach(function (p) { if (sp[p.key] && sp[p.key].checked) readingDone++; });
+    });
     var lSets = (state.listening && state.listening.sets) || {};
     var listenDone = 0;
     D.listening.sets.forEach(function (s) { if (lSets[s.id] && lSets[s.id].done) listenDone++; });
@@ -717,7 +772,7 @@
       routeDone: routeDone, routeTotal: D.route.lessons.length,
       writingDone: writingDone, writingTotal: D.writing.prompts.length,
       spDone: spDone, spTotal: D.speaking.part2.length,
-      readingDone: readingDone, readingTotal: D.reading.parts.length,
+      readingDone: readingDone, readingTotal: readingTotal,
       listenDone: listenDone, listenTotal: D.listening.sets.length
     };
   }
@@ -766,11 +821,14 @@
       }
     }
     var nextRd = null;
-    for (var rp = 0; rp < D.reading.parts.length; rp++) {
-      var rpart = D.reading.parts[rp];
-      if (!(state.reading.parts[rpart.key] && state.reading.parts[rpart.key].checked)) { nextRd = rpart; break; }
+    for (var rsi = 0; rsi < D.reading.sets.length && !nextRd; rsi++) {
+      var rset0 = D.reading.sets[rsi];
+      var rsp0 = (state.reading.sets[rset0.id] && state.reading.sets[rset0.id].parts) || {};
+      for (var rp = 0; rp < rset0.parts.length; rp++) {
+        if (!(rsp0[rset0.parts[rp].key] && rsp0[rset0.parts[rp].key].checked)) { nextRd = { si: rsi, set: rset0, part: rset0.parts[rp] }; break; }
+      }
     }
-    if (nextRd) extras.push(['reading', '阅读训练 · ' + nextRd.label + ' ' + nextRd.name, '已完成 ' + s.readingDone + ' / ' + s.readingTotal + ' 个部分，接着做 ' + nextRd.label]);
+    if (nextRd) extras.push(['reading', '阅读训练 · ' + nextRd.set.title.replace('阅读模拟 · ', '') + ' ' + nextRd.part.label + ' ' + nextRd.part.name, '已完成 ' + s.readingDone + ' / ' + s.readingTotal + ' 个部分，接着做 ' + nextRd.part.label, nextRd.si, nextRd.part.key]);
     if (s.listenDone < s.listenTotal) extras.push(['listening', '听力模拟 · 已练 ' + s.listenDone + ' / ' + s.listenTotal + ' 套', '三部分 30 题，用浏览器语音播放，做完对答案']);
     if (!extras.length) extras.push(['exam', '全部模块都练过一遍了', '回到考试地图，按薄弱部分二刷']);
 
@@ -794,7 +852,7 @@
     var jobs = [];
     if (s.due > 0) jobs.push({ tab: 'vocab', title: '复习到期词 ' + s.due + ' 个', desc: '今日已复习 ' + s.dailyRev + ' / ' + s.due + ' · 按 1 / 3 / 7 天间隔到期，先复习再背新词', fmode: 'review', btn: revDone ? '再复习一组' : '开始复习', tag: revDone ? '已完成' : '必做', done: revDone });
     if (s.unseen > 0) jobs.push({ tab: 'vocab', title: '背新词 ' + s.newQuota + ' 个', desc: '今日已学 ' + s.dailyNew + ' / ' + s.newQuota + ' · 每天上限 ' + cap + ' 个，一组正好按剩余配额出题', fmode: 'new', btn: newDone ? '加练 10 张' : '开始背词', tag: newDone ? '已完成' : '必做', done: newDone });
-    jobs.push({ tab: pick[0], title: pick[1], desc: pick[2] + ' · 按星期轮换，今天轮到它（选做）', btn: '去练', tag: '选做', done: false });
+    jobs.push({ tab: pick[0], title: pick[1], desc: pick[2] + ' · 按星期轮换，今天轮到它（选做）', btn: '去练', tag: '选做', done: false, rset: pick[3], rpart: pick[4] });
     var leadText;
     if (s.due > 0 || s.unseen > 0) {
       var flow = [];
@@ -809,7 +867,7 @@
       return '<div class="todo-item' + (j.done ? ' done' : '') + '"><span class="dot"></span>' +
         '<div class="grow"><b>' + esc(j.title) + '</b> <span class="pill ' + (j.done ? 'ok' : (j.tag === '选做' ? 'gray' : 'warn')) + '">' + esc(j.tag) + '</span>' +
         '<div class="small muted">' + esc(j.desc) + '</div></div>' +
-        '<button class="btn ' + (j.done ? 'ghost ' : '') + 'sm" data-act="tab" data-v="' + j.tab + '"' + (j.fmode ? ' data-fmode="' + j.fmode + '"' : '') + '>' + esc(j.btn) + '</button></div>';
+        '<button class="btn ' + (j.done ? 'ghost ' : '') + 'sm" data-act="tab" data-v="' + j.tab + '"' + (j.fmode ? ' data-fmode="' + j.fmode + '"' : '') + (j.rset != null ? ' data-rset="' + j.rset + '" data-rpart="' + esc(j.rpart || '') + '"' : '') + '>' + esc(j.btn) + '</button></div>';
     }
 
     return '' +
@@ -841,7 +899,7 @@
 
       '<div class="grid g3" style="margin-top:16px">' +
         statCard('词库掌握', s.mastered + ' / ' + s.vocabTotal, pct(s.mastered, s.vocabTotal), 'vocab', '复习中 ' + s.reviewing + ' · 未学 ' + s.unseen) +
-        statCard('阅读训练', s.readingDone + ' / ' + s.readingTotal + ' 部分', pct(s.readingDone, s.readingTotal), 'reading', '5 个 Part · 45 题') +
+        statCard('阅读训练', s.readingDone + ' / ' + s.readingTotal + ' 部分', pct(s.readingDone, s.readingTotal), 'reading', D.reading.setCount + ' 套 · 每套 45 题') +
         statCard('写作练习', s.writingDone + ' / ' + s.writingTotal + ' 篇', pct(s.writingDone, s.writingTotal), 'writing', 'Part 1 + Part 2') +
         statCard('口语话题', s.spDone + ' / ' + s.spTotal + ' 个', pct(s.spDone, s.spTotal), 'speaking', 'Part 2 话题卡') +
         statCard('听力模拟', s.listenDone + ' / ' + s.listenTotal + ' 套', pct(s.listenDone, s.listenTotal), 'listening', '3 个部分 · 30 题') +
@@ -871,7 +929,7 @@
         (rest.length ? '<details class="acc" style="margin-top:10px"><summary>其他模块（选做，还有 ' + rest.length + ' 项）</summary><div style="padding:6px 0 0">' +
           rest.map(function (t) {
             return '<div class="todo-item"><span class="dot" style="background:var(--muted)"></span><div class="grow"><b>' + esc(t[1]) + '</b><div class="small muted">' + esc(t[2]) + '</div></div>' +
-              '<button class="btn ghost sm" data-act="tab" data-v="' + t[0] + '">去练</button></div>';
+              '<button class="btn ghost sm" data-act="tab" data-v="' + t[0] + '"' + (t[3] != null ? ' data-rset="' + t[3] + '" data-rpart="' + esc(t[4] || '') + '"' : '') + '>去练</button></div>';
           }).join('') + '</div></details>' : '') +
       '</div>' +
 
@@ -1696,18 +1754,33 @@
     return head + body;
   };
 
-  /* ---------------- 阅读训练（5 个 Part，45 题） ---------------- */
-  function readPart(key) {
-    for (var i = 0; i < D.reading.parts.length; i++) if (D.reading.parts[i].key === key) return D.reading.parts[i];
-    return D.reading.parts[0];
+  /* ---------------- 阅读训练（2 套模拟，每套 5 个 Part 45 题） ---------------- */
+  function readSetIdx() {
+    var n = D.reading.sets.length;
+    if (ui.rset == null || ui.rset < 0 || ui.rset >= n) ui.rset = 0;
+    return ui.rset;
   }
-  function readState(key) {
-    if (!state.reading || !state.reading.parts) state.reading = { parts: {} };
-    if (!state.reading.parts[key]) state.reading.parts[key] = { ans: {}, checked: false };
-    var ps = state.reading.parts[key];
+  function readSet() { return D.reading.sets[readSetIdx()]; }
+  function readSetById(sid) {
+    for (var i = 0; i < D.reading.sets.length; i++) if (D.reading.sets[i].id === sid) return D.reading.sets[i];
+    return null;
+  }
+  function readPartIn(set, key) {
+    for (var i = 0; i < set.parts.length; i++) if (set.parts[i].key === key) return set.parts[i];
+    return set.parts[0];
+  }
+  function readPart(key) { return readPartIn(readSet(), key); }
+  function readStateIn(sid, key) {
+    if (!state.reading || !state.reading.sets) state.reading = { sets: {} };
+    if (!state.reading.sets[sid]) state.reading.sets[sid] = { parts: {} };
+    var sp = state.reading.sets[sid];
+    if (!sp.parts) sp.parts = {};
+    if (!sp.parts[key]) sp.parts[key] = { ans: {}, checked: false };
+    var ps = sp.parts[key];
     if (!ps.ans) ps.ans = {};
     return ps;
   }
+  function readState(key) { return readStateIn(readSet().id, key); }
   function readTotal(part) {
     if (part.type === 'gaps') return Object.keys(part.answers).length;
     return part.items.length;
@@ -1717,6 +1790,7 @@
   }
   function readItemOk(part, it, ans) {
     var v = ans[it.n];
+    if (part.type === 'gaps') return (v || '') === part.answers[String(it.n)];
     if (part.type === 'match') return (v || '') === it.ans;
     if (part.type === 'correct') return normCorr(v) === normCorr(it.ans || 'correct');
     return v != null && String(v) === String(it.a);
@@ -1729,6 +1803,108 @@
     }
     part.items.forEach(function (it) { if (readItemOk(part, it, ans)) c++; });
     return c;
+  }
+  /* 统一取阅读一题的「题号、我的答案文字、正确答案文字、解析」：错题本与成绩记录都靠它 */
+  function readAllItems(part) {
+    if (part.type === 'gaps') return Object.keys(part.answers).map(function (k) { return { n: k }; });
+    return part.items;
+  }
+  function readFindItem(part, n) {
+    if (part.type === 'gaps') return { n: String(n) };
+    for (var i = 0; i < part.items.length; i++) if (String(part.items[i].n) === String(n)) return part.items[i];
+    return null;
+  }
+  function readMineTxt(part, it, v) {
+    if (part.type === 'match' || part.type === 'gaps') return v || '空';
+    if (part.type === 'correct') return String(v == null ? '' : v).trim() || '空';
+    var L = ['A', 'B', 'C', 'D'];
+    return v == null || v === '' ? '空' : (L[v] + '. ' + it.opts[v]);
+  }
+  function readRightTxt(part, it) {
+    if (part.type === 'match') return it.ans;
+    if (part.type === 'gaps') return part.answers[String(it.n)];
+    if (part.type === 'correct') return it.ans ? it.ans : 'CORRECT';
+    var L = ['A', 'B', 'C', 'D'];
+    return L[it.a] + '. ' + it.opts[it.a];
+  }
+  function readWhyTxt(part, it) {
+    if (part.type === 'gaps') return part.explain[String(it.n)] || '';
+    return it.why || '';
+  }
+  function readQNo(part, it) { return part.start + parseInt(it.n, 10) - 1; }
+
+  /* ---------------- 错题本 + 成绩记录（阅读 / 听力共用） ---------------- */
+  function fmtWhen(ts) {
+    var d = new Date(ts || 0);
+    function p2(x) { return (x < 10 ? '0' : '') + x; }
+    return p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function recordWrong(kind, setKey, partKey, n, ok, myAns) {
+    if (!state.wrong || !state.wrong[kind]) state.wrong = normWrong(state.wrong);
+    var wb = state.wrong[kind], k = setKey + '|' + partKey + '|' + n;
+    if (ok) { if (wb[k]) delete wb[k]; }
+    else wb[k] = { ans: myAns == null ? '' : String(myAns), ts: Date.now() };
+  }
+  function recordScore(kind, setKey, partKey, score, total) {
+    if (!state.scores || !state.scores[kind]) state.scores = normScores(state.scores);
+    var arr = state.scores[kind];
+    arr.push({ ts: Date.now(), set: setKey, part: partKey, score: score, total: total });
+    if (arr.length > 120) arr.shift();
+  }
+  function readScoreLabel(sid, pk) {
+    var st = readSetById(sid);
+    if (!st) return sid + ' ' + pk;
+    var p = readPartIn(st, pk);
+    return st.title.replace('阅读模拟 · ', '') + ' ' + p.label + ' ' + p.name;
+  }
+  function scoreSummaryHTML(kind) {
+    var arr = state.scores[kind] || [];
+    if (!arr.length) return '<div class="small muted">还没有成绩记录。每点一次「对答案」，这里会按时间记下得分和正确率，方便看自己有没有进步。</div>';
+    function avg(list) { if (!list.length) return null; var s = 0; list.forEach(function (x) { s += x.score / x.total; }); return Math.round(s / list.length * 100); }
+    var all = avg(arr), l5 = avg(arr.slice(-5)), p5 = avg(arr.slice(-10, -5));
+    var trend;
+    if (p5 != null) {
+      var d = l5 - p5;
+      trend = '最近 5 次平均正确率 ' + l5 + '%，比此前 5 次' + (d > 0 ? '提高 ' + d + ' 个百分点' : (d < 0 ? '下降 ' + (-d) + ' 个百分点' : '持平')) + '。';
+    } else trend = '累计平均正确率 ' + all + '%（共 ' + arr.length + ' 次），再做几次就能看出走势。';
+    var rows = arr.slice(-12).reverse();
+    return '<div class="small" style="margin-bottom:6px">' + esc(trend) + '</div>' +
+      '<table class="tbl small"><thead><tr><th>时间</th><th>套 · 部分</th><th>得分</th><th>正确率</th></tr></thead><tbody>' + rows.map(function (x) {
+        var lbl = kind === 'reading' ? readScoreLabel(x.set, x.part) : listenScoreLabel(x.set, x.part);
+        var p = Math.round(x.score / x.total * 100);
+        return '<tr><td class="nowrap">' + esc(fmtWhen(x.ts)) + '</td><td>' + esc(lbl) + '</td><td class="nowrap"><b>' + x.score + ' / ' + x.total + '</b></td><td class="nowrap ' + (p >= 80 ? 'ok' : (p >= 60 ? '' : 'bad')) + '">' + p + '%</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="tiny muted" style="margin-top:4px">只列最近 12 次；记录保存在本机浏览器里（进度键 becVantage.v1）。</div>';
+  }
+  function wrongBoxHTML(kind) {
+    var wb = state.wrong[kind] || {};
+    var keys = Object.keys(wb).sort();
+    if (!keys.length) return '<div class="small muted">还没有错题。对答案后做错的题会自动记在这里，并附上依据；重做并答对后自动移出。</div>';
+    var rows = keys.map(function (k) {
+      var seg = k.split('|'), sid = seg[0], pk = seg[1], n = seg[2];
+      var set = kind === 'reading' ? readSetById(sid) : listenSetById(sid);
+      if (!set) return '';
+      var part = kind === 'reading' ? readPartIn(set, pk) : listenPartIn(set, pk);
+      if (!part) return '';
+      var it = kind === 'reading' ? readFindItem(part, n) : lFindItem(part, n);
+      if (!it) return '';
+      var mine = kind === 'reading' ? readMineTxt(part, it, wb[k].ans) : lMineTxt(part, it, wb[k].ans);
+      var right = kind === 'reading' ? readRightTxt(part, it) : lRightTxt(part, it);
+      var why = kind === 'reading' ? readWhyTxt(part, it) : (it.why || '');
+      var qno = kind === 'reading' ? readQNo(part, it) : it.n;
+      var lbl = set.title.replace('阅读模拟 · ', '') + ' · ' + part.label + ' · 第 ' + qno + ' 题';
+      return '<details class="wr"><summary><b>' + esc(lbl) + '</b>　你答 <span class="wr-bad">' + esc(mine) + '</span> → 正确答案 <span class="wr-ok">' + esc(right) + '</span></summary>' +
+        '<div class="small muted">' + esc(why) + '</div></details>';
+    }).join('');
+    return rows;
+  }
+  function bookCardsHTML(kind) {
+    var n = Object.keys((state.wrong && state.wrong[kind]) || {}).length;
+    return '<div class="card">' +
+      '<h2 class="sec">成绩记录</h2>' + scoreSummaryHTML(kind) +
+      '<h2 class="sec" style="margin-top:18px">错题本 <span class="small muted" style="font-weight:400">共 ' + n + ' 题</span></h2>' + wrongBoxHTML(kind) +
+      (n ? '<div style="margin-top:10px"><button class="btn ghost sm" data-act="wrong-clear" data-v="' + kind + '">清空' + (kind === 'reading' ? '阅读' : '听力') + '错题本</button></div>' : '') +
+    '</div>';
   }
   function rResultHTML(part, st, ans) {
     if (!st.checked) return '';
@@ -1756,17 +1932,26 @@
     return '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / ' + total + '</b>' +
       ' · 正确率 ' + Math.round(score / total * 100) + '%<div class="explain" style="margin-top:6px">' + inner + '</div></div>';
   }
-  function rHeadHTML(parts, part) {
-    return '<div class="vocab-bar">' + parts.map(function (p) {
-      var ps = readState(p.key);
+  function rHeadHTML(set, part) {
+    var setChips = D.reading.sets.map(function (s, si) {
+      var sp = (state.reading.sets[s.id] && state.reading.sets[s.id].parts) || {};
+      var dn = 0;
+      s.parts.forEach(function (p) { if (sp[p.key] && sp[p.key].checked) dn++; });
+      return '<button class="chip ' + (si === readSetIdx() ? 'on' : '') + '" data-act="rset" data-v="' + si + '">' +
+        esc(s.title) + (dn === s.parts.length ? ' ✓' : (dn ? ' · 已完成 ' + dn + '/5' : '')) + '</button>';
+    }).join('');
+    var partChips = set.parts.map(function (p) {
+      var ps = readStateIn(set.id, p.key);
       var tot = readTotal(p);
       var sc = ps.checked ? readCorrect(p, ps.ans) : 0;
       return '<button class="chip ' + (p.key === part.key ? 'on' : '') + '" data-act="rpart" data-v="' + p.key + '">' +
         esc(p.label + ' ' + p.name) + (ps.checked ? ' · ' + sc + '/' + tot : '') + '</button>';
-    }).join('') + '</div>';
+    }).join('');
+    return '<div class="vocab-bar">' + setChips + '</div><div class="vocab-bar" style="margin-top:6px">' + partChips + '</div>';
   }
   views.reading = function () {
-    var parts = D.reading.parts;
+    var set = readSet();
+    var parts = set.parts;
     var part = readPart(ui.rpart || parts[0].key);
     ui.rpart = part.key;
     var st = readState(part.key), ans = st.ans;
@@ -1780,7 +1965,7 @@
       '<div style="margin-top:12px">' + part.items.map(function (it) {
         var val = ans[it.n] || '';
         var cls = st.checked ? (val === it.ans ? 'ok' : 'bad') : '';
-        var opts = '<option value="">(' + (part.start + it.n - 1) + ') 选 A–E</option>' + part.texts.map(function (t) {
+        var opts = '<option value="">(' + (part.start + it.n - 1) + ') 选 A–D</option>' + part.texts.map(function (t) {
           return '<option value="' + t.id + '"' + (val === t.id ? ' selected' : '') + '>' + t.id + '</option>';
         }).join('');
         return '<div class="small" style="margin:6px 0;display:flex;gap:8px;align-items:center"><b style="min-width:26px">' + (part.start + it.n - 1) + '.</b><span style="flex:1">' + esc(it.text) + '</span>' +
@@ -1855,18 +2040,26 @@
 
     return '' +
       '<div class="card">' +
-        '<h2 class="sec">阅读训练 · ' + esc(part.label + ' ' + part.name) + '</h2>' +
-        rHeadHTML(parts, part) +
-        '<p class="lead" style="margin-top:8px">' + esc(part.instr) + ' 建议用时约 ' + part.minutes + ' 分钟；五个部分共 45 题，做完一个部分就可以对答案。</p>' +
+        '<h2 class="sec">阅读训练 · ' + esc(set.title.replace('阅读模拟 · ', '')) + ' · ' + esc(part.label + ' ' + part.name) + '</h2>' +
+        rHeadHTML(set, part) +
+        '<p class="lead" style="margin-top:8px">' + esc(set.desc) + '</p>' +
+        '<p class="lead">' + esc(part.instr) + ' 建议用时约 ' + part.minutes + ' 分钟；本套五个部分共 45 题，做完一个部分就可以对答案。</p>' +
+        '<div class="vocab-bar" style="margin-top:2px">' +
+          '<span class="timer' + (examTimers.rd.left <= etLowLine('rd') ? ' low' : '') + '" id="rdTimer">' + fmtMS(examTimers.rd.left) + '</span>' +
+          '<button class="btn sm" data-act="etimer" data-v="rd-start">' + etLabel('rd') + '</button>' +
+          '<button class="btn ghost sm" data-act="etimer" data-v="rd-reset">重置</button>' +
+          '<span class="small muted">整卷 60 分钟：五个部分一起计时，按考试节奏做</span>' +
+        '</div>' +
         '<div class="small muted" style="margin-top:6px">说明：本页短文、人物、公司与数据均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
         (part.title ? '<div class="callout">' + esc(part.title) + '</div>' : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
           (st.checked
             ? '<button class="btn ghost" data-act="r-reset">重做本部分</button><span class="small muted">本部分得分 ' + score + ' / ' + total + '</span>'
-            : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己做完，再对答案；答错会给出依据。</span>') +
+            : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己做完，再对答案；答错会给出依据，并记进错题本。</span>') +
         '</div>' + rResultHTML(part, st, ans) +
       '</div>' +
+      bookCardsHTML('reading') +
       '<div class="card">' +
         '<h2 class="sec">' + esc(D.reading.proofreadTips.title) + '</h2>' +
         '<p class="lead">' + esc(D.reading.proofreadTips.note) + '</p>' +
@@ -1897,6 +2090,36 @@
     var ps = st.parts[pk];
     if (!ps.ans) ps.ans = {};
     return ps;
+  }
+  function listenSetById(sid) {
+    for (var i = 0; i < D.listening.sets.length; i++) if (D.listening.sets[i].id === sid) return D.listening.sets[i];
+    return null;
+  }
+  function listenPartIn(set, pk) {
+    for (var i = 0; i < set.parts.length; i++) if (set.parts[i].key === pk) return set.parts[i];
+    return set.parts[0];
+  }
+  function lFindItem(part, n) {
+    var arr = lAllItems(part);
+    for (var i = 0; i < arr.length; i++) if (String(arr[i].n) === String(n)) return arr[i];
+    return null;
+  }
+  function lMineTxt(part, it, v) {
+    var s = v == null ? '' : String(v);
+    if (part.type === 'fill') return s.trim() || '空';
+    if (part.type === 'match') return s ? (s + '. ' + (it.optTxt[s] || '')) : '空';
+    return s === '' ? '空' : (['A', 'B', 'C', 'D'][s] + '. ' + it.opts[s]);
+  }
+  function lRightTxt(part, it) {
+    if (part.type === 'fill') return it.ans[0];
+    if (part.type === 'match') return it.ans + '. ' + it.ansTxt;
+    return ['A', 'B', 'C', 'D'][it.a] + '. ' + it.opts[it.a];
+  }
+  function listenScoreLabel(sid, pk) {
+    var st = listenSetById(sid);
+    if (!st) return sid + ' ' + pk;
+    var p = listenPartIn(st, pk);
+    return st.title + ' ' + p.label + ' ' + p.name;
   }
   function lNorm(v) {
     return String(v == null ? '' : v).toLowerCase().trim().replace(/[.,!?;]+$/g, '').replace(/\s+/g, ' ');
@@ -2065,6 +2288,13 @@
       '<div class="card">' +
         '<h2 class="sec">' + esc(set.title) + '</h2>' +
         '<p class="lead">' + esc(set.desc) + '</p>' +
+        '<div class="vocab-bar" style="margin-top:8px">' +
+          '<span class="timer' + (examTimers.ls.left <= etLowLine('ls') ? ' low' : '') + '" id="lsTimer">' + fmtMS(examTimers.ls.left) + '</span>' +
+          '<button class="btn sm" data-act="etimer" data-v="ls-start">' + etLabel('ls') + '</button>' +
+          '<button class="btn ghost sm" data-act="etimer" data-v="ls-reset">重置</button>' +
+          '<button class="btn sm" data-act="l-play" data-k="' + ui.lset + '|full|all" data-lab="▶ 整套连播（三部分）">▶ 整套连播（三部分）</button>' +
+          '<span class="small muted">整套 40 分钟：约 30 分钟录音 + 10 分钟转涂</span>' +
+        '</div>' +
         '<div class="vocab-bar">' + partChips + '</div>' +
         '<div class="vocab-bar" style="margin-top:6px">' +
           '<span class="small muted">语速</span>' +
@@ -2085,6 +2315,7 @@
             : '<button class="btn" data-act="l-check">对答案</button><span class="small muted">听完先自己填 / 选，再对答案；答错会给出出处。</span>') +
         '</div>' + lResultHTML(part, st, ans) +
       '</div>' +
+      bookCardsHTML('listening') +
       '<div class="card">' +
         '<h2 class="sec">' + esc(L.method.title) + '</h2>' +
         '<div class="grid g2">' + L.method.steps.map(function (s, i) {
@@ -2172,6 +2403,14 @@
     if (act === 'tab') {
       ui.tab = v;
       stopListen();
+      var tabRset = el.getAttribute('data-rset');
+      if (v === 'reading' && tabRset != null) {
+        ui.rset = parseInt(tabRset, 10) || 0;
+        ui.rpart = el.getAttribute('data-rpart') || 'p1';
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
       var fm = el.getAttribute('data-fmode');
       if (v === 'vocab' && fm) {
         ui.vcat = 'all'; ui.vtopic = ''; ui.vtheme = ''; ui.vq = ''; ui.vonly = false; ui.vlimit = 200;
@@ -2190,6 +2429,25 @@
     if (act === 'import') { var fi = $('ioFile'); if (fi) fi.click(); return; }
     if (act === 'goto-vocab') { ui.tab = 'vocab'; ui.vcat = 'theme'; ui.vtheme = v; ui.vtopic = ''; ui.vmode = 'list'; ui.vq = ''; ui.vonly = false; ui.vlimit = 200; ui.flash = null; ui.quiz = null; ui.spell = null; render(); window.scrollTo(0, 0); return; }
     if (act === 'cap') { state.settings = state.settings || {}; state.settings.dailyCap = normDailyCap(parseInt(v, 10)); save(); render(); return; }
+    if (act === 'etimer') {
+      var ev = String(v || '').split('-'), ek = ev[0], eop = ev[1];
+      if (!examTimers[ek]) return;
+      if (eop === 'reset') { etStop(ek); examTimers[ek].left = examTimers[ek].total; examTimers[ek].deadline = 0; etDom(ek); return; }
+      if (examTimers[ek].id) etStop(ek); else etStart(ek);
+      etDom(ek);
+      return;
+    }
+    if (act === 'wrong-clear') {
+      if (el.getAttribute('data-armed') !== '1') {
+        el.setAttribute('data-armed', '1');
+        el.textContent = '再点一次清空';
+        el.classList.add('danger');
+        setTimeout(function () { el.removeAttribute('data-armed'); el.textContent = '清空' + (v === 'reading' ? '阅读' : '听力') + '错题本'; el.classList.remove('danger'); }, 2500);
+        return;
+      }
+      state.wrong[v] = {}; save(); render(); toast('错题本已清空');
+      return;
+    }
 
     if (ui.tab === 'vocab') {
       if (act === 'vcat') { ui.vcat = v; if (v !== 'topic') ui.vtopic = ''; if (v !== 'theme') ui.vtheme = ''; ui.flash = null; ui.quiz = null; ui.spell = null; ui.vlimit = 200; render(); return; }
@@ -2281,6 +2539,7 @@
       return;
     }
     if (ui.tab === 'reading') {
+      if (act === 'rset') { ui.rset = parseInt(v, 10) || 0; ui.rpart = 'p1'; render(); return; }
       if (act === 'rpart') { ui.rpart = v; render(); return; }
       if (act === 'rpick') {
         var pk = el.getAttribute('data-k'), n = el.getAttribute('data-n');
@@ -2294,14 +2553,24 @@
         return;
       }
       if (act === 'r-check') {
+        var rsetC = readSet();
         var part = readPart(ui.rpart);
         var rps = readState(part.key);
         var rscore = readCorrect(part, rps.ans), rtot = readTotal(part);
-        rps.checked = true; save();
+        rps.checked = true;
+        readAllItems(part).forEach(function (it) {
+          recordWrong('reading', rsetC.id, part.key, it.n, readItemOk(part, it, rps.ans), rps.ans[it.n]);
+        });
+        recordScore('reading', rsetC.id, part.key, rscore, rtot);
+        save();
         beep(rscore === rtot ? 'ok' : (rscore >= Math.ceil(rtot / 2) ? 'mid' : 'no'));
         render(); window.scrollTo(0, 0); return;
       }
-      if (act === 'r-reset') { state.reading.parts[ui.rpart] = { ans: {}, checked: false }; save(); render(); return; }
+      if (act === 'r-reset') {
+        var psR = readStateIn(readSet().id, ui.rpart);
+        psR.ans = {}; psR.checked = false;
+        save(); render(); return;
+      }
       return;
     }
     if (ui.tab === 'route') {
@@ -2337,9 +2606,30 @@
       if (act === 'l-show') { ui.lshow = !ui.lshow; render(); return; }
       if (act === 'l-play') {
         var set = listenSet(), part = null, p;
+        var kk = el.getAttribute('data-k') || '', kseg = kk.split('|'), suffix = kseg[2] || 'all';
+        if (kseg[1] === 'full') {
+          /* 整套连播：Part 1 → Part 2 → Part 3，每个部分的角色用独立前缀，避免跨部分撞音色 */
+          var flines = [], fcast = {};
+          set.parts.forEach(function (pt, pi) {
+            var pre = 'q' + pi + '-';
+            if (pt.type === 'fill') {
+              fcast[pre + 'F'] = { g: 'F', name: '女声' }; fcast[pre + 'M'] = { g: 'M', name: '男声' };
+              pt.recordings.forEach(function (r) { r.lines.forEach(function (ln) { flines.push([pre + ln[0], ln[1]]); }); });
+            } else if (pt.type === 'match') {
+              pt.speakers.forEach(function (sp) {
+                fcast[pre + sp.id] = { g: sp.gender === 'M' ? 'M' : 'F', name: '说话人 ' + sp.id };
+                sp.lines.forEach(function (t) { flines.push([pre + sp.id, t]); });
+              });
+            } else {
+              fcast[pre + 'F'] = { g: 'F', name: '女声' }; fcast[pre + 'M'] = { g: 'M', name: '男声' };
+              pt.lines.forEach(function (ln) { flines.push([pre + ln[0], ln[1]]); });
+            }
+          });
+          playListen(kk, flines, ui.lrate || 1, fcast);
+          return;
+        }
         for (p = 0; p < set.parts.length; p++) if (set.parts[p].key === ui.lpart) part = set.parts[p];
         if (!part) return;
-        var kk = el.getAttribute('data-k') || '', suffix = kk.split('|')[2] || 'all';
         var lines = [], cast = {};
         if (part.type === 'fill') {
           cast.F = { g: 'F', name: '女声' }; cast.M = { g: 'M', name: '男声' };
@@ -2371,13 +2661,20 @@
         for (var j = 0; j < sets.parts.length; j++) if (sets.parts[j].key === ui.lpart) pt = sets.parts[j];
         var lp = listenPartState(sets.id, pt.key);
         var lsc = listenScore(pt, lp.ans), ltot = listenTotal(pt);
-        lp.checked = true; save();
+        lp.checked = true;
+        lAllItems(pt).forEach(function (it) {
+          recordWrong('listening', sets.id, pt.key, it.n, lIsRight(pt, it, lp.ans, lNorm), lp.ans[it.n]);
+        });
+        recordScore('listening', sets.id, pt.key, lsc, ltot);
+        save();
         beep(lsc === ltot ? 'ok' : (lsc >= Math.ceil(ltot / 2) ? 'mid' : 'no'));
         render(); window.scrollTo(0, 0); return;
       }
       if (act === 'l-reset') {
         var st2 = listenState(listenSet().id);
-        st2.parts[ui.lpart] = { ans: {}, checked: false };
+        var lpsR = listenPartState(listenSet().id, ui.lpart);
+        lpsR.ans = {}; lpsR.checked = false;
+        st2.parts[ui.lpart] = lpsR;
         save(); render(); return;
       }
     }
@@ -2586,6 +2883,50 @@
     }
     if (!anyTimer()) wakeOff();
     applyTitle();
+  }
+
+  /* ---------------- 阅读 / 听力整卷计时（开始 / 暂停同一按钮，另有重置） ---------------- */
+  function etLowLine(k) { return Math.max(30, Math.round(examTimers[k].total * 0.1)); }
+  function etLabel(k) {
+    var T = examTimers[k];
+    if (T.id) return '⏸ 暂停';
+    if (T.left > 0 && T.left < T.total) return '继续';
+    return '开始 ' + Math.round(T.total / 60) + ' 分钟';
+  }
+  function etDom(k) {
+    var T = examTimers[k];
+    var el = $(T.el);
+    if (el) {
+      el.textContent = fmtMS(T.left);
+      el.classList.toggle('low', T.left <= etLowLine(k));
+    }
+    var b = app.querySelector('[data-act="etimer"][data-v="' + k + '-start"]');
+    if (b) b.textContent = etLabel(k);
+    applyTitle();
+  }
+  function etStart(k) {
+    var T = examTimers[k];
+    if (T.id) return;
+    if (T.left <= 0) T.left = T.total;
+    T.deadline = Date.now() + T.left * 1000;
+    T.id = setInterval(function () {
+      T.left = Math.max(0, Math.round((T.deadline - Date.now()) / 1000));
+      etDom(k);
+      if (T.left <= 0) { etStop(k); beep('done'); toast(T.msg); }
+    }, 250);
+    wakeOn();
+    etDom(k);
+  }
+  function etStop(k) {
+    var T = examTimers[k];
+    if (T.id) {
+      clearInterval(T.id);
+      T.id = null;
+      if (T.deadline) T.left = Math.max(0, Math.round((T.deadline - Date.now()) / 1000));
+      T.deadline = 0;
+    }
+    if (!anyTimer()) wakeOff();
+    etDom(k);
   }
 
   /* ---------------- keyboard / scroll / hash ---------------- */

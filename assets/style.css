@@ -826,6 +826,14 @@ footer {
 select.ok { border-color: #86d3a4; background: var(--ok-l); color: #14532d; }
 select.bad { border-color: #f0a6a6; background: var(--bad-l); color: #7f1d1d; }
 
+/* 错题本 */
+.wr { margin: 6px 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; }
+.wr > summary { cursor: pointer; font-size: 13.5px; line-height: 1.6; }
+.wr > summary:hover { color: var(--blue-d); }
+.wr > div { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); line-height: 1.65; }
+.wr-bad { font-weight: 600; color: var(--bad); }
+.wr-ok { font-weight: 600; color: var(--ok); }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
