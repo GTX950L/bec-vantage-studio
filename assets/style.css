@@ -1103,6 +1103,22 @@ body.vdet-on { overflow: hidden; }
 .qdet { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .qd { font-size: 13px; line-height: 1.65; color: var(--ink-2); margin-top: 4px; overflow-wrap: anywhere; }
 
+/* ---------- 对答案解析 / 成绩记录与错题本：可折叠 ---------- */
+.note.res { padding: 10px 14px 12px; }
+.res-head { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+.res-head .res-sub { flex: 1 1 180px; min-width: 0; }
+.res-head .res-tgl { margin-left: auto; flex: 0 0 auto; }
+.note.res .explain { margin-top: 8px; }
+.guide-top .btn { margin-left: auto; flex: 0 0 auto; }
+.book-acc { margin: 0; }
+.book-acc + .book-acc { margin-top: 10px; }
+.book-acc > summary { padding: 9px 12px; font-size: 15px; }
+.book-acc > summary:hover { background: var(--tint); }
+.book-acc > .sb { padding: 8px 12px 10px; }
+@media (max-width: 560px) {
+  .book-fold { display: none; }
+}
+
 @media (max-width: 560px) {
   .guide { padding: 12px 12px 4px; }
   .gsent { gap: 8px; }

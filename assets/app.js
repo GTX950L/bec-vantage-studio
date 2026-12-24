@@ -52,6 +52,8 @@
     rguide: false,
     rgloss: false,
     lgloss: false,
+    rres: true,
+    lres: true,
     rbsel: 'p2:0',
     prepHi: -1,
     ioMsg: ''
@@ -2384,6 +2386,16 @@
     part.items.forEach(function (it) { if (readItemOk(part, it, ans)) c++; });
     return c;
   }
+  /* 对答案前统计已作答数：有空题时先提示，避免误把空题当错题判分 */
+  function readAnswered(part, ans) {
+    var c = 0;
+    readAllItems(part).forEach(function (it) {
+      var v = ans[it.n];
+      if (part.type === 'correct') { if (String(v == null ? '' : v).trim() !== '') c++; }
+      else if (v != null && String(v) !== '') c++;
+    });
+    return c;
+  }
   /* 统一取阅读一题的「题号、我的答案文字、正确答案文字、解析」：错题本与成绩记录都靠它 */
   function readAllItems(part) {
     if (part.type === 'gaps') return Object.keys(part.answers).map(function (k) { return { n: k }; });
@@ -2419,7 +2431,8 @@
     if (!g || !g.sents || !g.sents.length) return '';
     var out = '<div class="guide">' +
       '<div class="guide-top"><h3 class="sub">逐句精读 · 全篇 ' + g.sents.length + ' 句</h3>' +
-      '<span class="small muted">' + ((part.type === 'gaps' || part.type === 'cloze') ? '句子按正确答案还原为完整句；' : '') + '每句给译文与考点（词汇 / 搭配 / 句法 / 逻辑 / 同义替换）</span></div>';
+      '<span class="small muted">' + ((part.type === 'gaps' || part.type === 'cloze') ? '句子按正确答案还原为完整句；' : '') + '每句给译文与考点（词汇 / 搭配 / 句法 / 逻辑 / 同义替换）</span>' +
+      '<button class="btn ghost sm" data-act="rguide" aria-expanded="true" title="收起全篇逐句精读">收起逐句精读</button></div>';
     var lastKey = '';
     for (var i = 0; i < g.sents.length; i++) {
       var s = g.sents[i], seg = '';
@@ -2443,6 +2456,14 @@
       '<div class="qd"><span class="glab">' + lab[0] + '</span>' + esc(v.loc || '') + '</div>' +
       '<div class="qd"><span class="glab">' + lab[1] + '</span>' + esc(v.pt || '') + '</div>' +
       '<div class="qd"><span class="glab warn">' + lab[2] + '</span>' + esc(v.trap || '') + '</div></div>';
+  }
+
+  /* 对答案后把结果面板带到视野上方（吸顶导航约 40px，留出余量），不再跳回页首 */
+  function scrollToRes(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 64;
+    window.scrollTo(0, Math.max(0, y));
   }
 
   /* ---------------- 错题本 + 成绩记录（阅读 / 听力共用） ---------------- */
@@ -2512,10 +2533,19 @@
   }
   function bookCardsHTML(kind) {
     var n = Object.keys((state.wrong && state.wrong[kind]) || {}).length;
+    var sc = (state.scores && state.scores[kind]) || [];
+    var scMeta = sc.length ? '已记 ' + sc.length + ' 次 · 下方看最近 12 次' : '还没有记录';
     return '<div class="card">' +
-      '<h2 class="sec">成绩记录</h2>' + scoreSummaryHTML(kind) +
-      '<h2 class="sec" style="margin-top:18px">错题本 <span class="small muted" style="font-weight:400">共 ' + n + ' 题</span></h2>' + wrongBoxHTML(kind) +
-      (n ? '<div style="margin-top:10px"><button class="btn ghost sm" data-act="wrong-clear" data-v="' + kind + '">清空' + (kind === 'reading' ? '阅读' : '听力') + '错题本</button></div>' : '') +
+      '<details class="acc book-acc" open><summary><span class="acc-t">成绩记录</span>' +
+        '<span class="small muted" style="font-weight:400">' + scMeta + '</span>' +
+        '<span class="small muted book-fold" style="margin-left:auto">点击收起 / 展开</span></summary>' +
+        '<div class="sb">' + scoreSummaryHTML(kind) + '</div></details>' +
+      '<details class="acc book-acc" open><summary><span class="acc-t">错题本</span>' +
+        '<span class="small muted" style="font-weight:400">共 ' + n + ' 题</span>' +
+        '<span class="small muted book-fold" style="margin-left:auto">点击收起 / 展开</span></summary>' +
+        '<div class="sb">' + wrongBoxHTML(kind) +
+        (n ? '<div style="margin-top:10px"><button class="btn ghost sm" data-act="wrong-clear" data-v="' + kind + '">清空' + (kind === 'reading' ? '阅读' : '听力') + '错题本</button></div>' : '') +
+        '</div></details>' +
     '</div>';
   }
   function rResultHTML(part, st, ans) {
@@ -2541,8 +2571,13 @@
           (part.guide && part.guide.q && part.guide.q[String(it.n)] ? readQDetailHTML(part, it.n) : '<div style="margin-top:4px">' + esc(it.why) + '</div>') + '</div>';
       }).join('');
     }
-    return '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / ' + total + '</b>' +
-      ' · 正确率 ' + Math.round(score / total * 100) + '%<div class="explain" style="margin-top:6px">' + inner + '</div></div>';
+    var open = ui.rres !== false;
+    var labs = (GUIDE_LABELS[part.type] || ['定位', '考点', '排除']).join(' / ');
+    return '<div class="note res" id="rRes" style="margin-top:12px">' +
+      '<div class="res-head"><b>得分：' + score + ' / ' + total + '</b> · 正确率 ' + Math.round(score / total * 100) + '%' +
+      '<span class="small muted res-sub">每题详解：' + labs + '</span>' +
+      '<button class="btn ghost sm res-tgl" data-act="r-res-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rExplain">' + (open ? '收起解析' : '展开解析') + '</button></div>' +
+      '<div class="explain' + (open ? '' : ' hide') + '" id="rExplain">' + inner + '</div></div>';
   }
   function glossHTML(list, title) {
     if (!list || !list.length) return '';
@@ -2676,11 +2711,11 @@
         '<div class="small muted" style="margin-top:4px">划词查词：选中或双击短文里的英文词，可看本机词库释义、听发音、加入错词本（不联网；未收录会提示）。每套另附 5 个贴合主题的进阶词（超纲，不要求拼写），可在上方「本套进阶词」查看。</div>' +
         (part.title ? '<div class="callout">' + esc(part.title) + '</div>' : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
-        '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+        '<div class="vocab-bar" id="rActions" style="margin:14px 0 0">' +
           (st.checked
-            ? '<button class="btn ghost" data-act="r-reset">重做本部分</button><span class="small muted">本部分得分 ' + score + ' / ' + total + '；每题下方给出「定位 / 考点 / 排除」三项详解</span>'
-            : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己做完，再对答案；答错会给出依据，并记进错题本。</span>') +
-          (part.guide ? '<button class="btn ghost sm" data-act="rguide" aria-expanded="' + (ui.rguide ? 'true' : 'false') + '">' + (ui.rguide ? '收起逐句精读' : '📖 逐句精读（全篇 ' + part.guide.sents.length + ' 句）') + '</button>' : '') +
+            ? '<button class="btn ghost" data-act="r-reset">重做本部分</button><span class="small muted">本部分得分 ' + score + ' / ' + total + '；下方解析可点「收起解析」折叠，重做会清空本部分作答（需再点一次确认）</span>'
+            : '<button class="btn" data-act="r-check">对答案</button><span class="small muted">先自己做完，再对答案；还有空题时会先提示。答错会给出依据，并记进错题本。</span>') +
+          (part.guide ? '<button class="btn ghost sm" data-act="rguide" aria-expanded="' + (ui.rguide ? 'true' : 'false') + '"' + (ui.rguide ? ' title="收起全篇逐句精读"' : '') + '>' + (ui.rguide ? '收起逐句精读' : '📖 逐句精读（全篇 ' + part.guide.sents.length + ' 句）') + '</button>' : '') +
         '</div>' + rResultHTML(part, st, ans) +
         (ui.rguide && part.guide ? readGuideHTML(part) : '') +
       '</div>' +
@@ -2785,6 +2820,15 @@
     lAllItems(part).forEach(function (it) { if (lIsRight(part, it, ans, lNorm)) c++; });
     return c;
   }
+  function listenAnswered(part, ans) {
+    var c = 0;
+    lAllItems(part).forEach(function (it) {
+      var v = ans[it.n];
+      if (part.type === 'fill') { if (String(v == null ? '' : v).trim() !== '') c++; }
+      else if (v != null && String(v) !== '') c++;
+    });
+    return c;
+  }
   function lResultHTML(part, st, ans) {
     if (!st.checked) return '';
     var total = listenTotal(part), score = listenScore(part, ans);
@@ -2801,8 +2845,12 @@
         '<span class="pill bad">你选了 ' + esc(mine) + '</span> <span class="small muted">正确答案：' + esc(right) + '</span>') +
         '<div style="margin-top:4px">' + esc(it.why) + '</div></div>';
     }).join('');
-    return '<div class="note" style="margin-top:12px"><b>得分：' + score + ' / ' + total + '</b> · 正确率 ' + Math.round(score / total * 100) + '%' +
-      '<div class="explain" style="margin-top:6px">' + inner + '</div></div>';
+    var open = ui.lres !== false;
+    return '<div class="note res" id="lRes" style="margin-top:12px">' +
+      '<div class="res-head"><b>得分：' + score + ' / ' + total + '</b> · 正确率 ' + Math.round(score / total * 100) + '%' +
+      '<span class="small muted res-sub">每题解析：答案依据与出处</span>' +
+      '<button class="btn ghost sm res-tgl" data-act="l-res-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="lExplain">' + (open ? '收起解析' : '展开解析') + '</button></div>' +
+      '<div class="explain' + (open ? '' : ' hide') + '" id="lExplain">' + inner + '</div></div>';
   }
   function listenScriptHTML(part) {
     var out = '';
@@ -2937,10 +2985,10 @@
         ((ui.lgloss && set.glossary) ? glossHTML(set.glossary, '本套进阶词（超纲）') : '') +
         (ui.lshow ? '<div class="small muted" style="margin-top:6px">原文对照：点句子从该句读；双击或选中英文词可查释义（本机词库，不联网）。</div>' + listenScriptHTML(part) : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
-        '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+        '<div class="vocab-bar" id="lActions" style="margin:14px 0 0">' +
           (st.checked
-            ? '<button class="btn ghost" data-act="l-reset">重做本部分</button><span class="small muted">本部分得分 ' + sc + ' / ' + tot + '</span>'
-            : '<button class="btn" data-act="l-check">对答案</button><span class="small muted">听完先自己填 / 选，再对答案；答错会给出出处。</span>') +
+            ? '<button class="btn ghost" data-act="l-reset">重做本部分</button><span class="small muted">本部分得分 ' + sc + ' / ' + tot + '；下方解析可点「收起解析」折叠，重做会清空本部分作答（需再点一次确认）</span>'
+            : '<button class="btn" data-act="l-check">对答案</button><span class="small muted">听完先自己填 / 选，再对答案；还有空题时会先提示。答错会给出出处。</span>') +
         '</div>' + lResultHTML(part, st, ans) +
       '</div>' +
       bookCardsHTML('listening') +
@@ -3237,7 +3285,21 @@
     if (ui.tab === 'reading') {
       if (act === 'rset') { ui.rset = parseInt(v, 10) || 0; ui.rpart = 'p1'; render(); return; }
       if (act === 'rpart') { ui.rpart = v; render(); return; }
-      if (act === 'rguide') { ui.rguide = !ui.rguide; render(); return; }
+      if (act === 'r-res-toggle') {
+        ui.rres = !ui.rres;
+        var rEx = $('rExplain');
+        if (rEx) rEx.classList.toggle('hide', !ui.rres);
+        el.textContent = ui.rres ? '收起解析' : '展开解析';
+        el.setAttribute('aria-expanded', ui.rres ? 'true' : 'false');
+        return;
+      }
+      if (act === 'rguide') {
+        ui.rguide = !ui.rguide;
+        var closed = !ui.rguide;
+        render();
+        if (closed) { var ra = $('rActions'); if (ra && ra.scrollIntoView) { try { ra.scrollIntoView({ block: 'center' }); } catch (eRg) { /* ignore */ } } }
+        return;
+      }
       if (act === 'rgloss') { ui.rgloss = !ui.rgloss; render(); return; }
       if (act === 'rpick') {
         var pk = el.getAttribute('data-k'), n = el.getAttribute('data-n');
@@ -3254,19 +3316,41 @@
         var rsetC = readSet();
         var part = readPart(ui.rpart);
         var rps = readState(part.key);
-        var rscore = readCorrect(part, rps.ans), rtot = readTotal(part);
+        var rtot = readTotal(part), rblank = rtot - readAnswered(part, rps.ans);
+        if (rblank > 0 && el.getAttribute('data-armed') !== '1') {
+          el.setAttribute('data-armed', '1');
+          var rOldTxt = el.textContent;
+          el.textContent = '还有 ' + rblank + ' 题未答 · 再点一次判分';
+          toast('还有 ' + rblank + ' 题未作答：做完再对答案，或再点一次直接判分');
+          setTimeout(function () {
+            if (el.getAttribute('data-armed') === '1') { el.removeAttribute('data-armed'); el.textContent = rOldTxt; }
+          }, 4000);
+          return;
+        }
+        var rscore = readCorrect(part, rps.ans);
         rps.checked = true;
+        ui.rres = true;
         readAllItems(part).forEach(function (it) {
           recordWrong('reading', rsetC.id, part.key, it.n, readItemOk(part, it, rps.ans), rps.ans[it.n]);
         });
         recordScore('reading', rsetC.id, part.key, rscore, rtot);
         save();
         beep(rscore === rtot ? 'ok' : (rscore >= Math.ceil(rtot / 2) ? 'mid' : 'no'));
-        render(); window.scrollTo(0, 0); return;
+        render(); scrollToRes('rRes'); return;
       }
       if (act === 'r-reset') {
+        if (el.getAttribute('data-armed') !== '1') {
+          el.setAttribute('data-armed', '1');
+          el.textContent = '再点一次确认重做';
+          el.classList.add('danger');
+          setTimeout(function () {
+            if (el.getAttribute('data-armed') === '1') { el.removeAttribute('data-armed'); el.textContent = '重做本部分'; el.classList.remove('danger'); }
+          }, 3000);
+          return;
+        }
         var psR = readStateIn(readSet().id, ui.rpart);
         psR.ans = {}; psR.checked = false;
+        ui.rres = true;
         save(); render(); return;
       }
       return;
@@ -3301,6 +3385,14 @@
       if (act === 'l-set') { ui.lset = parseInt(v, 10); ui.lpart = 'p1'; stopListen(); ui.lshow = false; render(); return; }
       if (act === 'l-part') { ui.lpart = v; stopListen(); render(); return; }
       if (act === 'l-rate') { ui.lrate = parseFloat(v); stopListen(); render(); return; }
+      if (act === 'l-res-toggle') {
+        ui.lres = !ui.lres;
+        var lEx = $('lExplain');
+        if (lEx) lEx.classList.toggle('hide', !ui.lres);
+        el.textContent = ui.lres ? '收起解析' : '展开解析';
+        el.setAttribute('aria-expanded', ui.lres ? 'true' : 'false');
+        return;
+      }
       if (act === 'l-show') { ui.lshow = !ui.lshow; render(); return; }
       if (act === 'lgloss') { ui.lgloss = !ui.lgloss; render(); return; }
       if (act === 'l-play') {
@@ -3370,21 +3462,43 @@
         var sets = listenSet(), pt = sets.parts[0];
         for (var j = 0; j < sets.parts.length; j++) if (sets.parts[j].key === ui.lpart) pt = sets.parts[j];
         var lp = listenPartState(sets.id, pt.key);
-        var lsc = listenScore(pt, lp.ans), ltot = listenTotal(pt);
+        var ltot = listenTotal(pt), lblank = ltot - listenAnswered(pt, lp.ans);
+        if (lblank > 0 && el.getAttribute('data-armed') !== '1') {
+          el.setAttribute('data-armed', '1');
+          var lOldTxt = el.textContent;
+          el.textContent = '还有 ' + lblank + ' 题未答 · 再点一次判分';
+          toast('还有 ' + lblank + ' 题未作答：听完填完再对答案，或再点一次直接判分');
+          setTimeout(function () {
+            if (el.getAttribute('data-armed') === '1') { el.removeAttribute('data-armed'); el.textContent = lOldTxt; }
+          }, 4000);
+          return;
+        }
+        var lsc = listenScore(pt, lp.ans);
         lp.checked = true;
+        ui.lres = true;
         lAllItems(pt).forEach(function (it) {
           recordWrong('listening', sets.id, pt.key, it.n, lIsRight(pt, it, lp.ans, lNorm), lp.ans[it.n]);
         });
         recordScore('listening', sets.id, pt.key, lsc, ltot);
         save();
         beep(lsc === ltot ? 'ok' : (lsc >= Math.ceil(ltot / 2) ? 'mid' : 'no'));
-        render(); window.scrollTo(0, 0); return;
+        render(); scrollToRes('lRes'); return;
       }
       if (act === 'l-reset') {
+        if (el.getAttribute('data-armed') !== '1') {
+          el.setAttribute('data-armed', '1');
+          el.textContent = '再点一次确认重做';
+          el.classList.add('danger');
+          setTimeout(function () {
+            if (el.getAttribute('data-armed') === '1') { el.removeAttribute('data-armed'); el.textContent = '重做本部分'; el.classList.remove('danger'); }
+          }, 3000);
+          return;
+        }
         var st2 = listenState(listenSet().id);
         var lpsR = listenPartState(listenSet().id, ui.lpart);
         lpsR.ans = {}; lpsR.checked = false;
         st2.parts[ui.lpart] = lpsR;
+        ui.lres = true;
         save(); render(); return;
       }
     }
