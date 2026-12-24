@@ -274,7 +274,9 @@ h3.sub {
 .btn.sm { padding: 4px 10px; font-size: 12.5px; }
 .btn.danger { background: #fff; color: var(--bad); border-color: #f3c3c3; }
 .btn.danger:hover { background: var(--bad-l); border-color: #e79a9a; }
+.btn.on, .btn.ghost.on { background: var(--accent-l); color: var(--accent-d); border-color: var(--accent-line); }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn.on:disabled { opacity: .95; }
 
 input[type="text"], input[type="date"], textarea, select {
   font-family: inherit;
