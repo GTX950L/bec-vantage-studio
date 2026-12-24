@@ -407,6 +407,17 @@
     else out += '按每天 ' + cap + ' 个，到考前（' + d + ' 天）能学约 ' + (cap * d) + ' 个，还剩约 ' + (s.unseen - cap * d) + ' 个未学；想多背可切「冲刺 20」或在词库加练。';
     return out + rule;
   }
+  /* 首页「今日学习」卡的一行摘要；完整公式收进折叠说明 */
+  function quotaBrief(s) {
+    var cap = dailyCap(), d = daysLeft();
+    if (!s.unseen) return '所有词都已学过，剩 ' + s.reviewing + ' 个在复习中，按到期复习即可。';
+    if (d === null || d <= 0) return '考试日期已到或已过：每天按上限 ' + cap + ' 个新词安排（最少 5 个）。';
+    var q = newQuota({ unseen: s.unseen });
+    var out = '今日新词 ' + q + ' 个（每日上限 ' + cap + ' 个）· 按每天 ' + cap + ' 个约 ' + Math.ceil(s.unseen / cap) + ' 天背完未学 ' + s.unseen + ' 词';
+    if (cap * d >= s.unseen) out += '，考前能过完一遍。';
+    else out += '，到考前还剩约 ' + (s.unseen - cap * d) + ' 个未学（可切「冲刺 20」）。';
+    return out;
+  }
   function isReviewDue(it) {
     var r = state.vocab[it.id];
     return !!(r && r.lvl < MASTER_LVL && r.due <= Date.now());
@@ -1157,6 +1168,17 @@
     }).join('');
     scrollTabIntoView();
   }
+  /* 窄屏下横向滚动的 chip 行 / 分段控件：把当前选中项滚进可视区（否则「评分标准」「错词本」等最后一个会被裁掉） */
+  function scrollActiveChips() {
+    var boxes = app.querySelectorAll('.paper-tabs, .chips-row, .seg');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i], on = box.querySelector('.chip.on');
+      if (!on || box.scrollWidth <= box.clientWidth + 2) continue;
+      var a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (a.left < b.left) box.scrollLeft -= (b.left - a.left) + 10;
+      else if (a.right > b.right) box.scrollLeft += (a.right - b.right) + 10;
+    }
+  }
 
   /* ---------------- views ---------------- */
   var views = {};
@@ -1166,6 +1188,7 @@
     var stk = streakInfo();
     var d = daysLeft();
     var cd = d === null ? '—' : (d >= 0 ? d : '已过 ' + Math.abs(d));
+    var wkTxt = (d === null) ? '日期待定' : (d < 0 ? '考试日期已过' : '约 ' + Math.max(0, Math.round(d / 7)) + ' 周');
     var cap = dailyCap();
     var extras = [];
     var nextLesson = null;
@@ -1241,29 +1264,39 @@
         '<div class="card countdown">' +
           '<div class="lbl muted small">距离考试（可改日期）</div>' +
           '<div class="num">' + esc(cd) + ' <span class="small muted" style="font-weight:400">天</span></div>' +
-          '<div class="small muted" style="margin-top:4px">目标日期：<input type="date" id="examDate" value="' + esc(state.examDate) + '">' +
-          '　2027 年官方日期尚未公布，默认按往年 5 月下旬预填。</div>' +
+          '<div class="count-date">' +
+            '<label class="small muted" for="examDate">目标日期</label>' +
+            '<input type="date" id="examDate" value="' + esc(state.examDate) + '">' +
+            '<span class="small muted note-inline">2027 年官方日期尚未公布，默认按往年 5 月下旬预填。</span>' +
+          '</div>' +
+          '<div class="count-facts">' +
+            '<span class="count-weeks">' + esc(wkTxt) + '</span>' +
+            '<span class="small muted">考试每年 5 月举行一次（自 2025 年起）；官方日期公布后在上方改日期，配额与估算会自动重算。</span>' +
+          '</div>' +
         '</div>' +
         '<div class="card">' +
           '<div class="lbl muted small">今日学习 · ' + esc(todayStr()) + '</div>' +
-          '<div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:6px">' +
-            '<div><div class="num" style="font-size:30px;font-weight:700;color:var(--blue-d);line-height:1.2">' + s.dailyNew + ' <span class="small muted" style="font-weight:400">/ ' + s.newQuota + '</span></div>' +
-            '<div class="small muted">今日新词（已学 / 配额）</div></div>' +
-            '<div><div class="num" style="font-size:30px;font-weight:700;color:var(--blue-d);line-height:1.2">' + s.dailyRev + ' <span class="small muted" style="font-weight:400">/ ' + s.due + '</span></div>' +
-            '<div class="small muted">今日复习（已复习 / 当前到期）</div></div>' +
+          '<div class="today-grid">' +
+            '<div class="today-stat"><div class="num">' + s.dailyNew + ' <span>/ ' + s.newQuota + '</span></div>' +
+            '<div class="small muted lbl">今日新词（已学 / 配额）</div></div>' +
+            '<div class="today-stat"><div class="num">' + s.dailyRev + ' <span>/ ' + s.due + '</span></div>' +
+            '<div class="small muted lbl">今日复习（已复习 / 当前到期）</div></div>' +
           '</div>' +
-          '<div class="set-checks" style="margin-top:10px">' +
+          '<div class="today-cap">' +
             '<span class="small muted">每天新词量</span>' +
             [8, 12, 20].map(function (n) {
               return '<button class="chip' + (cap === n ? ' on' : '') + '" data-act="cap" data-v="' + n + '">' + (n === 8 ? '轻量 8' : (n === 12 ? '标准 12' : '冲刺 20')) + '</button>';
             }).join('') +
             '<span class="small muted">每日上限，点了立即生效；觉得多就切「轻量」</span>' +
           '</div>' +
-          '<div class="small muted" style="margin-top:8px">' + esc(quotaText(s)) + '也可以在词库切「选择题」「拼写」刷题，答错自动进错词本。词库里点任意词条可看学习解析：音标、构词拆解 / 逐词释义、形近易混词与例句。</div>' +
+          '<div class="today-brief">' + esc(quotaBrief(s)) + '</div>' +
+          '<details class="fold-help"><summary>配额怎么算 · 复习节奏与词库刷题入口</summary>' +
+            '<div class="small muted" style="margin-top:6px">' + esc(quotaText(s)) + '也可以在词库切「选择题」「拼写」刷题，答错自动进错词本。词库里点任意词条可看学习解析：音标、构词拆解 / 逐词释义、形近易混词与例句。</div>' +
+          '</details>' +
         '</div>' +
       '</div>' +
 
-      '<div class="grid g3" style="margin-top:16px">' +
+      '<div class="grid g3 stat-grid" style="margin-top:16px">' +
         statCard('词库掌握', s.mastered + ' / ' + s.vocabTotal, pct(s.mastered, s.vocabTotal), 'vocab', '复习中 ' + s.reviewing + ' · 未学 ' + s.unseen) +
         statCard('阅读训练', s.readingDone + ' / ' + s.readingTotal + ' 部分', pct(s.readingDone, s.readingTotal), 'reading', D.reading.setCount + ' 套 · 每套 45 题') +
         statCard('写作练习', s.writingDone + ' / ' + s.writingTotal + ' 篇', pct(s.writingDone, s.writingTotal), 'writing', 'Part 1 + Part 2') +
@@ -1497,32 +1530,35 @@
     var s = stats();
     var lc = D.learningMeta || { ipa: 0, brk: 0, near: 0, syn: 0 };
     ensureLearning(); // 词库页打开后在后台预取学习解析（assets/learning.js），点词条时不必等
-    var topicRow = ui.vcat === 'topic' ? '<div class="vocab-bar" style="margin-top:-4px">' +
+    var topicRow = ui.vcat === 'topic' ? '<div class="vocab-bar chips-row" style="margin-top:-4px">' +
       '<button class="chip ' + (!ui.vtopic ? 'on' : '') + '" data-act="vtopic" data-v="">全部主题</button>' +
       (D.vocabTopics || []).map(function (t) {
         return '<button class="chip ' + (ui.vtopic === t.key ? 'on' : '') + '" data-act="vtopic" data-v="' + esc(t.key) + '">' + esc(t.label) + ' ' + t.count + '</button>';
       }).join('') + '</div>' : '';
-    var themeRow = ui.vcat === 'theme' ? '<div class="vocab-bar" style="margin-top:-4px;margin-bottom:0">' +
+    var themeRow = ui.vcat === 'theme' ? '<div class="vocab-bar chips-row" style="margin-top:-4px">' +
       '<button class="chip ' + (!ui.vtheme ? 'on' : '') + '" data-act="vtheme" data-v="">全部 14 个主题</button>' +
       (D.vocabThemes || []).map(function (t) {
         return '<button class="chip ' + (ui.vtheme === t.key ? 'on' : '') + '" data-act="vtheme" data-v="' + esc(t.key) + '">' + esc(t.label) + ' ' + t.count + '</button>';
       }).join('') + '</div>' : '';
 
     return '' +
-      '<div class="card">' +
-        '<h2 class="sec">词库 · ' + D.vocab.length + ' 条</h2>' +
-        '<p class="lead">核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、高频短语 ' + D.groups.exam.count + '，再加按 14 个商务主题归类的商务主题词 ' + D.groups.theme.count + ' 条，合计 ' + D.vocab.length + ' 条。全部词条为本站自编释义（原创）。已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b>。</p>' +
-        '<p class="small muted" style="margin:-4px 0 10px">每条词条都带<b>学习解析</b>：' + lc.ipa + ' 条英式音标、' + (lc.ex || D.vocab.length) + ' 条例句（含译文与出处），其中 ' + lc.brk + ' 条有构词拆解或短语逐词释义、' + lc.syn + ' 条列有近义词、' + lc.near + ' 条列有形近 / 易混词。点词条任意位置即可打开。</p>' +
-        '<div class="vocab-bar">' + cats.map(function (c) {
+      '<div class="card vocab-head">' +
+        '<h2 class="sec">词库</h2>' +
+        '<div class="vocab-stats small muted">共 ' + D.vocab.length + ' 条 · 已掌握 <b id="vStatM">' + s.mastered + '</b> · 复习中 <b id="vStatR">' + s.reviewing + '</b> · 未学 <b id="vStatU">' + s.unseen + '</b></div>' +
+        '<details class="fold-help"><summary>词库构成与学习解析说明</summary>' +
+          '<div class="small muted" style="margin-top:6px">核心名词 ' + D.groups.core_n.count + '、核心动词 ' + D.groups.core_v.count + '、常用短语 ' + D.groups.phrase.count + '、部门与职位 ' + D.groups.dept.count + '、阅读主题词汇 ' + D.groups.topic.count + '、高频短语 ' + D.groups.exam.count + '，再加按 14 个商务主题归类的商务主题词 ' + D.groups.theme.count + ' 条，合计 ' + D.vocab.length + ' 条。全部词条为本站自编释义（原创）。</div>' +
+          '<div class="small muted" style="margin-top:4px">每条词条都带<b>学习解析</b>：' + lc.ipa + ' 条英式音标、' + (lc.ex || D.vocab.length) + ' 条例句（含译文与出处），其中 ' + lc.brk + ' 条有构词拆解或短语逐词释义、' + lc.syn + ' 条列有近义词、' + lc.near + ' 条列有形近 / 易混词。点词条任意位置即可打开。</div>' +
+        '</details>' +
+        '<div class="vocab-bar chips-row" style="margin:10px 0 8px">' + cats.map(function (c) {
           return '<button class="chip ' + (ui.vcat === c[0] ? 'on' : '') + '" data-act="vcat" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
-        }).join('') +
-          '<span style="flex:1"></span>' +
+        }).join('') + '</div>' +
+        topicRow + themeRow +
+        '<div class="vocab-modes"><span class="small muted">练法</span><div class="seg" role="group" aria-label="练习方式">' +
           '<button class="chip ' + (ui.vmode === 'list' ? 'on' : '') + '" data-act="vmode" data-v="list">列表</button>' +
           '<button class="chip ' + (ui.vmode === 'card' ? 'on' : '') + '" data-act="vmode" data-v="card">卡片自测</button>' +
           '<button class="chip ' + (ui.vmode === 'quiz' ? 'on' : '') + '" data-act="vmode" data-v="quiz">选择题</button>' +
           '<button class="chip ' + (ui.vmode === 'spell' ? 'on' : '') + '" data-act="vmode" data-v="spell">拼写</button>' +
-        '</div>' +
-        topicRow + themeRow +
+        '</div></div>' +
       '</div>' +
       '<div id="vocabBody" style="margin-top:14px"></div>';
   };
@@ -1780,7 +1816,7 @@
     var pool = filteredVocab();
     var poolNew = pool.filter(function (it) { return !state.vocab[it.id]; }).length;
     var poolDue = pool.filter(isReviewDue).length;
-    return '<div class="card" style="max-width:680px;margin:0 auto">' +
+    return '<div class="card" style="max-width:640px;margin:0 auto">' +
       '<h3 class="sub">卡片自测 · 选一组开始</h3>' +
       '<p class="small muted">复习节奏：第一次答对 → 1 天后复习 → 答对 → 3 天后 → 答对 → 7 天后 → 答对才算掌握（共 4 次）。答错回到第 1 步，并排到本组末尾再考一次；选「模糊」不升级，1 天后再来。</p>' +
       '<div class="grid g2">' +
@@ -1815,7 +1851,7 @@
     }
     var it = f.item;
     var prog = f.queue.length ? Math.min(100, Math.round(f.pos / f.queue.length * 100)) : 0;
-    return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
+    return '<div class="card ex-bar">' +
       '<div class="vocab-bar" style="margin:0">' +
         '<span class="small muted">' + (f.mode === 'review' ? '今日复习' : '背新词') + ' · 第 ' + (f.pos + 1) + ' / ' + f.queue.length + ' 张 · 认识 ' + f.ok + ' · 模糊 ' + f.mid + ' · 不认识 ' + f.no + '</span>' +
         '<span style="flex:1"></span>' +
@@ -1932,7 +1968,7 @@
   function quizHTML() {
     var q = ui.quiz;
     if (!q || q.total === 0) {
-      return '<div class="card" style="max-width:680px;margin:0 auto"><div class="empty"><b>当前筛选范围内没有可测的词</b>换一个分类，或清除搜索 / 筛选后再试<div style="margin-top:10px"><button class="btn ghost sm" data-act="vclear">清除筛选</button></div></div></div>';
+      return '<div class="card" style="max-width:640px;margin:0 auto"><div class="empty"><b>当前筛选范围内没有可测的词</b>换一个分类，或清除搜索 / 筛选后再试<div style="margin-top:10px"><button class="btn ghost sm" data-act="vclear">清除筛选</button></div></div></div>';
     }
     if (!q.item) {
       var acc = (q.ok + q.no) ? Math.round(q.ok / (q.ok + q.no) * 100) : 0;
@@ -1940,7 +1976,7 @@
         ? '<div class="q-wrong"><div class="small muted" style="margin-bottom:6px">答错的 ' + q.wrong.length + ' 个已进错词本：</div>' +
           q.wrong.map(function (w) { return '<button class="q-wrong-row qwr" data-act="vdetail" data-v="' + esc(w.id) + '" title="查看学习解析"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span><i>解析 ›</i></button>'; }).join('') + '</div>'
         : '<div class="small muted" style="margin-top:8px">全部答对，没有错词。</div>';
-      return '<div class="card" style="max-width:680px;margin:0 auto;text-align:center">' +
+      return '<div class="card" style="max-width:640px;margin:0 auto;text-align:center">' +
         '<div class="f-en" style="font-size:24px">本组完成</div>' +
         '<div class="q-score">答对 ' + q.ok + ' / ' + (q.ok + q.no) + ' · 正确率 <b>' + acc + '%</b> · 最高连对 <b>' + q.best + '</b></div>' +
         wl +
@@ -1959,7 +1995,7 @@
       return '<button class="' + cls + '" data-act="quiz-pick" data-v="' + i + '"' + (q.picked >= 0 ? ' disabled' : '') + '>' +
         '<span class="k">' + (i + 1) + '</span><span class="t">' + esc(o) + '</span></button>';
     }).join('');
-    return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
+    return '<div class="card ex-bar">' +
       '<div class="vocab-bar" style="margin:0">' +
         '<span class="small muted">选择题 · 第 ' + (q.pos + 1) + ' / ' + q.total + ' 题 · 对 ' + q.ok + ' · 错 ' + q.no + (q.combo >= 2 ? ' · 连对 ' + q.combo : '') + '</span>' +
         '<span style="flex:1"></span><button class="btn ghost sm" data-act="quiz-start">重新开始</button>' +
@@ -2030,7 +2066,7 @@
   function spellHTML() {
     var sp = ui.spell;
     if (!sp || sp.total === 0) {
-      return '<div class="card" style="max-width:680px;margin:0 auto"><div class="empty"><b>当前筛选范围内没有可拼写的单词</b>拼写只考单个英文单词（不含短语和缩写），换一个分类试试<div style="margin-top:10px"><button class="btn ghost sm" data-act="vclear">清除筛选</button></div></div></div>';
+      return '<div class="card" style="max-width:640px;margin:0 auto"><div class="empty"><b>当前筛选范围内没有可拼写的单词</b>拼写只考单个英文单词（不含短语和缩写），换一个分类试试<div style="margin-top:10px"><button class="btn ghost sm" data-act="vclear">清除筛选</button></div></div></div>';
     }
     if (!sp.item) {
       var acc = (sp.ok + sp.no) ? Math.round(sp.ok / (sp.ok + sp.no) * 100) : 0;
@@ -2038,7 +2074,7 @@
         ? '<div class="q-wrong"><div class="small muted" style="margin-bottom:6px">拼错的 ' + sp.wrong.length + ' 个已进错词本：</div>' +
           sp.wrong.map(function (w) { return '<button class="q-wrong-row qwr" data-act="vdetail" data-v="' + esc(w.id) + '" title="查看学习解析"><b>' + esc(w.en) + '</b><span>' + esc(w.zh) + '</span><i>解析 ›</i></button>'; }).join('') + '</div>'
         : '<div class="small muted" style="margin-top:8px">全部拼对，没有错词。</div>';
-      return '<div class="card" style="max-width:680px;margin:0 auto;text-align:center">' +
+      return '<div class="card" style="max-width:640px;margin:0 auto;text-align:center">' +
         '<div class="f-en" style="font-size:24px">拼写完成</div>' +
         '<div class="q-score">拼对 ' + sp.ok + ' / ' + (sp.ok + sp.no) + ' · 正确率 <b>' + acc + '%</b> · 最高连对 <b>' + sp.best + '</b></div>' +
         wl +
@@ -2048,7 +2084,7 @@
     var it = sp.item;
     var prog = Math.round(sp.pos / sp.total * 100);
     var zh = esc(it.zh);
-    return '<div class="card" style="padding:12px 16px;margin-bottom:10px">' +
+    return '<div class="card ex-bar">' +
       '<div class="vocab-bar" style="margin:0">' +
         '<span class="small muted">拼写 · 第 ' + (sp.pos + 1) + ' / ' + sp.total + ' 题 · 对 ' + sp.ok + ' · 错 ' + sp.no + (sp.combo >= 2 ? ' · 连对 ' + sp.combo : '') + '</span>' +
         '<span style="flex:1"></span><button class="btn ghost sm" data-act="spell-start">重新开始</button>' +
@@ -2116,7 +2152,7 @@
     var head = '<div class="card">' +
       '<h2 class="sec">写作工坊 · 45 分钟 2 篇</h2>' +
       '<p class="lead">Part 1 内部信息 40–50 词（约 12 分钟）；Part 2 信函 / 报告 / 建议书 120–140 词（约 30 分钟），分量约为 Part 1 的两倍。评分四维：Content / Communicative Achievement / Organisation / Language，各 0–5 分。范文均为本站自编示例。</p>' +
-      '<div class="paper-tabs" style="margin-bottom:0">' +
+      '<div class="paper-tabs subnav" style="margin-bottom:0">' +
       subs.map(function (s) { return '<button class="chip ' + (ui.wsub === s[0] ? 'on' : '') + '" data-act="wsub" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') +
       '</div></div>';
     var body = '';
@@ -2188,7 +2224,7 @@
         var dn = state.writing[x.id] && state.writing[x.id].done;
         return '<button class="chip ' + (x.id === ui.wpick ? 'on' : '') + '" data-act="wpick" data-v="' + x.id + '">' + (xi + 1) + '. Part ' + x.part + ' ' + x.kind + (dn ? ' ✓' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="grid g2">' +
+      '<div class="grid g2 drill-grid">' +
         '<div>' +
           '<h3 class="sub">Part ' + p.part + ' · ' + esc(p.kind) + ' · ' + p.min + '–' + p.max + ' 词' + (p.part === 1 ? ' · 约 12 分钟' : ' · 约 30 分钟') + '</h3>' +
           '<div class="callout">' + esc(p.scene) + '</div>' +
@@ -2228,7 +2264,7 @@
     var head = '<div class="card">' +
       '<h2 class="sec">口语工坊 · 14 分钟 3 部分</h2>' +
       '<p class="lead">两名考生 + 两位考官；四个评分维度各 0–5 分：语法与词汇、话语组织、发音、互动交流。评分看整场，不单独看某一部分。</p>' +
-      '<div class="paper-tabs" style="margin-bottom:0">' + subs.map(function (s) {
+      '<div class="paper-tabs subnav" style="margin-bottom:0">' + subs.map(function (s) {
         return '<button class="chip ' + (ui.ssub === s[0] ? 'on' : '') + '" data-act="ssub" data-v="' + s[0] + '">' + s[1] + '</button>';
       }).join('') + '</div></div>';
     var body = '';
@@ -2254,13 +2290,13 @@
             '<div style="margin-top:6px;font-size:13.5px" lang="en-GB">' + esc(smp.answer) + '</div>' +
             '<ul style="margin:8px 0 0;padding-left:18px;font-size:13px">' + smp.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
         '</div>' +
-        '<div style="display:flex;align-items:center;gap:12px;margin:18px 0 10px;flex-wrap:wrap">' +
-          '<h3 class="sub" style="margin:0">' + D.speaking.part2.length + ' 个话题卡</h3>' +
-          '<span class="timer' + (spTimer.left <= spTimer.total * 0.2 ? ' low' : '') + '" id="spTimer" style="font-size:20px">' + pad(Math.floor(spTimer.left / 60)) + ':' + pad(spTimer.left % 60) + '</span>' +
+        '<div class="p2-bar">' +
+          '<h3 class="sub">' + D.speaking.part2.length + ' 个话题卡</h3>' +
+          '<span class="timer' + (spTimer.left <= spTimer.total * 0.2 ? ' low' : '') + '" id="spTimer">' + pad(Math.floor(spTimer.left / 60)) + ':' + pad(spTimer.left % 60) + '</span>' +
           '<button class="btn sm" data-act="sp-start">' + esc(spStartLabel()) + '</button>' +
           '<button class="btn ghost sm" data-act="sp-reset">重置</button>' +
           '<button class="btn ghost sm" data-act="sp-draw">🎲 随机抽一张</button>' +
-          '<span class="small muted">在卡片下方只写 3–5 个关键词（不出声也能练）；1 分钟到再点开「思路点拨」对照；练完打勾</span>' +
+          '<span class="p2-tip">在卡片下方只写 3–5 个关键词（不出声也能练）；1 分钟到再点开「思路点拨」对照；练完打勾</span>' +
         '</div>' +
         '<div class="grid g3">' + D.speaking.part2.map(function (t, i) {
           var dn = !!state.speaking['t' + i];
@@ -2649,7 +2685,7 @@
       return '<button class="chip ' + (p.key === part.key ? 'on' : '') + '" data-act="rpart" data-v="' + p.key + '">' +
         esc(p.label + ' ' + p.name) + (ps.checked ? ' · ' + sc + '/' + tot : '') + '</button>';
     }).join('');
-    return '<div class="vocab-bar">' + setChips + '</div><div class="vocab-bar" style="margin-top:6px">' + partChips +
+    return '<div class="vocab-bar chips-row set-row" style="margin-bottom:6px">' + setChips + '</div><div class="vocab-bar chips-row" style="margin-bottom:8px">' + partChips +
       ((set.glossary && set.glossary.length) ? '<button class="chip ' + (ui.rgloss ? 'on' : '') + '" data-act="rgloss">' + (ui.rgloss ? '收起本套进阶词' : '本套进阶词（' + set.glossary.length + '）') + '</button>' : '') +
       '</div>' + ((ui.rgloss && set.glossary) ? glossHTML(set.glossary, '本套进阶词（超纲）') : '');
   }
@@ -2746,16 +2782,18 @@
       '<div class="card">' +
         '<h2 class="sec">阅读训练 · ' + esc(set.title.replace('阅读模拟 · ', '')) + ' · ' + esc(part.label + ' ' + part.name) + '</h2>' +
         rHeadHTML(set, part) +
-        '<p class="lead" style="margin-top:8px">' + esc(set.desc) + '</p>' +
-        '<p class="lead">' + esc(part.instr) + ' 建议用时约 ' + part.minutes + ' 分钟；本套五个部分共 45 题，做完一个部分就可以对答案。</p>' +
-        '<div class="vocab-bar" style="margin-top:2px">' +
+        '<p class="lead" style="margin-top:8px;margin-bottom:6px">' + esc(set.desc) + '</p>' +
+        '<p class="lead" style="margin-bottom:10px">' + esc(part.instr) + ' 建议用时约 ' + part.minutes + ' 分钟；本套五个部分共 45 题，做完一个部分就可以对答案。</p>' +
+        '<div class="vocab-bar" style="margin:2px 0 6px">' +
           '<span class="timer' + (examTimers.rd.left <= etLowLine('rd') ? ' low' : '') + '" id="rdTimer">' + fmtMS(examTimers.rd.left) + '</span>' +
           '<button class="btn sm" data-act="etimer" data-v="rd-start">' + etLabel('rd') + '</button>' +
           '<button class="btn ghost sm" data-act="etimer" data-v="rd-reset">重置</button>' +
           '<span class="small muted">整卷 60 分钟：五个部分一起计时，按考试节奏做</span>' +
         '</div>' +
-        '<div class="small muted" style="margin-top:6px">说明：本页短文、人物、公司与数据均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
-        '<div class="small muted" style="margin-top:4px">划词查词：选中或双击短文里的英文词，可看本机词库释义、听发音、加入错词本（不联网；未收录会提示）。每套另附 5 个贴合主题的进阶词（超纲，不要求拼写），可在上方「本套进阶词」查看。</div>' +
+        '<details class="fold-help" style="margin-bottom:6px"><summary>使用说明：自编练习声明 · 划词查词 · 进阶词</summary>' +
+          '<div class="small muted" style="margin-top:6px">说明：本页短文、人物、公司与数据均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
+          '<div class="small muted" style="margin-top:4px">划词查词：选中或双击短文里的英文词，可看本机词库释义、听发音、加入错词本（不联网；未收录会提示）。每套另附 5 个贴合主题的进阶词（超纲，不要求拼写），可在上方「本套进阶词」查看。</div>' +
+        '</details>' +
         (part.title ? '<div class="callout">' + esc(part.title) + '</div>' : '') +
         '<div style="margin-top:12px">' + body + '</div>' +
         '<div class="vocab-bar" id="rActions" style="margin:14px 0 0">' +
@@ -2944,11 +2982,11 @@
     if (part.type === 'fill') {
       var allLines = [];
       part.recordings.forEach(function (r) { allLines = allLines.concat(r.lines); });
-      body += '<div style="margin:6px 0 10px"><button class="btn sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 连播三段录音">▶ 连播三段录音</button></div>';
+      body += '<div style="margin:6px 0 10px"><button class="btn ghost sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 连播三段录音">▶ 连播三段录音</button></div>';
       part.recordings.forEach(function (rec, ri) {
         body += '<div class="tpl" style="margin-bottom:10px">' +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>' + esc(rec.title) + '</b>' +
-          '<button class="btn sm" data-act="l-play" data-k="' + base + '|r' + ri + '" data-lab="▶ 播放' + esc(rec.title.replace(/^录音 \d+ · /, '')) + '">▶ 播放</button></div>' +
+          '<button class="btn ghost sm" data-act="l-play" data-k="' + base + '|r' + ri + '" data-lab="▶ 播放' + esc(rec.title.replace(/^录音 \d+ · /, '')) + '">▶ 播放</button></div>' +
           rec.items.map(function (it) {
             var val = ans[it.n] == null ? '' : String(ans[it.n]);
             var cls = st.checked ? (lIsRight(part, it, ans, lNorm) ? 'ok' : 'bad') : '';
@@ -2960,10 +2998,10 @@
       });
       body += '<div class="small muted">每空不超过两个词；数字可写阿拉伯数字（如 12）或英文单词（twelve），带不带标点都可以。</div>';
     } else if (part.type === 'match') {
-      body += '<div style="margin:6px 0 10px"><button class="btn sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 连播五位说话人">▶ 连播五位说话人</button></div>';
+      body += '<div style="margin:6px 0 10px"><button class="btn ghost sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 连播五位说话人">▶ 连播五位说话人</button></div>';
       body += '<div class="grid g2">' + part.speakers.map(function (sp) {
         return '<div class="tpl"><div style="display:flex;gap:8px;align-items:center"><b>说话人 ' + esc(sp.id) + '</b>' +
-          '<button class="btn sm" data-act="l-play" data-k="' + base + '|s' + sp.id + '" data-lab="▶ 播放 ' + esc(sp.id) + '">▶ 播放 ' + esc(sp.id) + '</button></div></div>';
+          '<button class="btn ghost sm" data-act="l-play" data-k="' + base + '|s' + sp.id + '" data-lab="▶ 播放 ' + esc(sp.id) + '">▶ 播放 ' + esc(sp.id) + '</button></div></div>';
       }).join('') + '</div>';
       var mitems = lAllItems(part), mi = 0;
       body += '<div style="margin-top:12px">' + part.tasks.map(function (tk) {
@@ -2985,7 +3023,7 @@
       }).join('') + '</div>';
     } else if (part.type === 'mcq') {
       var L4 = ['A', 'B', 'C', 'D'];
-      body += '<div style="margin:6px 0 10px"><button class="btn sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 播放对话">▶ 播放对话</button></div>';
+      body += '<div style="margin:6px 0 10px"><button class="btn ghost sm" data-act="l-play" data-k="' + base + '|all" data-lab="▶ 播放对话">▶ 播放对话</button></div>';
       body += part.items.map(function (it) {
         var sel = ans[it.n] != null ? String(ans[it.n]) : '';
         return '<div style="margin:12px 0"><div class="small" style="margin-bottom:4px"><b>' + it.n + '.</b> ' + esc(it.q) + '</div>' +
@@ -3001,10 +3039,13 @@
     return '' +
       '<div class="card">' +
         '<h2 class="sec">听力模拟 · 40 分钟 30 题</h2>' +
-        '<p class="lead">三部分：填空 12 题、信息匹配 10 题（两项任务，每项 5 位说话人配 8 个选项 A–H，其中 3 个用不上）、长对话选择 8 题；正式考试约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（每位说话人分配不同音色，播放时下方会显示正在播放谁），每套录音连播约 8–9 分钟，可按考试流程反复听练节奏。每套含 5–6 个超出词库的主题进阶词（超纲，不要求拼写），可点「本套进阶词」查看。</p>' +
-        '<div class="small muted" style="margin-top:4px">说明：录音文本、人名、公司与数字均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
-        '<div class="vocab-bar">' + setChips + '</div>' +
-        '<div class="small muted" style="margin-top:6px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 信息匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
+        '<p class="lead" style="margin-bottom:10px">三部分 30 题：填空 12 · 信息匹配 10 · 长对话选择 8。录音用浏览器语音合成、按角色分配不同音色；每套约 8–9 分钟，可按考试流程反复听练节奏。</p>' +
+        '<div class="vocab-bar chips-row set-row" style="margin-bottom:8px">' + setChips + '</div>' +
+        '<details class="fold-help"><summary>使用说明：题型与时长 · 自编录音与合成语音 · 共 ' + D.listening.sets.length + ' 套</summary>' +
+          '<div class="small muted" style="margin-top:6px">三部分：填空 12 题、信息匹配 10 题（两项任务，每项 5 位说话人配 8 个选项 A–H，其中 3 个用不上）、长对话选择 8 题；正式考试约 30 分钟录音 + 10 分钟转涂答题卡。录音文本为本站自编，用浏览器语音合成播放（每位说话人分配不同音色，播放时下方会显示正在播放谁），每套录音连播约 8–9 分钟，可按考试流程反复听练节奏。每套含 5–6 个超出词库的主题进阶词（超纲，不要求拼写），可点「本套进阶词」查看。</div>' +
+          '<div class="small muted" style="margin-top:4px">说明：录音文本、人名、公司与数字均为本站自编的练习示例，按公开题型仿写，不对应任何真实机构、真实人物或真实统计。</div>' +
+          '<div class="small muted" style="margin-top:4px">共 ' + D.listening.sets.length + ' 套模拟，每套 30 题（Part 1 填空 12 · Part 2 信息匹配 10 · Part 3 选择 8），可随时切换；做完一套记得勾选「本套已练完」。</div>' +
+        '</details>' +
       '</div>' +
       '<div class="card">' +
         '<h2 class="sec">' + esc(set.title) + '</h2>' +
@@ -3013,15 +3054,17 @@
           '<span class="timer' + (examTimers.ls.left <= etLowLine('ls') ? ' low' : '') + '" id="lsTimer">' + fmtMS(examTimers.ls.left) + '</span>' +
           '<button class="btn sm" data-act="etimer" data-v="ls-start">' + etLabel('ls') + '</button>' +
           '<button class="btn ghost sm" data-act="etimer" data-v="ls-reset">重置</button>' +
-          '<button class="btn sm" data-act="l-play" data-k="' + ui.lset + '|full|all" data-lab="▶ 整套连播（三部分）">▶ 整套连播（三部分）</button>' +
+          '<button class="btn ghost sm" data-act="l-play" data-k="' + ui.lset + '|full|all" data-lab="▶ 整套连播（三部分）">▶ 整套连播（三部分）</button>' +
           '<span class="small muted">每套约 8–9 分钟音频（整套连播一次听完）；正式考试约 30 分钟录音（多段播放两遍）+ 10 分钟转涂，可反复播放</span>' +
         '</div>' +
-        '<div class="vocab-bar">' + partChips + '</div>' +
-        '<div class="vocab-bar" style="margin-top:6px">' +
+        '<div class="vocab-bar chips-row">' + partChips + '</div>' +
+        '<div class="vocab-bar" style="margin-top:2px">' +
           '<span class="small muted">语速</span>' +
+          '<div class="seg" role="group" aria-label="播放语速">' +
           [[0.85, '慢 0.85×'], [1, '标准 1×'], [1.15, '快 1.15×']].map(function (r) {
             return '<button class="chip ' + (rate === r[0] ? 'on' : '') + '" data-act="l-rate" data-v="' + r[0] + '">' + r[1] + '</button>';
           }).join('') +
+          '</div>' +
           '<span style="flex:1"></span>' +
           ((set.glossary && set.glossary.length) ? '<button class="chip ' + (ui.lgloss ? 'on' : '') + '" data-act="lgloss">' + (ui.lgloss ? '收起进阶词' : '本套进阶词（' + set.glossary.length + '）') + '</button>' : '') +
           '<button class="chip ' + (ui.lshow ? 'on' : '') + '" data-act="l-show">' + (ui.lshow ? '隐藏原文' : '原文对照') + '</button>' +
@@ -3116,6 +3159,7 @@
     if (ui.tab === 'vocab') renderVocabBody();
     syncNetUI();
     syncListenBtns();
+    scrollActiveChips();
     if (ui.tab === 'home') syncVoiceUI();
     syncHash();
     onScroll();
