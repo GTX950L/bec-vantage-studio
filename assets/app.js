@@ -1296,6 +1296,19 @@
         '</div>' +
       '</div>' +
 
+      '<div class="card" style="margin-top:16px">' +
+        '<div class="hm-head"><div>' +
+          '<h2 class="sec" style="margin:0 0 2px">今日任务</h2>' +
+          '<div class="small muted">' + esc(leadText) + '</div>' +
+        '</div></div>' +
+        jobs.map(jobHTML).join('') +
+        (rest.length ? '<details class="acc" style="margin-top:10px"><summary>其他模块（选做，还有 ' + rest.length + ' 项）</summary><div style="padding:6px 0 0">' +
+          rest.map(function (t) {
+            return '<div class="todo-item"><span class="dot" style="background:var(--muted)"></span><div class="grow"><b>' + esc(t[1]) + '</b><div class="small muted">' + esc(t[2]) + '</div></div>' +
+              '<button class="btn ghost sm" data-act="tab" data-v="' + t[0] + '"' + (t[3] != null ? ' data-rset="' + t[3] + '" data-rpart="' + esc(t[4] || '') + '"' : '') + '>去练</button></div>';
+          }).join('') + '</div></details>' : '') +
+      '</div>' +
+
       '<div class="grid g3 stat-grid" style="margin-top:16px">' +
         statCard('词库掌握', s.mastered + ' / ' + s.vocabTotal, pct(s.mastered, s.vocabTotal), 'vocab', '复习中 ' + s.reviewing + ' · 未学 ' + s.unseen) +
         statCard('阅读训练', s.readingDone + ' / ' + s.readingTotal + ' 部分', pct(s.readingDone, s.readingTotal), 'reading', D.reading.setCount + ' 套 · 每套 45 题') +
@@ -1317,19 +1330,6 @@
           '</div>' +
         '</div>' +
         '<div class="hm-scroll">' + heatmapHTML() + '</div>' +
-      '</div>' +
-
-      '<div class="card" style="margin-top:16px">' +
-        '<div class="hm-head"><div>' +
-          '<h2 class="sec" style="margin:0 0 2px">今日任务</h2>' +
-          '<div class="small muted">' + esc(leadText) + '</div>' +
-        '</div></div>' +
-        jobs.map(jobHTML).join('') +
-        (rest.length ? '<details class="acc" style="margin-top:10px"><summary>其他模块（选做，还有 ' + rest.length + ' 项）</summary><div style="padding:6px 0 0">' +
-          rest.map(function (t) {
-            return '<div class="todo-item"><span class="dot" style="background:var(--muted)"></span><div class="grow"><b>' + esc(t[1]) + '</b><div class="small muted">' + esc(t[2]) + '</div></div>' +
-              '<button class="btn ghost sm" data-act="tab" data-v="' + t[0] + '"' + (t[3] != null ? ' data-rset="' + t[3] + '" data-rpart="' + esc(t[4] || '') + '"' : '') + '>去练</button></div>';
-          }).join('') + '</div></details>' : '') +
       '</div>' +
 
       '<div class="card" style="margin-top:16px">' +
@@ -1387,7 +1387,7 @@
         (it.type ? '<div class="type">' + esc(it.type) + '</div>' : '') +
         '<div class="kv"><div class="k">考查</div><div>' + esc(it.focus) + '</div>' +
         '<div class="k">步骤</div><div><ul>' + it.steps.map(function (s2) { return '<li>' + esc(s2) + '</li>'; }).join('') + '</ul></div></div>' +
-        '<div class="traps"><b>陷阱：</b>' + it.traps.map(esc).join('　') + '</div>' +
+        '<div class="traps"><b>陷阱</b><ul>' + it.traps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
         '</div>';
     }).join('');
 
@@ -1431,7 +1431,7 @@
           pillBox('建议用时', paper.timeHint || paper.tips[0]) +
         '</div>' +
         '<p style="font-size:13.5px;color:var(--ink-2)">' + esc(paper.summary) + '</p>' +
-        '<div class="callout"><b>通用策略：</b>' + paper.tips.map(function (t, i) { return (i + 1) + '. ' + esc(t); }).join('　') + '</div>' +
+        '<div class="callout tips-box"><b>通用策略</b><ol class="tips-list">' + paper.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
         parts +
       '</div>' +
 
@@ -1513,7 +1513,7 @@
             '<div class="tpl" style="margin-top:10px"><b>小练 · ' + l.quiz.length + ' 题</b>' +
               l.quiz.map(function (q, qi) { return quizHTML(l, qi); }).join('') +
             '</div>' +
-            '<label class="chk" style="margin-top:8px;display:inline-block"><input type="checkbox" data-act="route-done" data-v="' + esc(l.key) + '" ' + (done ? 'checked' : '') + '> 已学完这一课</label>' +
+            '<label class="chk lesson-foot"><input type="checkbox" data-act="route-done" data-v="' + esc(l.key) + '" ' + (done ? 'checked' : '') + '> 已学完这一课</label>' +
           '</div>' +
         '</details>';
       }).join('') +
@@ -2220,7 +2220,7 @@
     var inRange = n >= p.min && n <= p.max;
 
     return '<div class="card" style="margin-top:12px">' +
-      '<div class="paper-tabs">' + D.writing.prompts.map(function (x, xi) {
+      '<div class="paper-tabs dense">' + D.writing.prompts.map(function (x, xi) {
         var dn = state.writing[x.id] && state.writing[x.id].done;
         return '<button class="chip ' + (x.id === ui.wpick ? 'on' : '') + '" data-act="wpick" data-v="' + x.id + '">' + (xi + 1) + '. Part ' + x.part + ' ' + x.kind + (dn ? ' ✓' : '') + '</button>';
       }).join('') + '</div>' +
@@ -2272,8 +2272,8 @@
     if (ui.ssub === 'p1') {
       body = '<div class="card" style="margin-top:12px"><h3 class="sub">Part 1 · 约 3 分钟 · 个人情况 + 商务话题</h3>' +
         '<p class="small muted">回答长度：观点 + 1 个理由或例子（两三句）。先在心里默想约 15 秒（不必出声）：我的观点是什么、配哪个理由或例子，再点开对照参考回答，换成自己的情况。</p>' +
-        D.speaking.part1.map(function (qa) {
-          return '<details class="acc"><summary><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a" lang="en-GB">' + esc(qa[1]) + ' ' + sayBtn(qa[1], 'sm') + '</div></div></details>';
+        D.speaking.part1.map(function (qa, qi) {
+          return '<details class="acc"><summary><span class="qidx">Q' + (qi + 1) + '</span><span class="acc-t">' + esc(qa[0]) + '</span>' + sayBtn(qa[0], 'sm') + '</summary><div class="qa" style="padding:10px 14px"><div class="a" lang="en-GB">' + esc(qa[1]) + ' ' + sayBtn(qa[1], 'sm') + '</div></div></details>';
         }).join('') + '</div>';
     } else if (ui.ssub === 'p2') {
       var f = D.speaking.part2frame;
@@ -2305,7 +2305,7 @@
           var pwc = wc(prep);
           var qt = 'What is important when ' + t[0].charAt(0).toLowerCase() + t[0].slice(1) + '?';
           return '<div class="topic-card ' + (dn ? 'done' : '') + (ui.prepHi === i ? ' hi' : '') + '" data-tc="' + i + '">' +
-            '<div class="t" lang="en-GB">' + esc(qt) + ' ' + sayBtn(qt + ' ' + t[1].join('. ') + '.', 'sm') + '</div>' +
+            '<div class="t" lang="en-GB"><span class="topic-no">' + (i + 1) + '</span>' + esc(qt) + ' ' + sayBtn(qt + ' ' + t[1].join('. ') + '.', 'sm') + '</div>' +
             '<ul class="b">' + t[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
             (hint.length ? '<details class="thint"><summary>思路点拨（先自己想，再展开）</summary><ul>' + hint.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul></details>' : '') +
             '<div class="prepline"><input type="text" data-prep="' + i + '" value="' + esc(prep) + '" placeholder="关键词：只写 3–5 个词" maxlength="80">' +
